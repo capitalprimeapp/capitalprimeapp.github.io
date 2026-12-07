@@ -821,6 +821,7 @@ body.priv #rolList .n span{filter:blur(5px)}
 #simTab td.dim{color:var(--muted)}
 #viewSim:not([hidden]),#viewRol:not([hidden]){animation:cpIn .5s cubic-bezier(.2,.7,.2,1) backwards}
 #viewRol{overflow-x:hidden;overflow-x:clip}
+.simact.sv{margin-top:10px}
 
 /* ===== acabamento premium v2.1 ===== */
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;scroll-behavior:smooth}
@@ -917,6 +918,7 @@ button:not(:disabled):active{transform:translateY(1px)}
         <div id="simRows" class="simrows"></div>
         <div id="simWarn" class="simwarn"></div>
         <div class="simact"><button type="button" id="simCopy">Copiar para o WhatsApp</button><button type="button" class="primary" id="simUse">Usar no novo contrato</button></div>
+        <div class="simact sv"><button type="button" id="simPng">Salvar imagem (PNG)</button><button type="button" id="simPdf">Salvar PDF</button></div>
         <p class="hint" id="simMsg" style="text-align:center;min-height:1.2em;margin:8px 0 0"></p>
       </section>
     </div>
@@ -1948,6 +1950,55 @@ function simUse(){const p=SIM.last;if(!p)return;try{precoLock=false}catch(_){}
   try{recalc();calcHint()}catch(_){}
   showTab('new');setTimeout(()=>{const e=$('fPag');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},350)}
 $('tabSim').addEventListener('click',()=>showTab('sim'));
+
+/* ===== Simulação: salvar proposta em imagem (PNG) e PDF ===== */
+async function simCanvas(){const p=SIM.last;if(!p)return null;const c=p.c,W=1080,H=1528,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const F=(w,s)=>w+' '+s+'px Montserrat,Inter,"Segoe UI",Arial,sans-serif';
+  x.fillStyle='#f7f2e8';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#e2b25a');g.addColorStop(1,'#9a6418');x.fillStyle=g;x.fillRect(0,0,W,14);
+  try{const im=new Image();im.src=$('brImg').src;await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;setTimeout(ok,1500)});if(im.naturalWidth)x.drawImage(im,70,70,96,96*im.naturalHeight/im.naturalWidth)}catch(_){}
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='#1e1b16';x.font=F('600',38);x.fillText('CAPITAL PRIME',196,112);x.fillStyle='#9c6414';x.font=F('600',20);x.fillText('I N C O R P O R A D O R A',196,146);
+  x.fillStyle='#1e1b16';x.font=F('700',54);x.fillText('Proposta de compra',70,246);x.fillStyle='#6b6458';x.font=F('500',28);x.fillText('Village Acapulco · Ibiúna/SP',70,288);
+  x.strokeStyle='#d9ccb0';x.lineWidth=2;x.beginPath();x.moveTo(70,314);x.lineTo(W-70,314);x.stroke();
+  const un=c.un?'Unidade '+c.un+' · '+num2(c.a).replace(/,00$/,'')+' m² · '+(c.loc==='frente'?'frente à Municipal':'dentro do loteamento'):c.label;
+  x.fillStyle='#6b6458';x.font=F('600',24);x.fillText(un,70,358);
+  // destaque
+  x.fillStyle='#fffdf8';x.strokeStyle='#c48a2e';x.lineWidth=3;const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};rr(70,390,W-140,206,22);x.fill();x.stroke();
+  x.textAlign='center';x.fillStyle='#6b6458';x.font=F('700',22);x.fillText((p.f==='avista'?'À VISTA':FORMA_LABEL[p.f].toUpperCase()),W/2,436);
+  x.fillStyle='#9c6414';x.font=F('700',p.f==='avista'?74:66);x.fillText(p.f==='avista'?money(p.total):p.n+'x de '+money(p.parc),W/2,526);
+  x.fillStyle='#6b6458';x.font=F('500',26);x.fillText(p.f==='avista'?'pagamento único':(p.f==='entrada_parcelada'?'entrada em '+p.eN+'x de '+money(p.entV):'entrada de '+money(p.ent)),W/2,574);
+  // linhas
+  const rows=[['Valor do terreno',money(p.total)]];
+  if(p.f==='avista')rows.push(['Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total)]);
+  else{rows.push(['Entrada',p.f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' ('+money(p.ent)+')':money(p.ent)]);rows.push(['Saldo',money(p.saldo)]);rows.push(['Parcelas',p.n+'x de '+money(p.parc)])}
+  let y=664;x.textAlign='left';
+  for(const [a,b] of rows){x.fillStyle='#6b6458';x.font=F('500',28);x.textAlign='left';x.fillText(a,90,y);x.fillStyle='#1e1b16';x.font=F('700',30);x.textAlign='right';x.fillText(b,W-90,y);x.strokeStyle='#e3d8c0';x.setLineDash([6,8]);x.lineWidth=2;x.beginPath();x.moveTo(70,y+24);x.lineTo(W-70,y+24);x.stroke();x.setLineDash([]);y+=62}
+  x.strokeStyle='#c48a2e';x.lineWidth=3;x.beginPath();x.moveTo(70,y-14);x.lineTo(W-70,y-14);x.stroke();y+=34;
+  x.fillStyle='#1e1b16';x.font=F('700',32);x.textAlign='left';x.fillText('Total',90,y);x.fillStyle='#9c6414';x.font=F('700',38);x.textAlign='right';x.fillText(money(p.total),W-90,y);
+  // comparação de prazos
+  y+=84;x.textAlign='left';x.fillStyle='#6b6458';x.font=F('700',22);x.fillText('OUTROS PRAZOS PARA ESTA UNIDADE',70,y);y+=26;
+  const cols=[70,330,640,W-70];x.font=F('700',20);x.fillStyle='#9c6414';x.fillText('Prazo',90,y+30);x.textAlign='center';x.fillText('Terreno',(cols[1]+cols[2])/2,y+30);x.fillText('Entrada',(cols[2]+cols[3])/2-60,y+30);x.textAlign='right';x.fillText('Parcela',W-90,y+30);y+=40;
+  for(const [ff,k,l] of [['avista',0,'À vista'],['avista_parcelado',15,'À vista em 15x']].concat([12,24,36,48].map(k=>['parcelado',k,k+'x']))){const pp=simPlan(ff,k,null,SIM.entN);x.fillStyle='#fffdf8';x.fillRect(70,y,W-140,44);x.strokeStyle='#e3d8c0';x.lineWidth=1.5;x.strokeRect(70,y,W-140,44);
+    x.font=F('600',23);x.fillStyle='#1e1b16';x.textAlign='left';x.fillText(l,90,y+30);x.textAlign='center';x.fillText(money(pp.total).replace(',00',''),(cols[1]+cols[2])/2,y+30);x.fillText(ff==='avista'?'—':money(pp.ent).replace(',00',''),(cols[2]+cols[3])/2-60,y+30);x.textAlign='right';x.fillText(ff==='avista'?'—':money(pp.parc),W-90,y+30);y+=50}
+  // rodapé
+  x.fillStyle=g;x.fillRect(0,H-104,W,104);x.fillStyle='#fff';x.textAlign='left';x.font=F('600',24);const nm=(typeof effName==='function'&&effName())||'';x.fillText(nm?'Atendimento: '+nm:'Capital Prime Incorporadora',70,H-58);
+  x.font=F('500',20);x.fillText('Proposta de '+new Date().toLocaleDateString('pt-BR')+' · valores sujeitos a confirmação.',70,H-28);
+  return cv}
+function simFileName(ext){const p=SIM.last,c=p&&p.c;return ('Simulação Village Acapulco - '+(c&&c.un?'Unidade '+c.un:(c?c.label:''))+'.'+ext).replace(/[\/\\:*?"<>|]/g,'')}
+async function simSave(data,name,type){const D=await claude.use('downloads');const blob=data instanceof Blob?data:new Blob([data],{type});if(D){await D.save({filename:name,data:blob});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function simPdfFrom(jpg,w,h){const enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let len=0;const put=b=>{if(typeof b==='string')b=enc(b);parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;put(n+' 0 obj\n');put(body);put('\nendobj\n')};put('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  offs[4]=len;put('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');put(jpg);put('\nendstream\nendobj\n');
+  const cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+  const xr=len;put('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)put(String(offs[i]).padStart(10,'0')+' 00000 n \n');put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'})}
+(function(){const m=()=>$('simMsg');const run=async(kind)=>{const cv=await simCanvas();if(!cv){m().textContent='Faça a simulação primeiro.';return}
+  try{if(kind==='png'){const b=await new Promise(r=>cv.toBlob(r,'image/png'));await simSave(b,simFileName('png'),'image/png');m().textContent='Imagem salva.'}
+    else{const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.93));const jpg=new Uint8Array(await jb.arrayBuffer());await simSave(simPdfFrom(jpg,cv.width,cv.height),simFileName('pdf'),'application/pdf');m().textContent='PDF salvo.'}}
+  catch(e){m().textContent='Não consegui salvar agora.'}setTimeout(()=>{m().textContent=''},3500)};
+  $('simPng').addEventListener('click',()=>run('png'));$('simPdf').addEventListener('click',()=>run('pdf'))})();
+
 $('tabList').addEventListener('click',()=>showTab('list'));
 const blobUrl=id=>window.cpBlobUrl?window.cpBlobUrl(id):'/_blob/'+id;
 const names={};
@@ -3518,7 +3569,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.3.0 (07/12/2026)';
+const APP_VER='2.3.1 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
