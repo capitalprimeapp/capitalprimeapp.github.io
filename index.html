@@ -350,6 +350,12 @@ button.danger{color:var(--err);border-color:var(--err)}
 #m3d.pres #lmFilt{display:none!important}
 #lmCart,#lmDrive{display:none}
 #m3d.pres.drive #lmCart{display:block;position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#lmCart .apl,#lmCart .apr{position:absolute;top:0;height:78%;width:15%;background:linear-gradient(90deg,#0d0f12,#1b1f24);}
+#lmCart .apl{left:0;clip-path:polygon(0 0,100% 0,34% 100%,0 100%)}#lmCart .apr{right:0;transform:scaleX(-1);clip-path:polygon(0 0,100% 0,34% 100%,0 100%)}
+#lmCart .mir{position:absolute;left:50%;top:5%;width:92px;height:26px;margin-left:-46px;border-radius:8px;background:linear-gradient(#2a2f36,#14171b);box-shadow:0 3px 8px rgba(0,0,0,.45)}
+#lmCart .dsh{position:absolute;left:0;right:0;bottom:0;height:17%;background:linear-gradient(#2b2e34 0,#15171b 14%,#0b0c0f 100%);border-top:2px solid #3b4047;box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+#lmCart .dsh::before{content:"";position:absolute;left:50%;top:-14px;width:30%;height:26px;margin-left:-15%;border-radius:26px 26px 0 0;background:linear-gradient(#2b2e34,#15171b)}
+#lmCart .dsh b{position:absolute;right:7%;top:12px;font:700 11px var(--font);letter-spacing:.35em;color:#5b6168}
 #lmCart .roof{position:absolute;left:0;right:0;top:0;height:9%;background:linear-gradient(#0e1114 0,#1a1e23 60%,rgba(26,30,35,0));}
 #lmWheel{position:absolute;left:50%;bottom:-150px;width:300px;height:300px;margin-left:-150px;opacity:.95}
 #m3d.pres.drive #lmDrive{display:flex;position:absolute;left:0;right:0;bottom:14px;justify-content:space-between;align-items:flex-end;padding:0 16px;z-index:7;pointer-events:none}
@@ -915,7 +921,7 @@ button:not(:disabled):active{transform:translateY(1px)}
 
 /* ===== Assistente virtual (v2.6) ===== */
 #asFab{position:fixed;right:16px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:600 14px var(--font);box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;transition:transform .15s}
-#asFab:hover{transform:translateY(-2px)}#asFab svg{width:20px;height:20px}
+#asFab:hover{transform:translateY(-2px)}body:has(#m3d.pres) #asFab,body:has(#m3d.pres) #asBox{display:none!important}#asFab svg{width:20px;height:20px}
 #asBox{position:fixed;right:16px;bottom:18px;z-index:901;width:min(410px,calc(100vw - 24px));height:min(620px,calc(100vh - 36px));display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
 #asBox[hidden],#asFab[hidden]{display:none}
 .aihd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
@@ -1140,7 +1146,7 @@ button:not(:disabled):active{transform:translateY(1px)}
           <div class="lmP lmMap" id="lmMap"><canvas id="g3Mini" hidden></canvas><button type="button" id="lmSunB" class="lmRound" aria-label="Opções e sol">☀</button><div class="lmMB"><select id="lmLay" aria-label="Tipo de mapa"><option value="planta">Planta</option><option value="sat">Satélite</option><option value="proj">Projeto</option></select></div></div></div>
         <div id="lmR"><div class="lmP" id="lmCat"><h5>Selecione a categoria</h5><div id="lmSq"></div></div><div class="g3card" id="g3Card" hidden></div></div>
         <div id="lmSun" class="open"><button type="button" id="lmSunHd" aria-label="Mostrar ou ocultar o sol"><span id="lmSunIc">☀</span><b id="lmSunT">10:00</b><span id="lmSunPh">Manhã</span><span class="sCaret">▾</span></button><div id="lmSunBd"><svg id="lmSunSvg" viewBox="0 0 320 118" role="img" aria-label="Trajetória do sol"></svg><div id="lmSunDir"></div><div class="sBtn"><button type="button" data-sp="a">🌅 Amanhecer</button><button type="button" data-sp="n">☀ Meio-dia</button><button type="button" data-sp="p">🌇 Pôr do sol</button><button type="button" data-sp="x">🌙 Noite</button><button type="button" id="lmSunPlay">▶ Dia</button></div></div></div>
-        <div id="lmCart"><div class="roof"></div><svg id="lmWheel" viewBox="0 0 300 300" aria-hidden="true"><g id="lmWheelG"><circle cx="150" cy="150" r="118" fill="none" stroke="#14171b" stroke-width="22"/><circle cx="150" cy="150" r="118" fill="none" stroke="#3a4048" stroke-width="3"/><path d="M150 150 L150 32 M150 150 L40 190 M150 150 L260 190" stroke="#14171b" stroke-width="16" stroke-linecap="round"/><circle cx="150" cy="150" r="22" fill="#20252b"/></g></svg></div>
+        <div id="lmCart"><div class="roof"></div><i class="apl"></i><i class="apr"></i><i class="mir"></i><div class="dsh"><b>RENEGADE</b></div><svg id="lmWheel" viewBox="0 0 300 300" aria-hidden="true"><g id="lmWheelG"><circle cx="150" cy="150" r="118" fill="none" stroke="#14171b" stroke-width="22"/><circle cx="150" cy="150" r="118" fill="none" stroke="#3a4048" stroke-width="3"/><path d="M150 150 L150 32 M150 150 L40 190 M150 150 L260 190" stroke="#14171b" stroke-width="16" stroke-linecap="round"/><circle cx="150" cy="150" r="22" fill="#20252b"/></g></svg></div>
         <div id="lmDrive"><div class="dp"><button type="button" id="lmDL" aria-label="Esquerda">◀</button><button type="button" id="lmDR" aria-label="Direita">▶</button></div><div class="dc"><div><b id="lmKmh">0</b> km/h</div><div id="lmDLot">Use W A S D ou as setas · arraste para olhar</div><div class="dr2"><button type="button" id="lmDView">👁 Ver de fora (3ª pessoa)</button><button type="button" id="lmDExit">✕ Sair</button></div></div><div class="dp"><button type="button" id="lmDB" aria-label="Frear">▼</button><button type="button" id="lmDA" aria-label="Acelerar">▲</button></div></div>
         <div id="lmWalk"><button type="button" id="lmWPlay" aria-label="Pausar ou continuar">⏸</button><select id="lmWSp" aria-label="Velocidade"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option></select><span>Arraste para olhar ao redor</span><button type="button" id="lmWExit">✕ Sair da caminhada</button></div>
         <button type="button" id="lmX" class="lmRound" aria-label="Sair da apresentação">✕</button><button type="button" id="lmMenu" class="lmRound" aria-label="Opções">≡</button>
@@ -2857,14 +2863,51 @@ const G3=(()=>{
       const hand=W([.22,1.02,.5],true),hand2=W([-.05,1.1,.42],true);seg(W([.2,1.4,0]),hand,.055,39,E);seg(W([-.2,1.4,0]),hand2,.055,39,E);
       const hd2=W([.3,.1,1.75],true);seg(hand,hd2,.022,14,E);seg(W([.3,.07,1.66],true),W([.3,.07,1.9],true),.15,42,E);
       if(moving)for(let g=0;g<6;g++){const f=((t*1.6+g*.37)%1),sp=W([.3+Math.sin(g*2.1+t)*.5,.1+f*.9,1.8+f*.5+Math.cos(g*1.7)*.2],true);seg([sp[0],sp[1],sp[2]],[sp[0]+.04,sp[1]+.03,sp[2]],.025,44,E)}}
-            if(doC){const D=WK.drive,fx=Math.sin(D.psi),fz=Math.cos(D.psi),rx=-fz,rz=fx,ox=D.x,oz=D.z,oe=hAt(ox,oz),E=[oe],L=(x,y,z)=>[ox+fx*z+rx*x,y,oz+fz*z+rz*x],sp=D.v*t*.0;
-      for(const sx of [-.62,.62])for(const sz of [-.85,.85])seg(L(sx-.1,.3,sz),L(sx+.1,.3,sz),.3,14,E);
-      seg(L(0,.5,-1.25),L(0,.5,1.1),.55,26,E);seg(L(0,.9,.8),L(0,.9,1.28),.5,26,E);seg(L(0,.7,-1.35),L(0,.7,-1.3),.6,26,E);
-      seg(L(0,.78,-.85),L(0,.78,-.05),.46,14,E);seg(L(-.42,1.05,-.9),L(.42,1.05,-.9),.12,14,E);
-      for(const sx of [-.58,.58])for(const sz of [-.95,.62])seg(L(sx,.8,sz),L(sx,1.95,sz),.035,14,E);
-      for(let z=-1.0;z<=.75;z+=.33)seg(L(-.7,1.97,z),L(.7,1.97,z),.17,40,E);
-      seg(L(0,1.05,.45),L(0,.82,.75),.03,14,E);const a=D.st*-1.2,sa=Math.sin(a),ca=Math.cos(a);seg(L(-.17*ca,1.07+.17*sa,.45-.05),L(.17*ca,1.07-.17*sa,.45-.05),.03,14,E);
-      for(const sx of [-.4,.4])seg(L(sx,.72,1.3),L(sx,.72,1.34),.09,42,E)}
+            if(doC){const D=WK.drive,fx=Math.sin(D.psi),fz=Math.cos(D.psi),rx=-fz,rz=fx,ox=D.x,oz=D.z,oe=hAt(ox,oz),E=[oe],L=(x,y,z)=>[ox+fx*z+rx*x,y,oz+fz*z+rz*x];
+      /* ===== Jeep Renegade (cinza) feito de caixas e prismas ===== */
+      const BODY=46,BLK=47,GLS=48,SIL=49,WHT=50,RED=51,ALY=52;
+      const tri=(a,b,c,k,cn)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(n[0],n[1],n[2])||1;n=[n[0]/l,n[1]/l,n[2]/l];
+        if(n[0]*((a[0]+b[0]+c[0])/3-cn[0])+n[1]*((a[1]+b[1]+c[1])/3-cn[1])+n[2]*((a[2]+b[2]+c[2])/3-cn[2])<0)n=[-n[0],-n[1],-n[2]];for(const p of [a,b,c])P(p[0],E[0],p[2],p[1],k,n[0],n[1],n[2])};
+      const quad=(a,b,c,d,k,cn)=>{tri(a,b,c,k,cn);tri(a,c,d,k,cn)};
+      const prismX=(x0,x1,poly,k)=>{const n=poly.length;let sy=0,sz=0;for(const q of poly){sz+=q[0];sy+=q[1]}const cn=L((x0+x1)/2,sy/n,sz/n),A=poly.map(q=>L(x0,q[1],q[0])),B=poly.map(q=>L(x1,q[1],q[0]));
+        for(let i=1;i<n-1;i++){tri(A[0],A[i],A[i+1],k,cn);tri(B[0],B[i],B[i+1],k,cn)}for(let i=0;i<n;i++){const j=(i+1)%n;quad(A[i],A[j],B[j],B[i],k,cn)}};
+      const box=(x0,x1,y0,y1,z0,z1,k)=>prismX(x0,x1,[[z0,y0],[z1,y0],[z1,y1],[z0,y1]],k);
+      const both=(a,b,f)=>{f(a,b);f(-b,-a)};
+      const cylZ=(cx,cy,z0,z1,r,k,n=12)=>{const cn=L(cx,cy,(z0+z1)/2),A=[],B=[];for(let i=0;i<n;i++){const a=i/n*6.2832;A.push(L(cx+Math.cos(a)*r,cy+Math.sin(a)*r,z0));B.push(L(cx+Math.cos(a)*r,cy+Math.sin(a)*r,z1))}
+        for(let i=1;i<n-1;i++){tri(A[0],A[i],A[i+1],k,cn);tri(B[0],B[i],B[i+1],k,cn)}for(let i=0;i<n;i++){const j=(i+1)%n;quad(A[i],A[j],B[j],B[i],k,cn)}};
+      const ZF=1.28,ZR=-1.29,WR=.38,HW=.12,dl=SGN*D.st,sd=Math.sin(dl),cd=Math.cos(dl),wa=D.wa||0;
+      const wheel=(sx,zc,front)=>{const d=front?dl:0,s=[Math.cos(d),0,Math.sin(d)],f=[-Math.sin(d),0,Math.cos(d)],c0=[sx*.80,WR,zc];
+        const pt=(w,r,a)=>L(c0[0]+s[0]*w+f[0]*Math.cos(a)*r,c0[1]+Math.sin(a)*r,c0[2]+s[2]*w+f[2]*Math.cos(a)*r);const cn=L(c0[0],c0[1],c0[2]),n=14;
+        for(let i=0;i<n;i++){const a0=wa+i/n*6.2832,a1=wa+(i+1)/n*6.2832;
+          for(const w of [-HW,HW]){quad(pt(w,WR,a0),pt(w,WR,a1),pt(-w,WR,a1),pt(-w,WR,a0),BLK,cn);break}
+          tri(pt(-HW,0,0),pt(-HW,WR,a0),pt(-HW,WR,a1),BLK,cn);tri(pt(HW,0,0),pt(HW,WR,a0),pt(HW,WR,a1),BLK,cn);
+          const wo=sx>0?HW+.008:-HW-.008,k2=i%2?SIL:ALY;tri(pt(wo,0,0),pt(wo,.27,a0),pt(wo,.27,a1),k2,cn)}};
+      for(const sx of [-1,1]){wheel(sx,ZF,true);wheel(sx,ZR,false)}
+      /* parte de baixo escura e soleiras */
+      box(-.84,.84,.45,.80,-1.95,1.95,BLK);box(-.90,.90,.40,.58,-2.0,2.0,BLK);
+      /* carroceria (com vãos para as rodas) */
+      for(const [z0,z1] of [[-2.06,-1.81],[-.77,.76],[1.80,2.08]])box(-.88,.88,.58,.98,z0,z1,BODY);
+      for(const zc of [ZR,ZF]){box(-.88,.88,.80,.98,zc-.52,zc+.52,BODY);for(const sx of [-1,1])box(sx>0?.88:-.96,sx>0?.96:-.88,.70,.92,zc-.54,zc+.54,BLK)}
+      /* capô, para-brisa, vidros, teto */
+      box(-.86,.86,.98,1.07,.70,2.06,BODY);
+      prismX(-.80,.80,[[.64,1.07],[.20,1.61],[.08,1.61],[.54,1.07]],GLS);
+      prismX(-.80,.80,[[.54,1.07],[.08,1.61],[-1.92,1.61],[-2.02,1.07]],GLS);
+      box(-.86,.86,1.61,1.69,-1.99,.20,BLK);
+      for(const sx of [-.70,.70])box(sx-.035,sx+.035,1.69,1.75,-1.85,-.05,ALY);
+      for(const sx of [-1,1]){const x0=sx>0?.79:-.87,x1=sx>0?.87:-.79;
+        prismX(x0,x1,[[.66,1.07],[.22,1.62],[.08,1.62],[.52,1.07]],BLK);
+        box(x0,x1,1.07,1.61,-.56,-.38,BLK);
+        prismX(x0,x1,[[-1.50,1.07],[-1.60,1.61],[-1.76,1.61],[-1.68,1.07]],BODY);
+        box(x0,x1,1.0,1.07,-2.02,.66,BLK);
+        box(sx>0?.88:-1.02,sx>0?1.02:-.88,1.02,1.18,.10,.34,BLK)}
+      /* traseira */
+      box(-.88,.88,.58,1.07,-2.14,-1.95,BODY);box(-.86,.86,.42,.62,-2.18,-1.92,BLK);
+      for(const sx of [-1,1])box(sx>0?.60:-.84,sx>0?.84:-.60,.80,1.14,-2.20,-2.13,RED);
+      /* frente: para-choque, grade de 7 aberturas, faróis redondos */
+      box(-.86,.86,.40,.64,1.95,2.18,BLK);box(-.36,.36,.64,.96,2.08,2.13,BODY);
+      for(let g=-3;g<=3;g++)box(g*.095-.018,g*.095+.018,.67,.93,2.13,2.16,BLK);
+      for(const sx of [-.62,.62]){cylZ(sx,.90,2.06,2.11,.20,BLK);cylZ(sx,.90,2.11,2.14,.145,WHT)}
+      box(-.17,.17,.46,.58,2.18,2.2,WHT)}
     if(doH){const HO=HOE,ox=HO[0],oz=HO[1],fx=HO[2],fz=HO[3],rx=-fz,rz=fx,oe=hAt(ox,oz),E=[oe];const L=(x,y,z)=>[ox+fx*z+rx*x,y,oz+fz*z+rz*x];
       /* faixa de terra do alargamento da rua e monte de terra */
       const ground=(x,z)=>[ox+fx*z+rx*x,hAt(ox+fx*z+rx*x,oz+fz*z+rz*x),oz+fz*z+rz*x];
@@ -3010,14 +3053,14 @@ const G3=(()=>{
     if(!best)return;WK.sit=best;WK.on=true;WK.play=false;WK.oy=0;WK.op=0;WK.h=null;WK.t=performance.now();WK.saved={...cam};cancelAnimationFrame(anim);need()}
   function driveStart(){const st=DRV.start;WK.drive={x:st[0],z:st[1],psi:Math.atan2(st[2],st[3]),v:0,st:0,ey:hAt(st[0],st[1])+1.35,keys:{up:false,down:false,left:false,right:false},near:null};WK.on=true;WK.sit=null;WK.play=true;WK.oy=0;WK.op=0;WK.t=performance.now();WK.saved={...cam};cancelAnimationFrame(anim);need()}
   function driveStep(dt){const D=WK.drive,k=D.keys,acc=(k.up?1:0)-(k.down?1:0);
-    if(acc>0)D.v+=(D.v<0?9:4.2)*dt;else if(acc<0)D.v-=(D.v>0?9:3)*dt;else D.v-=Math.sign(D.v)*Math.min(Math.abs(D.v),2.4*dt);D.v=Math.max(-3.5,Math.min(9.5,D.v));
+    if(acc>0)D.v+=(D.v<0?9:4.2)*dt;else if(acc<0)D.v-=(D.v>0?9:3)*dt;else D.v-=Math.sign(D.v)*Math.min(Math.abs(D.v),2.4*dt);D.v=Math.max(-3.5,Math.min(9.5,D.v));D.wa=(D.wa||0)-D.v*dt/.38;
     const tg=(k.left?1:0)-(k.right?1:0);D.st+=(tg*.55-D.st)*Math.min(1,dt*5);D.psi+=SGN*D.v*Math.tan(D.st)/2.6*dt;
     const fx=Math.sin(D.psi),fz=Math.cos(D.psi);let nx=D.x+fx*D.v*dt,nz=D.z+fz*D.v*dt;
     for(let it=0;it<3;it++){const sd=sdfAt(nx,nz);if(sd>=1.4)break;let gx=sdfAt(nx+1,nz)-sdfAt(nx-1,nz),gz=sdfAt(nx,nz+1)-sdfAt(nx,nz-1);const gl=Math.hypot(gx,gz)||1;nx+=gx/gl*(1.4-sd);nz+=gz/gl*(1.4-sd);D.v*=.9}
     if(FLT.hoe){const hx=nx-HOE[0],hz=nz-HOE[1],hl=Math.hypot(hx,hz);if(hl<4.2){nx=HOE[0]+hx/(hl||1)*4.2;nz=HOE[1]+hz/(hl||1)*4.2;D.v*=.6}}
     D.x=nx;D.z=nz;const ge=hAt(nx,nz)+1.35;D.ey+=(ge-D.ey)*Math.min(1,dt*8);
     const yaw=Math.atan2(-fx,-fz)+WK.oy;
-    if(D.third){cam.dist=9.5;cam.pitch=.3+WK.op;cam.yaw=yaw;cam.tx=nx;cam.tz=nz;cam.ty=Y(D.ey-.35)}
+    if(D.third){cam.dist=11.5;cam.pitch=.3+WK.op;cam.yaw=yaw;cam.tx=nx;cam.tz=nz;cam.ty=Y(D.ey-.35)}
     else{cam.dist=6;cam.pitch=.0+WK.op;cam.yaw=yaw;const hd=cam.dist*Math.cos(cam.pitch);cam.tx=nx-Math.sin(yaw)*hd;cam.tz=nz-Math.cos(yaw)*hd;cam.ty=Y(D.ey)-cam.dist*Math.sin(cam.pitch)}
     let bn=null,bd=1e9;for(let n=1;n<=100;n++){const L=LOTES.u[n];if(!L)continue;const d=Math.hypot(L.c[0]-nx,L.c[1]-nz);if(d<bd){bd=d;bn=n}}D.near=bd<70?{n:bn,d:bd}:null;need()}
   function driveLabels(c,W,Hh,dpr){const D=WK.drive;if(!D)return;c.textAlign='center';c.textBaseline='middle';
@@ -3106,7 +3149,7 @@ precision mediump float;
 ${LIGHT}uniform float tm;varying vec3 vw;varying vec3 vn;varying vec2 vl;varying float kk;varying float vh;varying float vsh;varying float vsa;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vnz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
-void main(){if(vsh>.5){if(vh<.03||(kk>28.5&&kk<29.5)||(kk>31.5&&kk<34.5)||(kk>35.5&&kk<37.5)||kk>42.5)discard;gl_FragColor=vec4(0.,0.,0.,vsa*(1.-smoothstep(600.,1800.,length(vw-eye))));return;}vec3 N=normalize(vn);float hl=length(N.xz);float tc=hl>.3?dot(vl,vec2(-N.z,N.x))/hl:vl.x;float d=abs(dot(N,sunD));vec3 lit=ambC+sunC*d;vec3 c=vec3(.6);
+void main(){if(vsh>.5){if(vh<.03||(kk>28.5&&kk<29.5)||(kk>31.5&&kk<34.5)||(kk>35.5&&kk<37.5)||(kk>42.5&&kk<45.5))discard;gl_FragColor=vec4(0.,0.,0.,vsa*(1.-smoothstep(600.,1800.,length(vw-eye))));return;}vec3 N=normalize(vn);float hl=length(N.xz);float tc=hl>.3?dot(vl,vec2(-N.z,N.x))/hl:vl.x;float d=abs(dot(N,sunD));vec3 lit=ambC+sunC*d;vec3 c=vec3(.6);
  if(kk<10.5){vec2 q=vec2(tc/.22+mod(floor(vh/.075),2.0)*.5,vh/.075);vec2 f=fract(q),id=floor(q);c=(f.x<.05||f.y<.1)?vec3(.64,.62,.58):vec3(.76,.47,.39)*(.86+.26*hs(id));}
  else if(kk<11.5){vec2 q=vec2(tc/.39+mod(floor(vh/.19),2.0)*.5,vh/.19);vec2 f=fract(q),id=floor(q);c=(f.x<.03||f.y<.06)?vec3(.46,.46,.46):vec3(.58,.59,.6)*(.94+.1*hs(id));}
  else if(kk<12.5){c=vec3(.7,.69,.66)*(.94+.08*hs(floor(vl*.8)));}
@@ -3118,7 +3161,7 @@ void main(){if(vsh>.5){if(vh<.03||(kk>28.5&&kk<29.5)||(kk>31.5&&kk<34.5)||(kk>35
  else if(kk>25.5){vec3 hc=vec3(.8,.76,.7);vec2 hq=floor(vl*2.6);
   if(kk<26.5)hc=vec3(.87,.81,.73)*(.97+.05*hs(hq));else if(kk<27.5)hc=vec3(.6,.54,.49);else if(kk<28.5)hc=mix(vec3(.66,.66,.68),vec3(.4,.41,.45),.5+.5*sin((hl>.3?tc:vl.x)*17.0));
   else if(kk<29.5)hc=vec3(.12,.6,.82)+.07*sin(vl.x*3.1+vl.y*2.3)+.05*sin(vl.x*7.0-vl.y*5.0);else if(kk<30.5)hc=vec3(.4,.23,.15)*(.85+.2*step(.5,fract(vl.y/.14)));
-  else if(kk<31.5)hc=vec3(.9,.9,.88)*(.985+.03*hs(floor(vl*.7)));else if(kk<32.5)hc=vec3(.22,.43,.12)*(.88+.24*vnz(vl*6.0))*(.92+.16*vnz(vl*.7));else if(kk>37.5){hc=kk<38.5?vec3(.86,.62,.46):kk<39.5?vec3(1.,.42,.04):kk<40.5?vec3(.14,.2,.36):kk<41.5?vec3(.86,.72,.38):kk<42.5?vec3(.97,.8,.08):kk<43.5?vec3(.62,.7,.22)*(.88+.2*vnz(vw.xz*3.)+.1*vnz(vw.xz*17.)):kk<44.5?vec3(.6,.8,.3):vec3(.42,.28,.17)*(.8+.35*hs(floor(vw.xz*4.)));c=hc;}
+  else if(kk<31.5)hc=vec3(.9,.9,.88)*(.985+.03*hs(floor(vl*.7)));else if(kk<32.5)hc=vec3(.22,.43,.12)*(.88+.24*vnz(vl*6.0))*(.92+.16*vnz(vl*.7));else if(kk>37.5){hc=kk<38.5?vec3(.86,.62,.46):kk<39.5?vec3(1.,.42,.04):kk<40.5?vec3(.14,.2,.36):kk<41.5?vec3(.86,.72,.38):kk<42.5?vec3(.97,.8,.08):kk<43.5?vec3(.62,.7,.22)*(.88+.2*vnz(vw.xz*3.)+.1*vnz(vw.xz*17.)):kk<44.5?vec3(.6,.8,.3):kk<45.5?vec3(.42,.28,.17)*(.8+.35*hs(floor(vw.xz*4.))):kk<46.5?vec3(.45,.41,.37):kk<47.5?vec3(.05,.05,.06):kk<48.5?vec3(.15,.22,.25):kk<49.5?vec3(.75,.77,.8):kk<50.5?vec3(1.,.98,.92):kk<51.5?vec3(.85,.06,.06):vec3(.24,.25,.28);c=hc;}
   else if(kk>36.5){hc=vec3(.95,.86,.68)*(.93+.12*hs(floor(vw.xz*9.)))*(.96+.08*hs(floor(vw.xz*1.5)));c=hc;}
   else if(kk>35.5){vec2 wp=vw.xz;float r1=sin(wp.x*.9+tm*1.3)+sin(wp.y*1.1-tm*1.1)+sin((wp.x+wp.y)*.55+tm*.7)+.5*sin(wp.x*3.1-wp.y*2.3+tm*2.1);vec3 Vd=normalize(eye-vw);vec3 Nw=normalize(vec3(.05*r1,1.,.05*sin(wp.x*1.7+wp.y*1.3+tm*1.6)));float fr=pow(1.-clamp(dot(Vd,Nw),0.,1.),3.);hc=mix(vec3(.10,.36,.40),vec3(.72,.86,.95),clamp(fr*.9+.06*r1,0.,1.));hc+=vec3(.9)*smoothstep(.93,1.,r1*.18+.82)*.35;c=hc;}
   else if(kk>33.5)hc=vec3(1.5,.62+.5*hs(floor(vl*5.0)),.12);else hc=vec3(.47,.42,.35)*(.78+.44*hs(floor(vl*22.0)))*(.88+.24*hs(floor(vl*7.0)))*(.94+.12*hs(floor(vl*1.3)));c=hc;}
@@ -3711,7 +3754,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.6.0 (07/12/2026)';
+const APP_VER='2.6.1 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
