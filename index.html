@@ -1347,7 +1347,7 @@ const SCHEMA={
   ['rua','Rua e número','w4',{ph:'Rua das Flores, 100'}],['bairro','Bairro','w2'],['cidade','Cidade','w2'],['estado','Estado','w2',{v:'São Paulo'}],['cep','CEP','w2',{ph:'00000-000'}]],
  fConj:[['cTrat','Cônjuge é','w2',{sel:['Esposa','Esposo']}],['cNome','Nome completo','w4'],['cNac','Nacionalidade','w2',{ph:'brasileira'}],['cCpf','CPF','w2'],['cRg','RG <small>(opcional)</small>','w2']],
  fUnid:[['unidade','Unidade nº','w2'],['metragem','Metragem (m²)','w2',{ph:'1000'}],['local','Localização','w2',{sel:[['dentro','Dentro do loteamento'],['frente','Frente à Municipal']]}]],
- fPag:[['forma','Forma de pagamento','w6',{sel:[['parcelado','Entrada + parcelas (com acréscimo por ano)'],['avista_parcelado','À vista parcelado (entrada de 50% ou mais + até 15x sem juros)'],['avista','À vista'],['entrada_parcelada','Entrada parcelada (entrada em até 5x)']]}],
+ fPag:[['forma','Forma de pagamento','w6',{sel:[['parcelado','Entrada + parcelas (com acréscimo por ano)'],['avista_parcelado','À vista parcelado (entrada mínima + até 15x sem juros)'],['avista','À vista'],['entrada_parcelada','Entrada parcelada (entrada em até 5x)']]}],
   ['preco','Preço total (R$)','w2',{v:'55.000,00',m:1}],['emol','Taxa de emolumentos (R$)','w2',{v:'300,00',m:1}],['entrada','Entrada (R$)','w2',{v:'15.000,00',m:1}],
   ['entN','Nº de parcelas da entrada','w2',{n:1}],['entV','Valor da parcela da entrada (R$)','w2',{m:1}],['entPrim','Vencimento da 1ª parcela da entrada','w2',{date:1}],
   ['saldo','Saldo parcelado (R$)','w2',{ro:1}],['parcelas','Nº de parcelas','w2',{v:'48',n:1}],['vparc','Valor da parcela (R$)','w2',{v:'833,33',m:1}],
@@ -1413,7 +1413,9 @@ const curCat=()=>catFor(g('unidade'),g('local'));
 const priceRule=n=>curCat().base+PRICE_STEP*Math.ceil(n/12);
 const priceFor=(d,n)=>catFor(d.unidade,d.local).base+PRICE_STEP*Math.ceil(n/12);
 const AV_PCT=0.5,ENT_MAX_N=5;
-const avEntFor=c=>Math.round(c.base*AV_PCT*100)/100;
+const AV_FIXO={35000:20000}; /* lotes de R$ 35 mil à vista: entrada mínima fixa de R$ 20 mil; os demais, 50% */
+const avEntFor=c=>AV_FIXO[c.base]||Math.round(c.base*AV_PCT*100)/100;
+const avRegra=c=>AV_FIXO[c.base]?`entrada de ${money(AV_FIXO[c.base]).replace(',00','')} ou mais`:'entrada de 50% ou mais';
 function applyUnitPricing(){if(precoLock)return;const f=g('forma'),c=curCat(),n=parseInt(g('parcelas'),10);
   if(f==='avista'){$('preco').value=num2(c.base);recalc();return}
   if(f!=='parcelado'&&f!=='avista_parcelado'&&f!=='entrada_parcelada')return;
@@ -1426,7 +1428,7 @@ function calcHint(){const w=$('w_calc'),f=g('forma'),n=parseInt(g('parcelas'),10
   const mx=maxParc(f);
   if(n>mx){$('calcTxt').textContent=`O prazo máximo desta forma de pagamento é de ${mx} parcelas.`;$('calcBtn').hidden=true;return}
   const c=curCat(),price=f==='avista_parcelado'?c.base:priceRule(n),minE=f==='avista_parcelado'?avEntFor(c):c.ent;let t=`Tabela: ${c.label}. `;
-  if(f==='avista_parcelado')t+=`À vista parcelado, sem juros: preço ${money(price)}, entrada de 50% ou mais (mínimo ${money(minE)}) e saldo em até ${AV_MAX}x.`;
+  if(f==='avista_parcelado')t+=`À vista parcelado, sem juros: preço ${money(price)}, ${avRegra(c)} (mínimo ${money(minE)}) e saldo em até ${AV_MAX}x.`;
   else{const anos=Math.ceil(n/12);t+=`${n}x = ${anos} ${anos===1?'ano':'anos'} → preço ${money(price)} (${money(c.base)} + ${anos} × ${money(PRICE_STEP)}); entrada da tabela ${money(c.ent)}.`}
   const ee=isNaN(e)?minE:e;
   if(price-ee>0){const p=Math.round((price-ee)/n*100)/100;t+=` Com entrada de ${money(ee)}: ${n} × ${money(p)}.`;if(ee<minE)t+=` Atenção: a entrada está abaixo de ${money(minE)}.`}
@@ -1487,7 +1489,7 @@ function validate(d,dom=true){const E=[],W=[],O=[];if(dom)document.querySelector
         if(dif!==0)W.push(`Diferença de ${money(Math.abs(dif))} por arredondamento (${d.parcN} × ${money(d.vparcN)} = ${money(d.parcN*d.vparcN)}, saldo ${money(d.saldoN)}). A última parcela pode ser ajustada na cobrança.`)}
       {const cc=catFor(d.unidade,d.local),exp=f==='avista_parcelado'?cc.base:priceFor(d,d.parcN),df=Math.round((d.precoN-exp)*100)/100;
         if(Math.abs(df)>0.005)O.push(`Preço negociado: ${money(d.precoN)} (tabela ${money(exp)}, ${df<0?'desconto':'acréscimo'} de ${money(Math.abs(df))}).`);
-        if(f==='avista_parcelado'){const ae=avEntFor({base:Math.min(d.precoN,cc.base)});if(d.entradaN<ae-0.005)W.push(`A entrada de ${money(d.entradaN)} está abaixo de 50% do valor (${money(ae)}); para parcelar sem juros a entrada deve ser de 50% ou mais.`)}
+        if(f==='avista_parcelado'){const ae=avEntFor({base:Math.min(d.precoN,cc.base)});if(d.entradaN<ae-0.005)W.push(`A entrada de ${money(d.entradaN)} está abaixo do mínimo (${money(ae)}); para parcelar sem juros a ${avRegra(cc)}.`)}
         else if(d.precoN>=exp-0.005&&d.entradaN<cc.ent)W.push(`A entrada de ${money(d.entradaN)} está abaixo da entrada da tabela (${money(cc.ent)}) para ${cc.label}.`)}
       if(f==='entrada_parcelada'){if(d.entNN>ENT_MAX_N){E.push(`A entrada pode ser parcelada em no máximo ${ENT_MAX_N}x (informado: ${d.entNN}x).`);bad('entN')}
         const de=Math.round((d.entNN*d.entVN-d.entradaN)*100)/100;
@@ -1964,7 +1966,7 @@ function simCat(){const n=parseInt(SIM.un,10);if(n>=1&&n<=100&&PLANTA[String(n)]
 function simPlan(f,n,E,eN){const c=simCat();const r={f,c,n,warn:[]};
   if(f==='avista'){r.total=c.base;r.ent=c.base;r.saldo=0;r.parc=0;r.n=0;return r}
   const mx=maxParc(f);n=Math.max(1,Math.min(mx,n|0));r.n=n;
-  if(f==='avista_parcelado'){r.total=c.base;const mn=avEntFor(c);r.min=mn;r.ent=E==null?mn:E;if(r.ent<mn-0.005)r.warn.push(`Para parcelar sem juros a entrada precisa ser de 50% ou mais (${money(mn)}).`)}
+  if(f==='avista_parcelado'){r.total=c.base;const mn=avEntFor(c);r.min=mn;r.ent=E==null?mn:E;if(r.ent<mn-0.005)r.warn.push(`Para parcelar sem juros a ${avRegra(c)} (${money(mn)}).`)}
   else{r.total=c.base+PRICE_STEP*Math.ceil(n/12);r.min=c.ent;r.ent=E==null?c.ent:E;if(r.ent<c.ent-0.005)r.warn.push(`A entrada está abaixo da mínima da tabela (${money(c.ent)}).`)}
   if(r.ent>=r.total){r.warn.push('A entrada cobre o valor todo — use "À vista".');r.ent=Math.min(r.ent,r.total)}
   r.saldo=Math.max(0,r.total-r.ent);r.parc=Math.round(r.saldo/n*100)/100;
@@ -2394,7 +2396,7 @@ function infoHTML(n){const u=unitInfo(n),st=unitStatus(n),col=catColorOf(n);
   h+=medHTML(n);
   const vm=VM[+n];if(vm){const dt=vm.data?new Date(vm.data).toLocaleDateString('pt-BR'):'';h+=`<div style="margin-top:8px"><span class="badge" style="background:${vm.tipo==='reserva'?'#d9a400':'#d0312d'}">${vm.tipo==='reserva'?'Reservada':'Vendida'}</span> <span class="hint">${vm.tipo==='reserva'?'reserva':'contrato em papel'}${dt?' · registrado em '+dt:''}</span></div>`}else if(st)h+=`<div style="margin-top:8px"><span class="badge" style="background:#d0312d">Vendida</span> <span class="hint">contrato ${st==='Assinado'?'assinado':'gerado'}</span></div>`;
   if(u.c.known){h+=`<div class="hint" style="margin-top:8px">Categoria da tabela: ${u.c.label}</div><div style="margin-top:4px">À vista: <b>${money(u.c.base)}</b></div><table><tr><th>Prazo</th><th>Entrada</th><th>Parcela</th><th>Total</th></tr>${u.ofr.map(o=>`<tr><td>${o.m}x</td><td>${money(o.ent)}</td><td>${money(o.par)}</td><td>${money(o.tot)}</td></tr>`).join('')}</table>`;
-    h+=`<div class="hint">À vista parcelado: ${money(u.c.base)} sem juros, com entrada de 50% ou mais (${money(avEntFor(u.c))}) e saldo em até ${AV_MAX}x.</div><div class="hint">A entrada pode ser parcelada em até ${ENT_MAX_N}x.</div>`;
+    h+=`<div class="hint">À vista parcelado: ${money(u.c.base)} sem juros, com ${avRegra(u.c)} (${money(avEntFor(u.c))}) e saldo em até ${AV_MAX}x.</div><div class="hint">A entrada pode ser parcelada em até ${ENT_MAX_N}x.</div>`;
     h+=`<div class="hint" style="margin-top:6px">Total = à vista + ${money(PRICE_STEP)} por ano de prazo. Reajuste anual pelo IPCA.</div>`}
   else h+=`<div class="hint" style="margin-top:8px">${u.c.label}.</div>`;
   {const L=LOTES.u[n],s=L&&L.s;h+=s?`<div style="margin-top:10px"><span class="badge" style="background:${SLOPE_COL(s[0])}">Inclinação ~${String(s[0]).replace('.',',')}% · ${slopeTxt(s[0])}</span><div class="hint" style="margin-top:4px">Cota de ${String(s[1]).replace('.',',')} a ${String(s[2]).replace('.',',')} m · terreno desce para ${s[3]}.${s[4]?' Estimativa com poucos pontos de referência.':''} Valores estimados pelas curvas de nível; confirme com o topógrafo.</div></div>`:`<div class="hint" style="margin-top:10px">Sem dados de relevo para este lote.</div>`}
@@ -3754,7 +3756,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.6.1 (07/12/2026)';
+const APP_VER='2.6.2 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
