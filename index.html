@@ -1950,6 +1950,14 @@ function simUse(){const p=SIM.last;if(!p)return;try{precoLock=false}catch(_){}
   try{recalc();calcHint()}catch(_){}
   showTab('new');setTimeout(()=>{const e=$('fPag');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},350)}
 $('tabSim').addEventListener('click',()=>showTab('sim'));
+/* ===== máscara de valores: pontos e vírgula aparecem enquanto digita ===== */
+(function(){const IDS=new Set(['preco','emol','entrada','vparc','infra','infraV','entV','finV','simEnt']);
+  const fmt=s=>{s=String(s).replace(/[^\d,]/g,'');const i=s.indexOf(',');let a=i<0?s:s.slice(0,i),b=i<0?null:s.slice(i+1).replace(/,/g,'').slice(0,2);a=a.replace(/^0+(?=\d)/,'');a=a.replace(/\B(?=(\d{3})+(?!\d))/g,'.');return b==null?a:a+','+b};
+  document.addEventListener('input',e=>{const el=e.target;if(!el||!IDS.has(el.id)||e.isComposing)return;const v=el.value,pos=el.selectionStart==null?v.length:el.selectionStart;
+    const keep=v.slice(0,pos).replace(/[^\d,]/g,'').length;const nv=fmt(v);if(nv===v)return;el.value=nv;
+    let n=0,np=nv.length;if(keep===0)np=0;else for(let k=0;k<nv.length;k++){if(/[\d,]/.test(nv[k]))n++;if(n===keep){np=k+1;break}}
+    try{el.setSelectionRange(np,np)}catch(_){}},true)})();
+
 
 /* ===== Simulação: salvar proposta em imagem (PNG) e PDF ===== */
 async function simCanvas(){const p=SIM.last;if(!p)return null;const c=p.c,W=1080,H=1528,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -3569,7 +3577,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.3.1 (07/12/2026)';
+const APP_VER='2.3.2 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
