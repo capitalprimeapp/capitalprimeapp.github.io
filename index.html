@@ -292,7 +292,7 @@ dl.sum dt{color:var(--muted)} dl.sum dd{margin:0;overflow-wrap:anywhere}
 .rec .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .rec .acts button{padding:5px 10px;min-height:32px;font-size:13px}
 .rec select{width:auto;min-height:32px;padding:3px 8px;font-size:13px;font-weight:600}
-.st-Rascunho{color:var(--muted)}.st-Gerado{color:var(--accent)}.st-Assinado{color:var(--ok)}.st-Cancelado{color:var(--err)}
+.st-Aguardando{color:#b26a00;font-weight:600}.st-Rascunho{color:var(--muted)}.st-Gerado{color:var(--accent)}.st-Assinado{color:var(--ok)}.st-Cancelado{color:var(--err)}
 @media (max-width:760px){.rec{grid-template-columns:56px minmax(0,1fr)}.rec .pay,.rec .acts,.rec .stw{grid-column:1/-1}.rec .acts{justify-content:flex-start}}
 button.danger{color:var(--err);border-color:var(--err)}
 .calc{background:var(--accent-soft);border:1px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -1096,7 +1096,7 @@ button:not(:disabled):active{transform:translateY(1px)}
     <p class="stat" id="listStat"></p>
     <div class="tools">
       <input id="q" type="search" placeholder="Buscar por nome, unidade ou CPF">
-      <select id="fSt" aria-label="Filtrar por status"><option value="">Todos os status</option><option>Rascunho</option><option>Gerado</option><option>Assinado</option><option>Cancelado</option></select>
+      <select id="fSt" aria-label="Filtrar por status"><option value="">Todos os status</option><option>Rascunho</option><option value="Aguardando">Aguardando autorização</option><option>Gerado</option><option>Assinado</option><option>Cancelado</option></select>
     </div>
     <div class="recs" id="recs"></div>
     <p class="empty" id="listEmpty" hidden>Nenhum contrato registrado ainda. Quando você baixar um PDF ou salvar um rascunho, ele aparece aqui.</p>
@@ -1650,6 +1650,9 @@ $('form').addEventListener('submit',ev=>{ev.preventDefault();
   $('panelEmpty').hidden=true;$('panelBody').hidden=false;$('done').hidden=true;current=null;
   showMsgs($('msgs'),v);const sum=$('sum');sum.innerHTML='';$('pages').innerHTML='';
   if(v.E.length){$('btnPdf').disabled=true;step(1);$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(isCorr()){$('btnPdf').disabled=true;const dn=$('done');dn.hidden=false;const ex0=editingId&&RECS.find(x=>x.id===editingId);
+    if(ex0&&!corrEdit(ex0)){dn.textContent='Este contrato já foi autorizado pelo gerente. Para alterar, peça ao gerente.';return}
+    dn.textContent='Enviando para o gerente…';persist(d,'Aguardando').then(ok=>{dn.textContent=ok?'Pronto! Enviado para autorização do gerente. Assim que ele autorizar, o contrato aparece como "Gerado" e o PDF fica liberado em Contratos.':'Não consegui enviar agora'+(PERR?' ('+PERR+')':'')+'. Toque em "Enviar para autorização do gerente" de novo.'});$('panel').scrollIntoView({behavior:'smooth',block:'start'});return}
   const rows=summaryRows(d);
   for(const [k,val] of rows){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=val;sum.append(dt,dd)}
   const pages=genLayout(d);current={d,pages};
@@ -1700,7 +1703,10 @@ TEXTO:
   catch(e){add('e',e&&e.code==='not_granted'?'Sem permissão para usar o Claude nesta página. Preencha os campos manualmente.':'Não consegui ler os dados agora. Tente de novo ou preencha manualmente.')}
   btn.disabled=false;btn.textContent='Preencher campos com o Claude'});
 /* ===== histórico de contratos ===== */
-const STAT=['Rascunho','Gerado','Assinado','Cancelado'];
+const STAT=['Rascunho','Aguardando','Gerado','Assinado','Cancelado'],STL={Aguardando:'Aguardando autorização'};
+const isCorr=()=>VA?VA==='corretor':(!isOwnerV&&PERF==='corretor');
+const corrEdit=r=>!r||['Rascunho','Aguardando'].includes(r.status||'Rascunho'); /* corretor só mexe enquanto não foi autorizado */
+function corrUI(){const b=$('btnCheck');if(b)b.textContent=isCorr()?'Enviar para autorização do gerente':'Conferir dados e gerar contrato'}
 function setEditing(id){editingId=id;const r=id&&RECS.find(x=>x.id===id);$('editBanner').hidden=!id;
   if(id)$('editTxt').textContent=r?`Editando o registro da unidade ${r.unidade||'—'} (${r.nome||'sem nome'}). Ao baixar o PDF, o registro é atualizado.`:'Este contrato está registrado no histórico. Ao baixar o PDF de novo, o registro é atualizado.'}
 $('btnStopEdit').addEventListener('click',()=>{clearClient();showTab('new')});
@@ -1716,9 +1722,9 @@ async function persist1(d,status){if(!dbh){PERR='sem conexão com o banco';retur
     if(editingId){const ex=RECS.find(r=>r.id===editingId);base.status=(status&&!(ex&&ex.status==='Assinado'))?status:(ex?ex.status:(status||'Gerado'));await dbh.doc('contracts/'+editingId).update(base)}
     else{const ref=dbh.collection('contracts').doc();base.status=status||'Rascunho';base.createdAt=now;base.createdBy=myId||null;await ref.set(base);setEditing(ref.id)}
     return true}catch(e){PERR=perrTxt(e);try{console.error('persist',e)}catch(_){}return false}}
-$('btnDraft').addEventListener('click',async()=>{const d=collect();const m=$('draftMsg');
+$('btnDraft').addEventListener('click',async()=>{const d=collect();const m=$('draftMsg');{const ex0=editingId&&RECS.find(x=>x.id===editingId);if(isCorr()&&ex0&&!corrEdit(ex0)){m.style.color='var(--err)';m.textContent='Contrato já autorizado: peça ao gerente para alterar.';return}}
   if(!d.nome&&!d.unidade){m.style.color='var(--err)';m.textContent='Informe pelo menos o nome ou a unidade.';return}
-  const ok=await persist(d,editingId?null:'Rascunho');m.style.color=ok?'var(--ok)':'var(--err)';m.textContent=ok?'Rascunho salvo no histórico.':'Não consegui salvar agora'+(PERR?' ('+PERR+')':'')+'.';setTimeout(()=>{m.textContent=''},4000)});
+  const ok=await persist(d,editingId?(isCorr()&&(RECS.find(x=>x.id===editingId)||{}).status==='Aguardando'?'Aguardando':null):'Rascunho');m.style.color=ok?'var(--ok)':'var(--err)';m.textContent=ok?'Rascunho salvo no histórico.':'Não consegui salvar agora'+(PERR?' ('+PERR+')':'')+'.';setTimeout(()=>{m.textContent=''},4000)});
 let AG=[],HIST=[];
 
 const MN_IC={dash:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',list:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',new:'M12 5v14M5 12h14',sim:'M6 3h12v18H6zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01',rol:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',ag:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',more:'M5 12h.01M12 12h.01M19 12h.01',fin:'M4 20V10M10 20V4M16 20v-7M22 20H2',comm:'M12 3v18M16 7.5c-.8-1-2-1.5-4-1.5s-4 1-4 3 2 2.7 4 3 4 1 4 3-2 3-4 3-3.2-.5-4-1.5',eq:'M16 11a3 3 0 1 0-2.2-5M3 20v-1a5 5 0 0 1 10 0v1M13 20v-1a5 5 0 0 1 8 0v1M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',hist:'M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4',doc:'M3 7h7l2 2h9v10H3z'};
@@ -2078,7 +2084,7 @@ let VA=null,VAREAL=null;
 function vaReal(){return VAREAL||{p:PERF,o:isOwnerV}}
 function vaCan(){const r=vaReal();return !!(r.o||r.p==='admin')}
 function vaTabs(){const r=vaReal();if(VA)return PERFS[VA].tabs||[];if(r.o)return VA_TABS;return PERFS[r.p].tabs||[]}
-function vaApply(){const ok=vaTabs();for(const k of VA_TABS){const b=$('tab'+k);if(b)b.hidden=!ok.includes(k)}
+function vaApply(){corrUI();const ok=vaTabs();for(const k of VA_TABS){const b=$('tab'+k);if(b)b.hidden=!ok.includes(k)}
   $('btnDraft').hidden=!(VA?(VA!=='financeiro'&&VA!=='planta'):(isOwnerV||(PERF!=='financeiro'&&PERF!=='planta')));
   document.body.classList.toggle('va',!!VA);
   const bar=$('vaBar');bar.hidden=!VA;bar.textContent='';
@@ -2347,7 +2353,7 @@ async function archiveSM(it){const m=$('listMsg');if(!it.rid||!it.tipo){m.textCo
 function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value||'').trim().toLowerCase(),st=$('fSt').value;
   const firm=RECS.filter(r=>r.status==='Gerado'||r.status==='Assinado');const units=new Set(firm.map(r=>normU(r.unidade)));
   $('cnt').textContent=RECS.length;
-  $('listStat').textContent=RECS.length?`${RECS.length} registro${RECS.length>1?'s':''} · ${units.size} unidade${units.size===1?'':'s'} com contrato gerado ou assinado · ${RECS.filter(r=>r.status==='Assinado').length} assinado${RECS.filter(r=>r.status==='Assinado').length===1?'':'s'}`:'';
+  $('listStat').textContent=RECS.length?`${RECS.length} registro${RECS.length>1?'s':''} · ${units.size} unidade${units.size===1?'':'s'} com contrato gerado ou assinado · ${RECS.filter(r=>r.status==='Assinado').length} assinado${RECS.filter(r=>r.status==='Assinado').length===1?'':'s'}`+(RECS.some(r=>r.status==='Aguardando')?` · ${RECS.filter(r=>r.status==='Aguardando').length} aguardando autorização`:''):'';
   const rows=RECS.filter(r=>(!st||r.status===st)&&(!q||[r.nome,r.unidade,r.cpf,r.cNome].some(x=>String(x||'').toLowerCase().includes(q)))).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   $('listEmpty').hidden=RECS.length>0;
   if(RECS.length&&!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='Nenhum registro encontrado com esse filtro.';box.appendChild(p)}
@@ -2358,16 +2364,21 @@ function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value
     mt.textContent=[r.cpf,r.dataAss?'assinatura '+dmy(r.dataAss):'',when?'atualizado em '+when:'',r.createdBy&&names[r.createdBy]?'por '+names[r.createdBy]:''].filter(Boolean).join(' · ');mid.append(nm,mt);
     const pay=document.createElement('div');pay.className='pay meta';pay.textContent=payText(r);
     const stw=document.createElement('div');stw.className='stw';const sel=document.createElement('select');sel.setAttribute('aria-label','Status');sel.className='st-'+r.status;
-    for(const s0 of STAT){const o=document.createElement('option');o.textContent=s0;if(s0===r.status)o.selected=true;sel.appendChild(o)}
+    for(const s0 of STAT){const o=document.createElement('option');o.value=s0;o.textContent=STL[s0]||s0;if(s0===r.status)o.selected=true;sel.appendChild(o)}if(isCorr())sel.disabled=true;
     sel.addEventListener('change',async()=>{try{await dbh.doc('contracts/'+r.id).update({status:sel.value,updatedAt:new Date().toISOString()})}catch(e){$('listMsg').textContent='Não consegui alterar o status agora.';sel.value=r.status}});
     stw.appendChild(sel);
     const acts=document.createElement('div');acts.className='acts';
     const bOpen=document.createElement('button');bOpen.type='button';bOpen.textContent='Abrir';bOpen.addEventListener('click',()=>{setForm(r);setEditing(r.id);showTab('new')});
     const bPdf=document.createElement('button');bPdf.type='button';bPdf.textContent='Baixar PDF';bPdf.addEventListener('click',()=>dlRec(r));
+    if(isCorr()&&!['Gerado','Assinado'].includes(r.status))bPdf.hidden=true;
+    const bAut=document.createElement('button');bAut.type='button';bAut.className='primary';bAut.textContent='Autorizar contrato';bAut.hidden=!(r.status==='Aguardando'&&!isCorr());
+    bAut.addEventListener('click',async()=>{const d=collect(r),v=validate(d,false);if(v.E.length){$('listMsg').textContent='Antes de autorizar, abra e corrija: '+v.E[0];return}
+      const oc=unitStatus(r.unidade),outro=RECS.some(x=>x.id!==r.id&&['Gerado','Assinado'].includes(x.status)&&normU(x.unidade)===normU(r.unidade));if(outro){$('listMsg').textContent='A unidade '+r.unidade+' já tem outro contrato gerado ou assinado. Abra e confira antes de autorizar.';return}
+      bAut.disabled=true;try{await dbh.doc('contracts/'+r.id).update({status:'Gerado',autorizadoPor:myId||null,autorizadoEm:new Date().toISOString(),updatedAt:new Date().toISOString()});$('listMsg').textContent='Contrato da unidade '+r.unidade+' autorizado. Já pode baixar o PDF.'}catch(e){$('listMsg').textContent='Não consegui autorizar agora ('+perrTxt(e)+').';bAut.disabled=false}});
     const bDel=document.createElement('button');bDel.type='button';bDel.className='danger';bDel.textContent='Excluir';
     bDel.addEventListener('click',async()=>{if(delArm!==r.id){delArm=r.id;bDel.textContent='Confirmar exclusão';setTimeout(()=>{if(delArm===r.id){delArm=null;bDel.textContent='Excluir'}},5000);return}
       delArm=null;try{await dbh.doc('contracts/'+r.id).delete();if(editingId===r.id)setEditing(null)}catch(e){$('listMsg').textContent='Não consegui excluir agora.'}});
-    acts.append(bOpen,bPdf,bDel);el.append(un,mid,pay,stw,acts,compBox(r));box.appendChild(el)}
+    if(isCorr()&&!corrEdit(r)){bDel.hidden=true;bOpen.textContent='Ver'}acts.append(bAut,bOpen,bPdf,bDel);el.append(un,mid,pay,stw,acts,compBox(r));box.appendChild(el)}
   loadNames([...new Set(rows.map(r=>r.createdBy).filter(Boolean))]).then(()=>{if(rows.some(r=>r.createdBy&&names[r.createdBy]&&!box.textContent.includes('por '+names[r.createdBy])))renderList()})}
 $('q').addEventListener('input',renderList);$('fSt').addEventListener('change',renderList);
 async function dlRec(r){const m=$('listMsg');const d=collect(r);const v=validate(d,false);
@@ -3759,7 +3770,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.6.3 (07/12/2026)';
+const APP_VER='2.7.0 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
@@ -4001,6 +4012,7 @@ function chip(){const c=$('uchip');$('btnCfg').hidden=!PERF;if(!PERF){c.hidden=t
 function avInit(n){const p=String(n).trim().split(/\s+/).filter(Boolean),i=((p[0]||'A')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase().replace(/[<>&"']/g,'');return 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2b25a"/><stop offset="1" stop-color="#9a6418"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="Montserrat,Arial,sans-serif" font-size="26" font-weight="600" fill="#fff">'+i+'</text></svg>')}
 $('btnCfg').addEventListener('click',openProfile);$('uchip').addEventListener('click',openProfile);$('uchip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfile()}});
 function applyPerf(){
+  try{corrUI()}catch(_){}
   if(!PERF){$('gate').hidden=true;showNoAcc();return}
   $('noAccess').hidden=true;startCred();
   if(!UNLOCK){try{const s=sessionStorage.getItem('cp_u_'+myId);if(s&&CRED&&String(CRED.em)===s&&!wantNew()){UNLOCK=true;unlockedEm=CRED.em}}catch(_){ }}
