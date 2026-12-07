@@ -3101,7 +3101,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.2 (07/12/2026)';
+const APP_VER='2.2.1 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
@@ -3352,7 +3352,7 @@ async function eqSave(id,patch){const u=USERS.find(x=>x.id===id)||{};const {id:_
 function initEq(){if(eqInit)return;eqInit=true;
   dbh.collection('usuarios').onSnapshot(snap=>{USERS=snap.docs.map(x=>({id:x.id,...x.data()}));if(!$('viewEq').hidden)renderEq()},()=>{});
   const q=$('eqQ'),R=$('eqRes'),add=$('eqAdd');
-  const draw=async()=>{R.textContent='';if(!UNS)return;let hits=[];try{hits=await UNS.search(q.value.trim())}catch(e){}
+  let drawN=0;const draw=async()=>{const my=++drawN;if(!UNS){R.textContent='';return}let hits=[];try{hits=await UNS.search(q.value.trim())}catch(e){}if(my!==drawN)return;R.textContent='';hits=hits.filter(h=>!USERS.some(u=>u.id===h.id));
     if(q.value.trim()&&!hits.length){R.appendChild(elx('span','hint','Ninguém encontrado com esse nome.'));return}
     for(const h of hits){if(h.isMe)continue;const b=document.createElement('button');b.type='button';b.textContent=h.name;if(eqSel===h.id)b.classList.add('primary');b.addEventListener('click',()=>{eqSel=h.id;add.disabled=false;$('eqMsg').textContent='Selecionado: '+h.name;draw()});R.appendChild(b)}};
   q.addEventListener('input',()=>{eqSel=null;add.disabled=true;draw()});q.addEventListener('focus',draw);
