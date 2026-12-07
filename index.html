@@ -162,6 +162,7 @@ async function boot(){
   try{await new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var i=0;(function next(){if(i>=LIBS.length)return rej(new Error('lib'));var s=document.createElement('script');s.src=LIBS[i++];s.onload=function(){window.supabase&&window.supabase.createClient?res():next()};s.onerror=next;document.head.appendChild(s)})()})}
   catch(e){fatal('Não consegui carregar o sistema. Verifique a internet e tente de novo.');return}
   sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  window.cpToken=async function(){try{var g=await sb.auth.getSession();return g.data&&g.data.session?g.data.session.access_token:null}catch(e){return null}};
   sb.auth.onAuthStateChange(function(ev,s){
     if(ev==='PASSWORD_RECOVERY'){recovering=true;session=s;showNewPassword();readyRes()}
     else if(ev==='SIGNED_OUT'&&!loggingOut&&session){location.reload()}
@@ -911,6 +912,25 @@ button:not(:disabled):active{transform:translateY(1px)}
 #gate .gl img{height:72px;filter:drop-shadow(0 3px 8px rgba(196,138,46,.3))}
 #gate input{transition:border-color .2s,box-shadow .2s}#gate input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(196,138,46,.2);outline:none}
 @media (prefers-reduced-motion:reduce){#splash::before,#splash::after{animation:none}#splash::after{width:100%}[id^=view]{animation:none!important}}
+
+/* ===== Assistente virtual (v2.6) ===== */
+#asFab{position:fixed;right:16px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:600 14px var(--font);box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;transition:transform .15s}
+#asFab:hover{transform:translateY(-2px)}#asFab svg{width:20px;height:20px}
+#asBox{position:fixed;right:16px;bottom:18px;z-index:901;width:min(410px,calc(100vw - 24px));height:min(620px,calc(100vh - 36px));display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
+#asBox[hidden],#asFab[hidden]{display:none}
+.aihd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.aihd b{font-size:15px}.aihd small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}.aihd button{margin-left:auto;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
+.aimsgs{flex:1 1 0;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.aim{flex:none;max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.aim.u{align-self:flex-end;background:var(--accent);color:var(--accent-fg);border-bottom-right-radius:4px}
+.aim.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.aim.a.dots{color:var(--muted)}
+.aiact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aiact button{border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 12.5px var(--font);cursor:pointer}.aiact button.p{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.aisug{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.aisug button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:7px 10px;font:500 12.5px var(--font);cursor:pointer;text-align:left}
+.aiin{flex:none;display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--surface)}
+.aiin textarea{flex:1;resize:none;min-height:42px;height:42px;max-height:110px;margin:0;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:12px;padding:9px 11px;font:15px var(--font);background:var(--bg);color:var(--fg);outline:none}
+.aiin textarea:focus{border-color:var(--accent)}.aiin button{height:42px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font:600 14px var(--font);padding:0 15px;cursor:pointer}.aiin button:disabled{opacity:.5}
+@media (max-width:700px){#asFab{bottom:calc(78px + env(safe-area-inset-bottom));right:12px;padding:12px}#asFab span{display:none}#asBox{right:0;left:0;bottom:0;width:100%;height:78vh;height:78dvh;border-radius:18px 18px 0 0}.aiin textarea{font-size:16px}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1999,6 +2019,48 @@ function simUse(){const p=SIM.last;if(!p)return;try{precoLock=false}catch(_){}
   try{recalc();calcHint()}catch(_){}
   showTab('new');setTimeout(()=>{const e=$('fPag');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},350)}
 $('tabSim').addEventListener('click',()=>showTab('sim'));
+/* ===== Assistente virtual (Gemini, via função do Netlify) ===== */
+const AI={on:false,hist:[],busy:false};
+function aiApplySim(a){initSim();
+  SIM.un=a.unidade&&a.unidade>=1&&a.unidade<=100?String(a.unidade):'';
+  if(!SIM.un&&a.tamanho&&CATS[a.tamanho]){SIM.tier=a.tamanho;SIM.loc=(a.local==='frente'&&CATS[a.tamanho].frente)?'frente':'dentro'}
+  SIM.f=SIM_F.some(x=>x[0]===a.forma)?a.forma:'parcelado';
+  SIM.ent=typeof a.entrada==='number'&&a.entrada>0?a.entrada:null;
+  if(a.entradaParcelas)SIM.entN=Math.max(1,Math.min(ENT_MAX_N,a.entradaParcelas|0));
+  if(a.parcelas)SIM.n=Math.max(1,Math.min(maxParc(SIM.f),a.parcelas|0));
+  $('simUn').value=SIM.un;renderSim();const p=SIM.last;return p?simText()+(p.warn&&p.warn.length?'\n\n⚠ '+p.warn.join(' '):''):''}
+function aiAdd(cls,txt){const m=elx('div','aim '+cls,txt);const b=$('asMsgs');b.appendChild(m);b.scrollTop=b.scrollHeight;return m}
+function aiBtns(m,list){const r=elx('div','aiact');for(const [l,f,p] of list){const b=elx('button',p?'p':null,l);b.type='button';b.addEventListener('click',f);r.appendChild(b)}m.appendChild(r);$('asMsgs').scrollTop=1e9}
+async function aiSend(txt){txt=(txt||'').trim();if(!txt||AI.busy)return;
+  const sg=$('asSug');if(sg)sg.remove();aiAdd('u',txt);$('asTx').value='';$('asTx').style.height='auto';
+  AI.busy=true;$('asGo').disabled=true;const w=aiAdd('a dots','Digitando…');
+  try{const tk=window.cpToken?await window.cpToken():null;if(!tk)throw new Error('login');
+    const r=await fetch('/.netlify/functions/ia',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({mensagem:txt,historico:AI.hist.slice(-10)})});
+    let j=null;try{j=await r.json()}catch(_){}
+    if(!j||(!j.resposta&&!r.ok))throw new Error('http'+r.status);
+    w.remove();AI.hist.push({r:'u',t:txt});
+    let txtR=j.resposta||'';const m=aiAdd('a',txtR);
+    if(j.acao&&j.acao.tipo==='simulacao'){const s=aiApplySim(j.acao);if(s){m.textContent=txtR+'\n\n'+s;
+      aiBtns(m,[['Abrir simulação',()=>{$('asBox').hidden=true;$('asFab').hidden=false;showTab('sim')},1],['Copiar',async()=>{try{await navigator.clipboard.writeText(simText())}catch(_){}}],['Imagem',()=>$('simPng').click()],['PDF',()=>$('simPdf').click()],['Usar no contrato',()=>{$('asBox').hidden=true;$('asFab').hidden=false;simUse()}]])}}
+    AI.hist.push({r:'ia',t:txtR})}
+  catch(e){w.remove();aiAdd('a',/login/.test(e.message)?'Sua sessão expirou. Entre de novo.':'Não consegui falar com a assistente agora. Verifique a internet e tente de novo.')}
+  AI.busy=false;$('asGo').disabled=false;$('asTx').focus()}
+function aiInit(){if(AI.on||!window.cpHosted)return;AI.on=true;
+  const fab=elx('button',null);fab.id='asFab';fab.type='button';fab.setAttribute('aria-label','Abrir a assistente virtual');
+  fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg><span>Assistente</span>';
+  const box=elx('div');box.id='asBox';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Assistente virtual');
+  const hd=elx('div','aihd');const tt=elx('div');tt.append(elx('b',null,'Assistente Capital Prime'),elx('small',null,'Monta propostas e responde sobre as suas vendas'));const x=elx('button',null,'×');x.type='button';x.setAttribute('aria-label','Fechar');hd.append(tt,x);
+  const ms=elx('div','aimsgs');ms.id='asMsgs';ms.setAttribute('aria-live','polite');
+  const sg=elx('div','aisug');sg.id='asSug';for(const q of ['Monte uma proposta: unidade 48, entrada de 20 mil e o resto em 20x','Quantos contratos eu assinei neste mês?','Quais contratos estão aguardando assinatura?']){const b=elx('button',null,q);b.type='button';b.addEventListener('click',()=>aiSend(q));sg.appendChild(b)}
+  const fm=elx('form','aiin');const ta=elx('textarea');ta.id='asTx';ta.rows=1;ta.placeholder='Escreva aqui…';ta.setAttribute('aria-label','Mensagem');const go=elx('button',null,'Enviar');go.id='asGo';go.type='submit';fm.append(ta,go);
+  box.append(hd,ms,sg,fm);document.body.append(fab,box);
+  aiAdd('a','Oi! Eu monto propostas e respondo sobre as suas vendas. Por exemplo: "entrada de 20 mil na unidade 48 e o resto em 20x".');
+  const open=()=>{box.hidden=false;fab.hidden=true;setTimeout(()=>ta.focus(),50)},close=()=>{box.hidden=true;fab.hidden=false};
+  fab.addEventListener('click',open);x.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
+  fm.addEventListener('submit',e=>{e.preventDefault();aiSend(ta.value)});
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend(ta.value)}});
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px'})}
+function aiHide(){const f=$('asFab'),b=$('asBox');if(f)f.hidden=true;if(b)b.hidden=true}
 /* ===== Ver como: o Advisor confere a tela de cada perfil ===== */
 const VA_TABS=['Dash','New','List','Map','Sim','Fin','Ag','Rol','Comm','Hist','Doc','Eq'];
 let VA=null,VAREAL=null;
@@ -2315,8 +2377,8 @@ const catColorOf=n=>(CAT6.find(x=>x[0]===catKeyOf(n))||[0,0,'#888'])[2];
 function unitInfo(n){const a=PLANTA[String(n)],loc=locOf(n),c=catFor(String(n),loc);
   const ofr=c.known?[36,48].map(m=>{const tot=c.base+PRICE_STEP*Math.ceil(m/12);return {m,ent:c.ent,tot,par:Math.round((tot-c.ent)/m*100)/100}}):[];
   return {n,a,loc,c,ofr}}
-let VM={};
-function unitStatus(n){{const vm=VM[+n];if(vm)return vm.tipo==='reserva'?'Reservada':'Assinado'}let st='';for(const r of RECS){if(String(parseInt(r.unidade,10))!==String(n)||!/^\s*\d+\s*$/.test(String(r.unidade||'')))continue;if(r.status==='Assinado')return 'Assinado';if(r.status==='Gerado')st='Gerado'}return st}
+let VM={},OCUP={};
+function unitStatus(n){{const vm=VM[+n];if(vm)return vm.tipo==='reserva'?'Reservada':'Assinado'}let st='';for(const r of RECS){if(String(parseInt(r.unidade,10))!==String(n)||!/^\s*\d+\s*$/.test(String(r.unidade||'')))continue;if(r.status==='Assinado')return 'Assinado';if(r.status==='Gerado')st='Gerado'}return st||(OCUP[+n]&&OCUP[+n].status)||''}
 const medTxt=a=>a&&a.length?a.map(x=>(x[1]?'~':'')+nf.format(x[0])+' m').join(' + '):'—';
 function medHTML(n){const L=LOTES.u[n],m=L&&L.m;if(!m)return '';
   const row=(l,a)=>`<tr><th>${l}</th><td>${medTxt(a)}</td></tr>`;
@@ -3609,7 +3671,7 @@ async function deskBtn(){const b=$('btnInstall');if(!b||!deskD||!deskD.install)r
   else if(st==='installed'&&deskD.install.open){b.textContent='Abrir o aplicativo';b.hidden=false;b.onclick=async()=>{try{await deskD.install.open()}catch(e){}}}
   else b.hidden=true}
 
-function hideApp(){const bi=$('btnInstall');if(bi)bi.hidden=true;$('tabs').hidden=true;['viewDash','viewNew','viewList','viewMap','viewFin','viewComm','viewAg','viewHist','viewDoc','viewEq'].forEach(i=>{const e=$(i);if(e)e.hidden=true});const b=$('btnDraft');if(b)b.hidden=true;$('uchip').hidden=true;$('btnCfg').hidden=true}
+function hideApp(){try{aiHide()}catch(e){}const bi=$('btnInstall');if(bi)bi.hidden=true;$('tabs').hidden=true;['viewDash','viewNew','viewList','viewMap','viewFin','viewComm','viewAg','viewHist','viewDoc','viewEq'].forEach(i=>{const e=$(i);if(e)e.hidden=true});const b=$('btnDraft');if(b)b.hidden=true;$('uchip').hidden=true;$('btnCfg').hidden=true}
 function startCred(){if(window.cpHosted||credOn||!dbh||!myId)return;credOn=true;
   dbh.collection('data/users/'+myId).onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==='cred');CRED=d?d.data():null;credErr=false;if(PERF&&!UNLOCK)showGate();else if(PERF&&UNLOCK&&CRED&&CRED.em&&CRED.em!==unlockedEm){UNLOCK=false;showGate()}},()=>{credErr=true;if(PERF&&!UNLOCK)showGate()})}
 let unlockedEm=0;
@@ -3649,7 +3711,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.5.0 (07/12/2026)';
+const APP_VER='2.6.0 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
@@ -3935,9 +3997,10 @@ deskSetup();
   if(!myId){showNoAcc('Não consegui identificar sua conta. Saia e entre de novo com o seu e-mail e senha.');return}
   let got=false;setTimeout(()=>{if(!got)showNoAcc('Não consegui verificar seu acesso agora. Recarregue a página.')},10000);
   dbh.collection('usuarios').onSnapshot(snap=>{got=true;USERS=snap.docs.map(x=>({id:x.id,...x.data()}));const me=USERS.find(x=>x.id===myId);const np=me&&me.ativo!==false&&PERFS[me.perfil]&&me.perfil!=='dono'?me.perfil:null;if(np!==PERF||$('tabs').hidden){PERF=np;applyPerf()}},()=>{showNoAcc('Não consegui verificar seu acesso agora. Recarregue a página.')})})();
-function startApp(){if(appOn)return;appOn=true;
+function startApp(){if(appOn)return;appOn=true;try{aiInit()}catch(e){}
   $('viewNew').hidden=false;showTab('dash');let first=true;
   const timer=setTimeout(()=>{if(first)$('listMsg').textContent='O histórico está demorando para carregar. Você pode continuar usando o formulário.'},10000);
+  dbh.collection('ocupacao').onSnapshot(snap=>{OCUP={};snap.docs.forEach(x=>{const d=x.data();if(d&&d.un)OCUP[+d.un]=d});try{renderDash()}catch(e){}try{paintMap()}catch(e){}try{G3.need()}catch(e){}},()=>{});
   dbh.collection('vendas_manuais').onSnapshot(snap=>{VM={};snap.docs.forEach(x=>{const d=x.data();if(d&&d.unidade)VM[+d.unidade]=d});try{renderDash()}catch(e){}try{paintMap()}catch(e){}try{G3.need()}catch(e){}if(mapSel&&$('mapInfo').classList.contains('has')&&!($('mapInfo').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))showInfo(mapSel)},()=>{});
   dbh.collection('contracts').onSnapshot(snap=>{first=false;clearTimeout(timer);RECS=snap.docs.map(x=>({id:x.id,...x.data()}));renderList();renderDash();if(finOK()&&!$('viewFin').hidden)renderFin();if(editingId)setEditing(editingId);if(isOwnerV&&!$('viewComm').hidden)renderComm();paintMap()},
     e=>{clearTimeout(timer);$('listMsg').textContent='Não consegui carregar o histórico agora.'})}

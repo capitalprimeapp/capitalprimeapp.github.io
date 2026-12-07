@@ -1,0 +1,107 @@
+/* Capital Prime · assistente (Gemini) · função do Netlify
+   - confere o login do Supabase de quem está falando
+   - lê os dados COM O TOKEN DELE (as regras do banco valem: corretor só vê os próprios contratos)
+   - pede ao Gemini a resposta e, quando for o caso, os parâmetros de uma simulação */
+const SB_URL = process.env.SUPABASE_URL || 'https://vabnfbiclklbbsgekuyb.supabase.co';
+const SB_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU';
+const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-3.7-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite']);
+const H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+const out = (code, o) => ({ statusCode: code, headers: H, body: JSON.stringify(o) });
+const uso = new Map(); // limite simples por pessoa (por instância)
+
+const sb = (path, tk, extra) => fetch(SB_URL + path, { ...(extra || {}), headers: { apikey: SB_KEY, authorization: 'Bearer ' + tk, 'content-type': 'application/json' } });
+const KEEP = ['nome', 'unidade', 'status', 'dataAss', 'preco', 'forma', 'entrada', 'parcelas', 'vparc', 'vendedor', 'gerente', 'createdAt'];
+const slim = d => { const o = {}; for (const k of KEEP) if (d[k] != null && d[k] !== '') o[k] = String(d[k]).slice(0, 80); return o };
+const mes = s => String(s || '').slice(0, 7);
+
+async function dados(tk, uid) {
+  const [pf, me, ct, oc] = await Promise.all([
+    sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null),
+    sb('/rest/v1/docs?select=data&path=eq.' + encodeURIComponent('perfis/' + uid), tk).then(r => r.json()).catch(() => []),
+    sb('/rest/v1/docs?select=id,data&col=eq.contracts&limit=1000', tk).then(r => r.json()).catch(() => []),
+    sb('/rest/v1/docs?select=data&col=eq.ocupacao&limit=200', tk).then(r => r.json()).catch(() => [])
+  ]);
+  const perfil = typeof pf === 'string' ? pf : null;
+  const nome = (me[0] && me[0].data && me[0].data.nome) || '';
+  const cs = Array.isArray(ct) ? ct.map(x => ({ id: x.id, ...slim(x.data || {}) })) : [];
+  const porStatus = {}, porMes = {};
+  for (const c of cs) { porStatus[c.status || '?'] = (porStatus[c.status || '?'] || 0) + 1; if (c.status === 'Assinado') { const m = mes(c.dataAss) || 'sem data'; porMes[m] = (porMes[m] || 0) + 1 } }
+  const ocupadas = Array.isArray(oc) ? oc.map(x => x.data && x.data.un + ':' + x.data.status).filter(Boolean) : [];
+  return { perfil, nome, total: cs.length, porStatus, assinadosPorMes: porMes, contratos: cs.slice(0, 250), unidadesOcupadas: ocupadas };
+}
+
+const SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    resposta: { type: 'STRING', description: 'texto curto em português do Brasil para mostrar ao usuário' },
+    acao: {
+      type: 'OBJECT', nullable: true,
+      description: 'preencher só quando o usuário pedir uma proposta/simulação',
+      properties: {
+        tipo: { type: 'STRING', enum: ['simulacao'] },
+        unidade: { type: 'INTEGER', nullable: true, description: 'número do lote (1 a 100)' },
+        tamanho: { type: 'INTEGER', nullable: true, description: 'só se não houver unidade: 1000, 1400, 1500 ou 2000 m²' },
+        local: { type: 'STRING', nullable: true, enum: ['dentro', 'frente'] },
+        forma: { type: 'STRING', nullable: true, enum: ['parcelado', 'entrada_parcelada', 'avista_parcelado', 'avista'] },
+        entrada: { type: 'NUMBER', nullable: true, description: 'valor da entrada em reais' },
+        entradaParcelas: { type: 'INTEGER', nullable: true, description: 'em quantas vezes dividir a entrada (1 a 5), só para entrada_parcelada' },
+        parcelas: { type: 'INTEGER', nullable: true, description: 'número de parcelas do saldo' }
+      },
+      required: ['tipo']
+    }
+  },
+  required: ['resposta']
+};
+
+const SISTEMA = (d, hoje) => `Você é a assistente virtual da Capital Prime Incorporadora (empreendimento Village Acapulco, Ibiúna/SP). Fale em português do Brasil, de forma curta, simpática e objetiva.
+Hoje é ${hoje}. Quem fala com você: ${d.nome || 'usuário'} (perfil: ${d.perfil || 'desconhecido'}).
+REGRA DE PRIVACIDADE: você só conhece os dados abaixo, que são os que esta pessoa tem permissão de ver. Nunca invente números, contratos, clientes ou dados de outras pessoas. Se pedirem dados de outro corretor ou algo que não está abaixo, diga que só pode falar dos dados dela.
+PROPOSTAS: quando pedirem uma proposta ou simulação, preencha "acao" com tipo "simulacao" e os parâmetros pedidos (unidade, entrada em reais, número de parcelas, forma). Use forma "parcelado" (entrada + parcelas) quando houver entrada e parcelas. Não calcule valores você mesma: o sistema calcula o preço da tabela. Em "resposta" diga em uma frase o que montou. Se faltar a unidade e o tamanho, pergunte. Se a unidade estiver em unidadesOcupadas, avise que ela já está ocupada.
+PERGUNTAS SOBRE DADOS: responda só com base nos dados abaixo e deixe "acao" vazia.
+DADOS (JSON):
+${JSON.stringify(d)}`;
+
+async function gemini(sistema, historico, mensagem) {
+  const key = process.env.GEMINI_API_KEY;
+  const contents = [...historico.slice(-10).map(h => ({ role: h.r === 'ia' ? 'model' : 'user', parts: [{ text: String(h.t || '').slice(0, 1500) }] })), { role: 'user', parts: [{ text: mensagem }] }];
+  let ultimo = 'sem resposta';
+  for (const m of MODELS) {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents, generationConfig: { temperature: 0.3, responseMimeType: 'application/json', responseSchema: SCHEMA } })
+    });
+    if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
+    if (r.status === 404 || r.status === 400) { ultimo = m + ' ' + r.status; continue } // modelo indisponível: tenta o próximo
+    if (!r.ok) { ultimo = m + ' ' + r.status; continue }
+    const j = await r.json();
+    const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.map(p => p.text || '').join('');
+    if (!t) { ultimo = m + ' vazio'; continue }
+    return JSON.parse(t);
+  }
+  throw new Error(ultimo);
+}
+
+exports.handler = async event => {
+  if (event.httpMethod !== 'POST') return out(405, { erro: 'método' });
+  if (!process.env.GEMINI_API_KEY) return out(200, { semChave: true, resposta: 'A assistente ainda não foi ativada: falta cadastrar a chave do Gemini no Netlify.' });
+  const tk = (event.headers.authorization || event.headers.Authorization || '').replace(/^Bearer\s+/i, '');
+  if (!tk) return out(401, { erro: 'login' });
+  let u; try { const r = await sb('/auth/v1/user', tk); if (!r.ok) return out(401, { erro: 'login' }); u = await r.json() } catch (_) { return out(502, { erro: 'rede' }) }
+  if (!u || !u.id) return out(401, { erro: 'login' });
+  let body; try { body = JSON.parse(event.body || '{}') } catch (_) { return out(400, { erro: 'json' }) }
+  const msg = String(body.mensagem || '').trim().slice(0, 1000);
+  if (!msg) return out(400, { erro: 'vazio' });
+  const agora = Date.now(), L = (uso.get(u.id) || []).filter(t => agora - t < 60000);
+  if (L.length >= 12) return out(429, { resposta: 'Muitas mensagens seguidas. Espere um minutinho e tente de novo.' });
+  L.push(agora); uso.set(u.id, L);
+  try {
+    const d = await dados(tk, u.id);
+    if (!d.perfil) return out(403, { resposta: 'Seu acesso ainda não foi liberado.' });
+    const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    const r = await gemini(SISTEMA(d, hoje), Array.isArray(body.historico) ? body.historico : [], msg);
+    return out(200, { resposta: String(r.resposta || '').slice(0, 1500), acao: r.acao && r.acao.tipo === 'simulacao' ? r.acao : null });
+  } catch (e) {
+    if (e.code === 429) return out(200, { resposta: 'A assistente atingiu o limite gratuito por agora. Tente de novo daqui a pouco.' });
+    return out(200, { resposta: 'Não consegui falar com a IA agora. Tente de novo em instantes.', diag: String(e.message || e).slice(0, 80) });
+  }
+};
