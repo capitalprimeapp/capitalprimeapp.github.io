@@ -127,7 +127,7 @@ var user={
   me:async function(){var u=session.user;return{id:u.id,name:(u.user_metadata&&u.user_metadata.nome)||u.email||'',avatarUrl:''}},
   isOwner:async function(){if(ownerCache!==null)return ownerCache;var r=await sb.rpc('cp_is_owner');ownerCache=!r.error&&r.data===true;return ownerCache},
   canEdit:async function(){return user.isOwner()},can:async function(){return true},
-  profiles:async function(ids){var o={};ids=Array.from(new Set(ids||[])).filter(Boolean);if(!ids.length)return o;var r=await sb.from('pessoas').select('uid,nome,email').in('uid',ids);(r.data||[]).forEach(function(x){o[x.uid]={name:x.nome||x.email||'',email:x.email}});return o},
+  profiles:async function(ids){var o={};ids=Array.from(new Set(ids||[])).filter(function(x){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x))});if(!ids.length)return o;var r=await sb.from('pessoas').select('uid,nome,email').in('uid',ids);(r.data||[]).forEach(function(x){o[x.uid]={name:x.nome||x.email||'',email:x.email}});return o},
   search:async function(q){var b=sb.from('pessoas').select('uid,nome,email').order('nome').limit(30);q=String(q||'').replace(/[%,()*]/g,' ').trim();if(q)b=b.or('nome.ilike.%'+q+'%,email.ilike.%'+q+'%');var r=await b;return(r.data||[]).map(function(x){return{id:x.uid,name:x.nome||x.email,email:x.email,isMe:x.uid===session.user.id}})}};
 
 /* ---------- arquivos ---------- */
@@ -1658,7 +1658,7 @@ $('form').addEventListener('submit',ev=>{ev.preventDefault();
 $('btnBack').addEventListener('click',()=>{step(1);document.getElementById('form').scrollIntoView({behavior:'smooth',block:'start'})});
 $('btnPdf').addEventListener('click',async()=>{if(!current)return;const {d,pages}=current;const blob=buildPDF(pages);
   const name=`Contrato Village Acapulco - Unidade nº ${d.unidade} - ${d.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'');const done=$('done');done.hidden=false;
-  try{const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:name,data:blob});step(3);const ok=await persist(d,'Gerado');done.textContent=`PDF gerado com ${pages.length} páginas: ${name}`+(dbh?(ok?' Registrado no histórico.':' Não consegui registrar no histórico.'):'')}
+  try{const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:name,data:blob});step(3);const ok=await persist(d,'Gerado');done.textContent=`PDF gerado com ${pages.length} páginas: ${name}`+(dbh?(ok?' Registrado no histórico.':' Não consegui registrar no histórico'+(PERR?' ('+PERR+')':'')+'. Toque em "Confirmar e baixar PDF" de novo para tentar outra vez.'):'')}
   catch(e){done.textContent=(e&&e.code==='declined')?'Download cancelado. Clique em baixar de novo quando quiser.':'Não foi possível salvar o arquivo neste modo de visualização. Abra a página no navegador ou no app do Claude e tente de novo.'}});
 
 /* ===== colar dados e preencher com o Claude ===== */
@@ -1708,14 +1708,17 @@ function setForm(rec){precoLock=true;for(const id of ALL){const el=$(id);if(el)e
   if(!$('forma').value)$('forma').value='parcelado';if(!$('infraCar').value)$('infraCar').value=String(CAR_PADRAO);$('temConjuge').checked=!!rec.temConjuge;
   document.querySelectorAll('.ai,.bad').forEach(e=>e.classList.remove('ai','bad'));$('panelBody').hidden=true;$('panelEmpty').hidden=false;current=null;
   applyForma();recalc();toggleConj();step(1)}
-async function persist(d,status){if(!dbh)return false;
+let PERR='';
+const perrTxt=e=>{const m=String((e&&(e.message||e.code))||e||'');return /row-level|permiss|42501|not_granted/i.test(m)?'sem permissão para gravar este contrato':/fetch|network|offline|timeout|failed/i.test(m)?'sem conexão com a internet':m.slice(0,90)};
+async function persist(d,status){PERR='';for(let i=0;i<3;i++){const ok=await persist1(d,status);if(ok)return true;if(/permiss/.test(PERR))break;await new Promise(r=>setTimeout(r,i?2200:900))}return false}
+async function persist1(d,status){if(!dbh){PERR='sem conexão com o banco';return false}
   try{const now=new Date().toISOString();const base={};for(const id of ALL)base[id]=d[id]==null?'':d[id];base.temConjuge=!!d.temConjuge;base.updatedAt=now;
     if(editingId){const ex=RECS.find(r=>r.id===editingId);base.status=(status&&!(ex&&ex.status==='Assinado'))?status:(ex?ex.status:(status||'Gerado'));await dbh.doc('contracts/'+editingId).update(base)}
     else{const ref=dbh.collection('contracts').doc();base.status=status||'Rascunho';base.createdAt=now;base.createdBy=myId||null;await ref.set(base);setEditing(ref.id)}
-    return true}catch(e){return false}}
+    return true}catch(e){PERR=perrTxt(e);try{console.error('persist',e)}catch(_){}return false}}
 $('btnDraft').addEventListener('click',async()=>{const d=collect();const m=$('draftMsg');
   if(!d.nome&&!d.unidade){m.style.color='var(--err)';m.textContent='Informe pelo menos o nome ou a unidade.';return}
-  const ok=await persist(d,editingId?null:'Rascunho');m.style.color=ok?'var(--ok)':'var(--err)';m.textContent=ok?'Rascunho salvo no histórico.':'Não consegui salvar agora.';setTimeout(()=>{m.textContent=''},4000)});
+  const ok=await persist(d,editingId?null:'Rascunho');m.style.color=ok?'var(--ok)':'var(--err)';m.textContent=ok?'Rascunho salvo no histórico.':'Não consegui salvar agora'+(PERR?' ('+PERR+')':'')+'.';setTimeout(()=>{m.textContent=''},4000)});
 let AG=[],HIST=[];
 
 const MN_IC={dash:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',list:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',new:'M12 5v14M5 12h14',sim:'M6 3h12v18H6zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01',rol:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',ag:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',more:'M5 12h.01M12 12h.01M19 12h.01',fin:'M4 20V10M10 20V4M16 20v-7M22 20H2',comm:'M12 3v18M16 7.5c-.8-1-2-1.5-4-1.5s-4 1-4 3 2 2.7 4 3 4 1 4 3-2 3-4 3-3.2-.5-4-1.5',eq:'M16 11a3 3 0 1 0-2.2-5M3 20v-1a5 5 0 0 1 10 0v1M13 20v-1a5 5 0 0 1 8 0v1M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',hist:'M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4',doc:'M3 7h7l2 2h9v10H3z'};
@@ -3756,7 +3759,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.6.2 (07/12/2026)';
+const APP_VER='2.6.3 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false;
 // ===== modo claro / escuro =====
