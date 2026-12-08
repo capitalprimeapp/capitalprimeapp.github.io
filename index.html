@@ -864,7 +864,7 @@ body.priv #rolList .n span{filter:blur(5px)}
 .simseg button{border:0;background:none;border-radius:9px;padding:8px 14px;min-height:36px;font-size:13.5px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
 .simseg button:hover{color:var(--fg)}
 .simseg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--gold) inset}
-.simseg.wrap button{flex:1 1 44%}
+
 .simmoney{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:10px;padding:0 12px;background:var(--surface)}
 .simmoney span{color:var(--muted);font-weight:600}
 .simmoney input{border:0!important;background:none!important;width:150px;text-align:center;font:600 18px 'Montserrat',var(--font);padding:8px 0;min-height:44px;box-shadow:none!important;outline:none}
@@ -985,6 +985,46 @@ button:not(:disabled):active{transform:translateY(1px)}
 @keyframes tabBar{from{transform:scaleY(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tabs .tab,.tabs .tab.on::before{animation:none!important;transition:none!important}}
 button:active:not(:disabled){transform:scale(.98)}
+
+/* ===== Simulação (v2.11): formulário à esquerda, proposta em destaque à direita ===== */
+.simhd{text-align:left;margin:0 0 18px}.simhd h2{margin:0 0 6px}.simhd .hint{margin:0;max-width:640px}
+.simgrid{grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:20px}
+@media (max-width:900px){.simgrid{grid-template-columns:minmax(0,1fr)}}
+.simcard{border-radius:18px;padding:22px 24px}
+.simcard h3{justify-content:flex-start;margin:0 0 18px}
+.simf{text-align:left;margin-bottom:0;padding:16px 0;border-top:1px solid var(--line)}
+.simcard h3+.simf{border-top:0;padding-top:0}
+.simf[hidden]{display:none}
+.simf>label{margin-bottom:10px}
+.simun{justify-content:flex-start}
+.simun input{width:110px;text-align:left;padding-left:14px}
+.simseg{display:flex;width:100%;box-sizing:border-box;justify-content:stretch}
+.simseg button{flex:1 1 0;white-space:nowrap}
+.simseg.sm{width:auto;display:inline-flex;margin-top:10px}
+.simseg.wrapb{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.simseg.wrapb button{white-space:normal;line-height:1.25}
+.simmoney{display:flex;max-width:280px}
+.simmoney input{flex:1;min-width:0;width:auto;text-align:left}
+.simquick{justify-content:flex-start}
+#simN{margin:6px 0 2px}
+.simres{background:linear-gradient(150deg,var(--accent-soft),var(--surface) 62%);border-left:3px solid var(--gold);top:18px}
+.simbig{text-align:left;padding:2px 0 18px}
+.simbig strong{font-size:clamp(30px,3.4vw,42px);letter-spacing:-.01em;animation:simPop .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes simPop{from{opacity:.25;transform:translateY(6px)}}
+.simbig span{font-size:14px}
+.simrows .r{padding:11px 2px}
+.simact{justify-content:stretch;margin-top:18px}.simact.sv{margin-top:10px}
+.simact button{flex:1 1 0;min-height:46px}
+.simact:not(.sv) button{flex-basis:100%;font-size:15px}
+.simact.sv button{font-size:13px;min-height:42px;padding-inline:8px}
+.simcmp{margin-top:20px}
+#simTab th,#simTab td{text-align:right;padding-inline:14px}#simTab th:first-child,#simTab td:first-child{text-align:left}
+#simTab thead th{background:var(--bg)}
+#simTab tbody tr.on{box-shadow:inset 3px 0 0 var(--gold)}
+.simcmp .hint{text-align:left!important}
+#simTab td,#simTab th{white-space:nowrap}
+@media (max-width:600px){.simcard{padding:18px 16px}#simTab{font-size:13px}#simTab th,#simTab td{padding-inline:9px}#simTier{display:grid;grid-template-columns:1fr 1fr}.simseg.sm{display:flex;width:100%}}
+@media (prefers-reduced-motion:reduce){.simbig strong{animation:none}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1031,7 +1071,7 @@ button:active:not(:disabled){transform:scale(.98)}
         <h3>Dados</h3>
         <div class="simf"><label for="simUn">Unidade</label><div class="simun"><input id="simUn" type="number" min="1" max="100" inputmode="numeric" placeholder="Nº"><span id="simUnTx" class="simuntx"></span></div></div>
         <div class="simf" id="simCatW"><label>Tamanho e localização</label><div class="simseg" id="simTier"></div><div class="simseg sm" id="simLoc"></div></div>
-        <div class="simf"><label>Forma de pagamento</label><div class="simseg wrap" id="simForma"></div></div>
+        <div class="simf"><label>Forma de pagamento</label><div class="simseg wrapb" id="simForma"></div></div>
         <div class="simf" id="simEntW"><label for="simEnt">Entrada</label><div class="simmoney"><span>R$</span><input id="simEnt" inputmode="decimal" autocomplete="off"></div><div class="simquick" id="simEntQ"></div></div>
         <div class="simf" id="simEntNW"><label>Entrada dividida em</label><div class="simseg sm" id="simEntN"></div></div>
         <div class="simf" id="simNW"><label for="simN">Parcelas <b id="simNTx"></b></label><input id="simN" type="range" min="1" max="48" step="1"><div class="simquick" id="simNQ"></div></div>
@@ -1041,8 +1081,8 @@ button:active:not(:disabled){transform:scale(.98)}
         <div id="simBig" class="simbig"></div>
         <div id="simRows" class="simrows"></div>
         <div id="simWarn" class="simwarn"></div>
-        <div class="simact"><button type="button" id="simCopy">Copiar para o WhatsApp</button><button type="button" class="primary" id="simUse">Usar no novo contrato</button></div>
-        <div class="simact sv"><button type="button" id="simPng">Salvar imagem (PNG)</button><button type="button" id="simPdf">Salvar PDF</button></div>
+        <div class="simact"><button type="button" class="primary" id="simUse">Usar no novo contrato</button></div>
+        <div class="simact sv"><button type="button" id="simCopy">Copiar para o WhatsApp</button><button type="button" id="simPng">Salvar imagem</button><button type="button" id="simPdf">Salvar PDF</button></div>
         <p class="hint" id="simMsg" style="text-align:center;min-height:1.2em;margin:8px 0 0"></p>
       </section>
     </div>
@@ -4007,7 +4047,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.10.0 (07/12/2026)';
+const APP_VER='2.11.0 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
