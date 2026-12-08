@@ -115,6 +115,23 @@ async function geminiOcr(key, mime, b64) {
   throw new Error(ultimo);
 }
 
+async function geminiGen(key, prompt) {
+  let ultimo = 'sem resposta';
+  for (const m of MODELS) {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 4096 } })
+    });
+    if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
+    if (!r.ok) { ultimo = m + ' ' + r.status; continue }
+    const j = await r.json();
+    const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.map(p => p.text || '').join('');
+    if (!t) { ultimo = m + ' vazio'; continue }
+    return t;
+  }
+  throw new Error(ultimo);
+}
+
 export async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return out(405, { erro: 'método' });
@@ -135,6 +152,18 @@ export async function handler(event) {
       const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
       if (typeof pf !== 'string' || !pf) return out(403, { erro: 'acesso' });
       return out(200, { ocr: await geminiOcr(GK, mime, b64) });
+    } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
+  }
+  if (body.gen) {
+    const p = String(body.gen.prompt || '');
+    if (p.length < 10 || p.length > 12000) return out(400, { erro: 'prompt' });
+    const ag = Date.now(), LL = (uso.get('g' + u.id) || []).filter(t => ag - t < 60000);
+    if (LL.length >= 10) return out(429, { erro: 'limite' });
+    LL.push(ag); uso.set('g' + u.id, LL);
+    try {
+      const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
+      if (typeof pf !== 'string' || !pf) return out(403, { erro: 'acesso' });
+      return out(200, { texto: await geminiGen(GK, p) });
     } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
   }
   const msg = String(body.mensagem || '').trim().slice(0, 1000);

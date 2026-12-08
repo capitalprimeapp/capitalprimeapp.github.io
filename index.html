@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141311"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Capital Prime"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:type" content="website"><meta property="og:site_name" content="Capital Prime"><meta property="og:title" content="Capital Prime"><meta property="og:description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:url" content="https://capitalprimeapp.github.io/"><meta property="og:image" content="https://capitalprimeapp.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Capital Prime"><meta name="twitter:image" content="https://capitalprimeapp.github.io/og.png"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://vabnfbiclklbbsgekuyb.supabase.co wss://vabnfbiclklbbsgekuyb.supabase.co https://viacep.com.br https://brasilapi.com.br https://api.open-meteo.com https://cdnjs.cloudflare.com blob: data:; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><script>/* Capital Prime · conexão com o Supabase (login, dados em tempo real, arquivos). */
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141311"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Capital Prime"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:type" content="website"><meta property="og:site_name" content="Capital Prime"><meta property="og:title" content="Capital Prime"><meta property="og:description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:url" content="https://capitalprimeapp.github.io/"><meta property="og:image" content="https://capitalprimeapp.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Capital Prime"><meta name="twitter:image" content="https://capitalprimeapp.github.io/og.png"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://vabnfbiclklbbsgekuyb.supabase.co wss://vabnfbiclklbbsgekuyb.supabase.co https://viacep.com.br https://brasilapi.com.br https://api.open-meteo.com https://cdnjs.cloudflare.com blob: data:; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><script>/* Capital Prime · conexão com o Supabase (login, dados em tempo real, arquivos). */
 (function(){
 if(window.claude)return;
 window.cpHosted=true;
@@ -26,9 +26,10 @@ function css(el,s){el.style.cssText=s;return el}
 function mk(tag,txt,s){var e=document.createElement(tag);if(txt)e.textContent=txt;if(s)e.style.cssText=s;return e}
 function overlay(){
   if(ov)return ov;
-  var st=document.createElement('style');st.textContent='#cpLogin{background:radial-gradient(ellipse 70% 55% at 50% 30%,#2a2014 0,#14110d 62%,#0d0b08 100%)!important;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#cpLogin .cpc{animation:cpUp .8s cubic-bezier(.2,.7,.2,1) backwards}#cpLogin .cplg{animation:cpLg 1.1s cubic-bezier(.2,.8,.2,1) backwards}#cpLogin input{transition:border-color .2s,box-shadow .2s}#cpLogin input:focus{border-color:#c48a2e!important;box-shadow:0 0 0 3px rgba(196,138,46,.22)}#cpLogin button{transition:transform .15s,box-shadow .2s,filter .2s}#cpLogin button:not(:disabled):hover{filter:brightness(1.08)}#cpLogin button:not(:disabled):active{transform:translateY(1px)}#cpLogin .cpgo{box-shadow:0 10px 26px -10px rgba(196,138,46,.7)}@keyframes cpUp{from{opacity:0;transform:translateY(16px)}}@keyframes cpLg{from{opacity:0;filter:blur(10px);transform:scale(.85)}}@media (prefers-reduced-motion:reduce){#cpLogin .cpc,#cpLogin .cplg{animation:none}}';document.head.appendChild(st);
+  var st=document.createElement('style');st.textContent='html.cp-lock,html.cp-lock body{overflow:hidden!important}#cpLogin{background:radial-gradient(ellipse 70% 55% at 50% 30%,#2a2014 0,#14110d 62%,#0d0b08 100%)!important;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#cpLogin .cpc{animation:cpUp .8s cubic-bezier(.2,.7,.2,1) backwards}#cpLogin .cplg{animation:cpLg 1.1s cubic-bezier(.2,.8,.2,1) backwards}#cpLogin input{transition:border-color .2s,box-shadow .2s}#cpLogin input:focus{border-color:#c48a2e!important;box-shadow:0 0 0 3px rgba(196,138,46,.22)}#cpLogin button{transition:transform .15s,box-shadow .2s,filter .2s}#cpLogin button:not(:disabled):hover{filter:brightness(1.08)}#cpLogin button:not(:disabled):active{transform:translateY(1px)}#cpLogin .cpgo{box-shadow:0 10px 26px -10px rgba(196,138,46,.7)}@keyframes cpUp{from{opacity:0;transform:translateY(16px)}}@keyframes cpLg{from{opacity:0;filter:blur(10px);transform:scale(.85)}}@media (prefers-reduced-motion:reduce){#cpLogin .cpc,#cpLogin .cplg{animation:none}}';document.head.appendChild(st);
   ov=css(document.createElement('div'),'position:fixed;inset:0;z-index:99999;background:#141311;color:#f3efe6;display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto');
-  ov.id='cpLogin';document.body.appendChild(ov);return ov}
+  ov.id='cpLogin';document.body.appendChild(ov);document.documentElement.classList.add('cp-lock');return ov}
+function lockOff(){document.documentElement.classList.remove('cp-lock')}
 function msgBox(box,t,bad){box.textContent=t;box.style.color=bad?'#ff9d8f':'#e9c46a';box.style.display=t?'block':'none'}
 function inp(type,ph,ac){var i=document.createElement('input');i.type=type;i.placeholder=ph;if(ac)i.autocomplete=ac;i.style.cssText='width:100%;box-sizing:border-box;padding:12px 14px;margin:0 0 10px;border-radius:12px;border:1px solid #3a3226;background:rgba(26,22,16,.85);color:#f3efe6;font:inherit;outline:none';return i}
 function btn(t,primary){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='width:100%;padding:13px 14px;border-radius:12px;border:1px solid '+(primary?'#c48a2e':'#3a3226')+';background:'+(primary?'linear-gradient(135deg,#e2b25a,#b9791f)':'transparent')+';color:'+(primary?'#1a1208':'#f3efe6')+';font:inherit;font-weight:650;cursor:pointer;margin:0 0 8px';if(primary)b.className='cpgo';return b}
@@ -78,9 +79,9 @@ function showNewPassword(){
   card.append(p1,p2,box,go);o.appendChild(card);
   go.onclick=async function(){if(senhaFraca(p1.value)){msgBox(box,SENHA_MSG,1);return}if(p1.value!==p2.value){msgBox(box,'As senhas não conferem.',1);return}
     go.disabled=true;var r=await sb.auth.updateUser({password:p1.value});if(r.error){msgBox(box,traduz(r.error),1);go.disabled=false;return}
-    try{history.replaceState(null,'',location.pathname)}catch(e){}ov.remove();ov=null}}
+    try{history.replaceState(null,'',location.pathname)}catch(e){}ov.remove();ov=null;lockOff()}}
 function fatal(t){var o=overlay();o.textContent='';var c=css(document.createElement('div'),'max-width:380px;text-align:center');c.appendChild(mk('h1','Capital Prime','font:600 22px sans-serif;margin:0 0 10px'));c.appendChild(mk('p',t,'color:#ff9d8f'));var b=btn('Tentar de novo',true);b.onclick=function(){location.reload()};c.appendChild(b);o.appendChild(c)}
-function entrou(s){session=s;if(ov){ov.remove();ov=null}readyRes()}
+function entrou(s){session=s;if(ov){ov.remove();ov=null}lockOff();readyRes()}
 
 /* ---------- banco de dados ---------- */
 var cols={},subs={},loading={},chan=null,wasSub=false,online=true;
@@ -1386,6 +1387,7 @@ button.ddrop{padding:20px 14px}
 .eqpend{margin-top:14px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--surface));border-radius:18px;padding:14px 14px 6px}
 .eqpend>.eqpt{display:block;font-size:14px;margin:0 2px 10px}.eqpend .eqrow{margin-bottom:10px;background:var(--surface)}
 .eqpend .eq-id .meta{word-break:break-all}
+@media (max-width:700px){#viewRol .w button{min-width:36px;min-height:36px}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1514,10 +1516,10 @@ button.ddrop{padding:20px 14px}
           <label for="pasteTxt">Cole aqui a mensagem com os dados <small>(do jeito que veio, pode estar desorganizada)</small></label>
           <textarea id="pasteTxt" placeholder="Ex.: João da Silva, brasileiro, casado, mecânico, RG 12.345.678-9, CPF 123.456.789-10, rua das Flores 100, Centro, Arujá/SP, CEP 07400-000, cel (11) 91234-5678, joao@email.com. Esposa: Maria da Silva, CPF… Unidade 40, 1000 m², valor 35 mil, entrada 20 mil, 15x de 1 mil, todo dia 20 a partir de dezembro. Assinatura amanhã."></textarea>
           <div class="row">
-            <button type="button" class="ai-btn" id="btnAI">Preencher campos com o Claude</button>
+            <button type="button" class="ai-btn" id="btnAI">Preencher campos com a assistente</button>
             <button type="button" id="btnClear">Limpar dados do cliente</button>
           </div>
-          <p class="hint" id="aiHint">O Claude lê o texto e preenche os campos acima. Nada é inventado: o que faltar fica em branco para você completar. Depois você confere tudo antes de gerar.</p>
+          <p class="hint" id="aiHint">A assistente lê o texto e preenche os campos acima. Nada é inventado: o que faltar fica em branco para você completar. Depois você confere tudo antes de gerar.</p>
           <ul class="msgs" id="aiMsgs" hidden></ul>
         </div>
       </section>
@@ -1701,7 +1703,7 @@ button.ddrop{padding:20px 14px}
   </div>
   <div id="viewEq" hidden>
     <h2 style="margin:0 0 6px">Equipe e acessos</h2>
-    <p class="hint" style="margin:0 0 12px">Cada pessoa entra pela própria conta do Claude. Aqui você define o que ela pode ver e fazer. Quem abrir o link sem estar cadastrado vê só uma tela de acesso pendente.</p>
+    <p class="hint" style="margin:0 0 12px">Cada pessoa entra com o próprio e-mail e senha. Aqui você define o que ela pode ver e fazer. Quem criar conta e ainda não for liberado vê só uma tela de acesso pendente.</p>
     <div class="rec eqadd"><b>Adicionar pessoa</b>
       <div class="eqaddrow">
         <input id="eqQ" type="text" placeholder="Digite o nome da pessoa" autocomplete="off" style="flex:1;min-width:200px">
@@ -1714,7 +1716,7 @@ button.ddrop{padding:20px 14px}
     <div id="eqPend" class="eqpend" hidden></div>
     <div id="eqList" style="margin-top:14px"></div>
     <div class="rec eqleg"><b>O que cada perfil acessa</b><div id="eqLeg"></div>
-      <p class="hint" style="margin:10px 0 0">Para a pessoa conseguir abrir e salvar, compartilhe também o link pelo menu Compartilhar do Claude, com permissão de colaborador. O perfil só libera ou esconde as telas.</p></div>
+      <p class="hint" style="margin:10px 0 0">O perfil define quais telas a pessoa vê e o que ela pode alterar.</p></div>
   </div>
   <div id="noAccess" hidden style="max-width:460px;margin:60px auto;text-align:center;padding:24px"><h2 style="margin:0 0 8px">Acesso pendente</h2><p id="noAccTxt" class="hint">Sua conta ainda não foi liberada neste sistema. Peça ao dono para cadastrar você na aba Equipe.</p><button type="button" id="noAccOut" hidden style="margin-top:10px">Sair</button></div>
   <div id="viewHist" hidden>
@@ -2166,7 +2168,7 @@ $('btnBack').addEventListener('click',()=>{step(1);document.getElementById('form
 $('btnPdf').addEventListener('click',async()=>{if(!current)return;const {d,pages}=current;const blob=buildPDF(pages);
   const name=`Contrato Village Acapulco - Unidade nº ${d.unidade} - ${d.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'');const done=$('done');done.hidden=false;
   try{const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:name,data:blob});step(3);const ok=await persist(d,'Gerado');if(ok&&editingId&&!isCorr())notifyVenda(editingId,'pendente');done.textContent=`PDF gerado com ${pages.length} páginas: ${name}`+(dbh?(ok?' Registrado no histórico.':' Não consegui registrar no histórico'+(PERR?' ('+PERR+')':'')+'. Toque em "Confirmar e baixar PDF" de novo para tentar outra vez.'):'')}
-  catch(e){done.textContent=(e&&e.code==='declined')?'Download cancelado. Clique em baixar de novo quando quiser.':'Não foi possível salvar o arquivo neste modo de visualização. Abra a página no navegador ou no app do Claude e tente de novo.'}});
+  catch(e){done.textContent=(e&&e.code==='declined')?'Download cancelado. Clique em baixar de novo quando quiser.':'Não foi possível salvar o arquivo agora. Tente de novo ou abra o sistema direto no navegador.'}});
 
 /* ===== colar dados e preencher com o Claude ===== */
 const AI_KEYS={nome:'nome',nacionalidade:'nacionalidade',estadoCivil:'estadoCivil',profissao:'profissao',rg:'rg',cpf:'cpf',telefone:'telefone',email:'email',rua:'rua',bairro:'bairro',cidade:'cidade',estado:'estado',cep:'cep',
@@ -2178,12 +2180,17 @@ function clearClient(){precoLock=false;for(const id of ['nome','nacionalidade','
   document.querySelectorAll('.ai,.bad').forEach(e=>e.classList.remove('ai','bad'));$('pasteTxt').value='';$('aiMsgs').hidden=true;recalc();toggleConj();applyForma();
   $('panelBody').hidden=true;$('panelEmpty').hidden=false;current=null;step(1)}
 $('btnClear').addEventListener('click',clearClient);
-let sampleFn=null;
-(async()=>{try{sampleFn=await claude.use('sample')}catch(e){sampleFn=null}
-  if(!sampleFn){$('btnAI').hidden=true;$('aiHint').textContent='O preenchimento automático não está disponível nesta visualização. Preencha os campos abaixo manualmente.'}})();
+/* leitura de texto pela assistente (Gemini), pela função "ia" do servidor: sem chave no navegador */
+const sampleApi=(()=>{const f=async(prompt)=>{const tk=window.cpToken?await window.cpToken():null;if(!tk)throw new Error('login');
+  const r=await fnCall('ia',{gen:{prompt:String(prompt).slice(0,12000)}},tk);let j=null;try{j=await r.json()}catch(_){}
+  if(j&&j.semChave)throw new Error('semchave');if(r.status===429||(j&&j.erro==='limite'))throw new Error('limite');if(r.status===401)throw new Error('login');
+  if(!j||typeof j.texto!=='string')throw new Error('ia');return {text:j.texto,truncated:false}};
+  f.json=async(prompt)=>{const t=(await f(prompt)).text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');try{return JSON.parse(t)}catch(_){throw new Error('ia')}};return f})();
+const iaErro=e=>{const m=e&&e.message;return m==='semchave'?'A leitura automática ainda não foi ativada: o advisor precisa colar a chave do Gemini em Configurações.':m==='limite'?'Limite gratuito atingido por agora. Tente de novo em alguns minutos.':m==='login'?'Sua sessão expirou. Entre de novo.':null};
+let sampleFn=sampleApi;
 $('btnAI').addEventListener('click',async()=>{const txt=$('pasteTxt').value.trim();const msgs=$('aiMsgs');msgs.hidden=false;msgs.innerHTML='';
   const add=(c,t)=>{const li=document.createElement('li');li.className=c;li.textContent=t;msgs.appendChild(li)};
-  if(!txt){add('w','Cole primeiro o texto com os dados do cliente.');return}if(!sampleFn){add('w','O Claude não está disponível nesta visualização.');return}
+  if(!txt){add('w','Cole primeiro o texto com os dados do cliente.');return}
   const btn=$('btnAI');btn.disabled=true;btn.textContent='Lendo os dados…';
   const hoje=new Date();const iso=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
   const prompt=`Você extrai dados de um cliente para preencher um contrato de cessão de direitos possessórios de um terreno. Hoje é ${iso}.
@@ -2204,8 +2211,8 @@ TEXTO:
     add('o',`${n} campos preenchidos (em azul). Confira cada um antes de gerar.`);
     const falta=reqFor(collect()).filter(([id])=>!g(id)).map(x=>x[1]);if(falta.length)add('w','Ainda faltam: '+falta.join(', ')+'.');
     (r&&Array.isArray(r.avisos)?r.avisos:[]).forEach(t=>add('i',String(t)))}
-  catch(e){add('e',e&&e.code==='not_granted'?'Sem permissão para usar o Claude nesta página. Preencha os campos manualmente.':'Não consegui ler os dados agora. Tente de novo ou preencha manualmente.')}
-  btn.disabled=false;btn.textContent='Preencher campos com o Claude'});
+  catch(e){add('e',iaErro(e)||'Não consegui ler os dados agora. Tente de novo ou preencha manualmente.')}
+  btn.disabled=false;btn.textContent='Preencher campos com a assistente'});
 /* ===== histórico de contratos ===== */
 const STAT=['Rascunho','Aguardando','Gerado','Assinado','Cancelado'],STL={Aguardando:'Aguardando autorização'};
 const isCorr=()=>VA?VA==='corretor':(!isOwnerV&&PERF==='corretor');
@@ -2811,8 +2818,8 @@ const names={};
 async function loadNames(ids){const miss=ids.filter(i=>i&&!(i in names));if(!miss.length)return;
   try{const u=await claude.use('user');if(!u)return;const ps=await u.profiles(miss);for(const i of miss)names[i]=(ps[i]&&ps[i].name)||''}catch(e){}}
 function payText(r){const n=parseMoney;if(r.forma==='avista')return `${money(n(r.preco))} à vista`;
-  if(r.forma==='entrada_parcelada')return `${money(n(r.preco))} · entrada ${r.entN}× + saldo ${r.parcelas}×`;
-  return `${r.forma==='avista_parcelado'?'À vista parcelado · ':''}${money(n(r.preco))} · entrada ${money(n(r.entrada))} + ${r.parcelas}× ${money(n(r.vparc))}`}
+  if(r.forma==='entrada_parcelada')return r.entN&&r.parcelas?`${money(n(r.preco))} · entrada ${r.entN}× + saldo ${r.parcelas}×`:money(n(r.preco));
+  return `${r.forma==='avista_parcelado'?'À vista parcelado · ':''}${money(n(r.preco))}`+(r.parcelas&&r.vparc?` · entrada ${money(n(r.entrada))} + ${r.parcelas}× ${money(n(r.vparc))}`:'')}
 let delArm=null;
 const OPENCOMP=new Set(),COMP_KINDS=[['emol','Taxa de emolumentos'],['entrada','Entrada']];
 function compBox(r){const cp=r.comprov||{};const has=k=>(cp[k]||[]).length>0;
@@ -4218,7 +4225,7 @@ function initAg(){if(agInit)return;agInit=true;$('agGo').addEventListener('click
 function fillAgPl(){const s=$('agPl');if(!s)return;const keep=s.value;const nums=[...new Set(AG.map(a=>+a.plantao).filter(Boolean))].sort((a,b)=>a-b),nx=(nums.length?nums[nums.length-1]:0)+1;s.textContent='';
   for(const n of nums){const o=document.createElement('option');o.value=n;o.textContent=n+'º plantão';s.appendChild(o)}const o=document.createElement('option');o.value=nx;o.textContent=nx+'º plantão (novo)';s.appendChild(o);s.value=agPlTouched&&keep&&[...s.options].some(x=>x.value===keep)?keep:String(nx)}
 async function agOrganize(){const m=$('agMsg'),txt=$('agTxt').value.trim();if(!txt){m.textContent='Cole as mensagens primeiro.';return}
-  let S=null;try{S=await claude.use('sample')}catch(e){}if(!S){m.textContent='A leitura automática não está disponível agora. Tente de novo mais tarde.';return}
+  const S=sampleApi;
   $('agGo').disabled=true;m.textContent='Organizando as mensagens…';
   const hoje=new Date(),hj=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
   try{const out=await S.json(`Você organiza mensagens de agendamento de visitas a um loteamento (plantão de fim de semana) em linhas de planilha. Hoje é ${hj} (${WD[wdOf(hj)]}). O ano padrão é ${hoje.getFullYear()}. Anunciante padrão quando a mensagem não disser: "${$('agAnu').value.trim()}". Empreendimento padrão: "${$('agEmp').value.trim()||'Village Acapulco'}".
@@ -4248,7 +4255,7 @@ ${txt}`,{modelTier:'default',cache:false});
     const arr=Array.isArray(out)?out:(out&&Array.isArray(out.agendamentos)?out.agendamentos:[]);
     agPrev=arr.filter(r=>r&&String(r.nome||'').trim()).map(r=>({nome:String(r.nome).trim(),telefone:String(r.telefone||'').trim(),data:/^\d{4}-\d{2}-\d{2}$/.test(r.data||'')?r.data:'',horario:/^\d{1,2}:\d{2}$/.test(r.horario||'')?String(r.horario).padStart(5,'0'):'',interesse:String(r.valor||'').trim(),empreendimento:String(r.empreendimento||$('agEmp').value||'Village Acapulco').trim(),anunciante:String(r.anunciante||$('agAnu').value||'').trim(),consultor:String(r.consultor||'').trim(),situacao:AG_SIT.includes(r.situacao)?r.situacao:'Agendado',on:true}));
     m.textContent=agPrev.length?agPrev.length+' agendamento'+(agPrev.length===1?'':'s')+' encontrado'+(agPrev.length===1?'':'s')+'. Confira e corrija o que precisar antes de salvar.':'Não encontrei agendamentos nesse texto.';drawAgPrev()}
-  catch(e){m.textContent='Não consegui organizar agora. Tente de novo.'}
+  catch(e){m.textContent=iaErro(e)||'Não consegui organizar agora. Tente de novo.'}
   $('agGo').disabled=false}
 function drawAgPrev(){const P=$('agPrev');P.textContent='';if(!agPrev.length)return;
   const wrap=elx('div');wrap.style.cssText='overflow-x:auto;margin-top:8px';const tb=elx('table');tb.className='rt rf';tb.style.cssText='border-collapse:collapse;font-size:13px;min-width:980px;width:100%';
@@ -4503,7 +4510,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
 /* sai sozinho depois de 60 minutos sem uso */
 {let _t=Date.now();['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{_t=Date.now()},{passive:true,capture:true}));
  const chk=()=>{if(window.cpHosted&&window.cpLogout&&typeof myId!=='undefined'&&myId&&Date.now()-_t>60*60*1000){_t=Date.now();window.cpLogout()}};setInterval(chk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
-const APP_VER='3.1.0 (08/12/2026)';
+const APP_VER='3.1.1 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
