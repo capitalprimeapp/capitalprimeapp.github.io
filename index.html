@@ -4476,7 +4476,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Cada pessoa entra pela própria conta','Cada pessoa cria a própria conta na tela de entrada (nome, e-mail e senha) e aparece aqui para você liberar. Defina o que ela pode ver e fazer. Enquanto não for liberada, ela vê só uma tela de acesso pendente.');
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.14.2 (08/12/2026)';
+const APP_VER='2.14.3 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -4842,7 +4842,7 @@ function applyPerf(){
 async function renderEq(){
   if(!isOwnerV||!$('viewEq'))return;
   const sel=$('eqP');if(!sel.options.length){for(const k of Object.keys(PERFS).filter(x=>x!=='dono')){const o=document.createElement('option');o.value=k;o.textContent=PERFS[k].lb;sel.appendChild(o)}}
-  const lg=$('eqLeg');lg.textContent='';for(const k of Object.keys(PERFS)){const d=document.createElement('div');d.className='eqlg p-'+k;const b=document.createElement('b');b.textContent=k==='dono'?'Advisor titular':k==='admin'?'Advisor (sem Equipe)':PERFS[k].lb;const t=document.createElement('span');t.textContent=PERFS[k].d;d.append(b,t);lg.appendChild(d)}
+  const lg=$('eqLeg');lg.textContent='';for(const k of Object.keys(PERFS).filter(x=>x!=='admin')){const d=document.createElement('div');d.className='eqlg p-'+k;const b=document.createElement('b');b.textContent=PERFS[k].lb;const t=document.createElement('span');t.textContent=PERFS[k].d;d.append(b,t);lg.appendChild(d)}
   const L=$('eqList');const ids=USERS.map(x=>x.id);let ps={};try{if(UNS&&ids.length)ps=await UNS.profiles(ids)}catch(e){}
   L.textContent='';if(!USERS.length){L.appendChild(elx('p','hint','Ninguém cadastrado ainda. Você, como advisor, já tem acesso a tudo.'));return}
   for(const u of USERS.slice().sort((a,b)=>String((ps[a.id]||{}).name||'').localeCompare(String((ps[b.id]||{}).name||'')))){
