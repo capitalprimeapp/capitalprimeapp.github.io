@@ -1030,19 +1030,6 @@ button:not(:disabled):active{transform:translateY(1px)}
   <div class="banner" id="editBanner" hidden><span id="editTxt"></span><button type="button" id="btnStopEdit">Começar um novo</button></div>
   <div class="grid">
     <div>
-      <section class="blk" id="pasteBlk">
-        <h2>Colar dados do cliente</h2>
-        <div class="paste">
-          <label for="pasteTxt">Cole aqui a mensagem com os dados <small>(do jeito que veio, pode estar desorganizada)</small></label>
-          <textarea id="pasteTxt" placeholder="Ex.: João da Silva, brasileiro, casado, mecânico, RG 12.345.678-9, CPF 123.456.789-10, rua das Flores 100, Centro, Arujá/SP, CEP 07400-000, cel (11) 91234-5678, joao@email.com. Esposa: Maria da Silva, CPF… Unidade 40, 1000 m², valor 35 mil, entrada 20 mil, 15x de 1 mil, todo dia 20 a partir de dezembro. Assinatura amanhã."></textarea>
-          <div class="row">
-            <button type="button" class="ai-btn" id="btnAI">Preencher campos com o Claude</button>
-            <button type="button" id="btnClear">Limpar dados do cliente</button>
-          </div>
-          <p class="hint" id="aiHint">O Claude lê o texto e preenche os campos abaixo. Nada é inventado: o que faltar fica em branco para você completar. Depois você confere tudo antes de gerar.</p>
-          <ul class="msgs" id="aiMsgs" hidden></ul>
-        </div>
-      </section>
 
       <form id="form" autocomplete="off" novalidate>
         <section class="blk">
@@ -1074,6 +1061,19 @@ button:not(:disabled):active{transform:translateY(1px)}
           <h2>Origem da venda <small style="text-transform:none;letter-spacing:0;font-weight:400">(não aparece no contrato)</small></h2>
           <div class="fields" id="fComis"></div>
         </section>
+        <section class="blk" id="pasteBlk">
+        <h2>Colar dados do cliente</h2>
+        <div class="paste">
+          <label for="pasteTxt">Cole aqui a mensagem com os dados <small>(do jeito que veio, pode estar desorganizada)</small></label>
+          <textarea id="pasteTxt" placeholder="Ex.: João da Silva, brasileiro, casado, mecânico, RG 12.345.678-9, CPF 123.456.789-10, rua das Flores 100, Centro, Arujá/SP, CEP 07400-000, cel (11) 91234-5678, joao@email.com. Esposa: Maria da Silva, CPF… Unidade 40, 1000 m², valor 35 mil, entrada 20 mil, 15x de 1 mil, todo dia 20 a partir de dezembro. Assinatura amanhã."></textarea>
+          <div class="row">
+            <button type="button" class="ai-btn" id="btnAI">Preencher campos com o Claude</button>
+            <button type="button" id="btnClear">Limpar dados do cliente</button>
+          </div>
+          <p class="hint" id="aiHint">O Claude lê o texto e preenche os campos acima. Nada é inventado: o que faltar fica em branco para você completar. Depois você confere tudo antes de gerar.</p>
+          <ul class="msgs" id="aiMsgs" hidden></ul>
+        </div>
+      </section>
         <div class="row"><button type="submit" class="primary" id="btnCheck">Conferir dados e gerar contrato</button><button type="button" id="btnDraft" hidden>Salvar rascunho</button><span class="toast" id="draftMsg" aria-live="polite"></span></div>
       </form>
     </div>
@@ -3803,7 +3803,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.9.2 (07/12/2026)';
+const APP_VER='2.9.3 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
