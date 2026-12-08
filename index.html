@@ -1339,6 +1339,15 @@ button.ddrop{padding:20px 14px}
 #phoneOv iframe{width:100%;height:100%;border:0;border-radius:28px;background:var(--bg,#fff);display:block}
 @media (max-width:700px){#btnPhone{display:none!important}}
 @media (prefers-reduced-motion:reduce){#phoneOv,#phoneOv .pvwrap,#phoneOv .pvdev{transition:none}}
+/* Contrato assinado (v2.14.1) */
+.signbox{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--gold) 55%,var(--line-strong));border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 55%,transparent);transition:border-color .22s,background-color .22s}
+.signbox .sg-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.signbox .sg-tx{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:1px}.signbox .sg-tx b{font-size:13.5px}.signbox .sg-tx span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.signbox .sg-ac{display:flex;gap:8px;align-items:center}
+.signbox.ok{border-style:solid;border-color:color-mix(in srgb,var(--ok) 50%,var(--line));background:color-mix(in srgb,var(--ok) 9%,transparent)}.signbox.ok .sg-ic{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.signbox .sg-up,.signbox .sg-b,.signbox button{display:inline-flex;align-items:center;min-height:34px;padding:5px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.signbox .sg-up{background:var(--accent);color:var(--accent-fg);border:0;position:relative;overflow:hidden}.signbox .sg-up:hover{filter:brightness(1.08)}.signbox .sg-up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;font-size:0}
+.signbox .sg-b{border:1px solid var(--line-strong);color:var(--fg);background:var(--surface)}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -2775,6 +2784,33 @@ function compBox(r){const cp=r.comprov||{};const has=k=>(cp[k]||[]).length>0;
     const inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';inp.multiple=true;inp.setAttribute('aria-label','Anexar comprovante de '+tit.toLowerCase());inp.style.marginTop='6px';
     inp.addEventListener('change',()=>addComp(r.id,k,[...inp.files],inp));sec.appendChild(inp);d.appendChild(sec)}
   return d}
+/* contrato assinado pelos dois: o PDF vai para o contrato e o status vira Assinado */
+function signBox(r){const d=document.createElement('div');d.className='signbox'+(r.assinado?' ok':'');
+  const ic=document.createElement('span');ic.className='sg-ic';ic.setAttribute('aria-hidden','true');ic.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/></svg>';
+  const tx=document.createElement('div');tx.className='sg-tx';const b=document.createElement('b');const sm=document.createElement('span');tx.append(b,sm);
+  const ac=document.createElement('div');ac.className='sg-ac';
+  const lock=isCorr()&&!corrEdit(r);
+  if(r.assinado){b.textContent='Contrato assinado pelos dois';sm.textContent=[r.assinado.nome||'',r.assinado.em?'anexado em '+new Date(r.assinado.em).toLocaleDateString('pt-BR'):''].filter(Boolean).join(' · ');
+    const a=document.createElement('a');a.href=blobUrl(r.assinado.id);a.target='_blank';a.rel='noopener';a.className='sg-b';a.textContent='Abrir';ac.appendChild(a);
+    if(!lock){const rm=document.createElement('button');rm.type='button';rm.textContent='Remover';rm.addEventListener('click',()=>removeSign(r.id));ac.appendChild(rm)}}
+  else{b.textContent='Contrato assinado';sm.textContent=lock?'Ainda não anexado.':'Anexe o PDF com as assinaturas do cliente e da empresa.';
+    if(!lock){const l=document.createElement('label');l.className='sg-up';l.textContent='Anexar assinado';const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,image/*';inp.setAttribute('aria-label','Anexar contrato assinado');inp.addEventListener('change',()=>addSign(r.id,inp));l.appendChild(inp);ac.appendChild(l)}}
+  d.append(ic,tx,ac);return d}
+async function addSign(id,inp){const m=$('listMsg'),f=inp.files&&inp.files[0];if(!f)return;
+  if(!(/^image\//.test(f.type)||f.type==='application/pdf')){m.textContent='Envie o contrato assinado em PDF (ou foto).';inp.value='';return}
+  if(f.size>15*1024*1024){m.textContent='O arquivo passa de 15 MB.';inp.value='';return}
+  let A=null;try{A=await claude.use('assets')}catch(e){}if(!A){m.textContent='O envio de arquivos não está disponível para o seu acesso.';inp.value='';return}
+  const cur=RECS.find(x=>x.id===id);if(!cur){inp.value='';return}
+  try{m.textContent='Enviando '+f.name+'…';const up=await A.upload(f);const hoje=new Date().toISOString();
+    const up2={assinado:{id:up.id,nome:f.name,tipo:up.contentType||f.type,em:hoje,por:myId||null},updatedAt:hoje};
+    const vira=cur.status==='Gerado'||cur.status==='Aguardando';if(vira){up2.status='Assinado';if(!cur.dataAss)up2.dataAss=hoje.slice(0,10)}
+    await dbh.doc('contracts/'+id).update(up2);
+    if(cur.assinado&&cur.assinado.id){try{await A.delete(cur.assinado.id)}catch(e){}}
+    m.textContent=vira?'Contrato assinado anexado. O status passou para Assinado.':'Contrato assinado anexado.'}
+  catch(e){m.textContent='Não consegui anexar agora. Tente de novo.'}inp.value=''}
+async function removeSign(id){const m=$('listMsg');if(!await okDlg('Remover o contrato assinado anexado? O status do contrato não muda.'))return;
+  const cur=RECS.find(x=>x.id===id);if(!cur||!cur.assinado)return;
+  try{await dbh.doc('contracts/'+id).update({assinado:null,updatedAt:new Date().toISOString()});try{const A=await claude.use('assets');if(A)await A.delete(cur.assinado.id)}catch(e){}m.textContent='Contrato assinado removido.'}catch(e){m.textContent='Não consegui remover agora.'}}
 async function addComp(id,k,files,inp){const m=$('listMsg');if(!files.length)return;
   let A=null;try{A=await claude.use('assets')}catch(e){}
   if(!A){m.textContent='O envio de comprovantes não está disponível para o seu acesso.';inp.value='';return}
@@ -2997,7 +3033,7 @@ function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value
     const bDel=document.createElement('button');bDel.type='button';bDel.className='danger';bDel.textContent='Excluir';
     bDel.addEventListener('click',async()=>{if(delArm!==r.id){delArm=r.id;bDel.textContent='Confirmar exclusão';setTimeout(()=>{if(delArm===r.id){delArm=null;bDel.textContent='Excluir'}},5000);return}
       delArm=null;try{await dbh.doc('contracts/'+r.id).delete();if(editingId===r.id)setEditing(null)}catch(e){$('listMsg').textContent='Não consegui excluir agora.'}});
-    if(isCorr()&&!corrEdit(r)){bDel.hidden=true;bOpen.textContent='Ver'}acts.append(bAut,bOpen,bPdf,bDel);el.append(un,mid,pay,stw,acts,compBox(r));box.appendChild(el)}
+    if(isCorr()&&!corrEdit(r)){bDel.hidden=true;bOpen.textContent='Ver'}acts.append(bAut,bOpen,bPdf,bDel);el.append(un,mid,pay,stw,acts,signBox(r),compBox(r));box.appendChild(el)}
   loadNames([...new Set(rows.map(r=>r.createdBy).filter(Boolean))]).then(()=>{if(rows.some(r=>r.createdBy&&names[r.createdBy]&&!box.textContent.includes('por '+names[r.createdBy])))renderList()})}
 $('q').addEventListener('input',renderList);$('fSt').addEventListener('change',renderList);
 async function dlRec(r){const m=$('listMsg');const d=collect(r);const v=validate(d,false);
@@ -4414,7 +4450,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Cada pessoa entra pela própria conta','Cada pessoa cria a própria conta na tela de entrada (nome, e-mail e senha) e aparece aqui para você liberar. Defina o que ela pode ver e fazer. Enquanto não for liberada, ela vê só uma tela de acesso pendente.');
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.14.0 (08/12/2026)';
+const APP_VER='2.14.1 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
