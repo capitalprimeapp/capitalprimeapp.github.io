@@ -1046,6 +1046,56 @@ button:active:not(:disabled){transform:scale(.98)}
 .drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 @media (prefers-reduced-motion:reduce){.drop,.drop-ring{transition:none}.drop.over .drop-ring{animation:none}}
 @media (max-width:560px){.smart{padding:16px}.drop{padding:24px 14px}.smart-ic{display:none}}
+/* ===== Padrão Capital Prime (v2.12): títulos, controles, cartões e transições iguais em todas as abas ===== */
+/* Título de página: mesmo estilo do "Contratos Village Acapulco" */
+#viewList>h2,#viewMap>h2,#viewAg>h2,#viewHist>h2,#viewDoc>h2,#viewPix>h2,#viewEq>h2,#viewComm>h2,#empBox>div>h2,.finhead h2,.simhd h2,.rolhd h2{
+  font-family:'Montserrat',var(--font);font-size:26px;line-height:1.15;font-weight:500;letter-spacing:-.005em;text-transform:none;color:var(--fg);border:0;padding:0;margin:0 0 6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;text-wrap:balance;padding-bottom:12px;background:linear-gradient(90deg,var(--gold),transparent) no-repeat left bottom/44px 3px;margin-bottom:10px}
+h2 small{font-family:var(--font);font-size:11.5px!important;font-weight:600!important;letter-spacing:.02em!important;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--gold) 38%,transparent);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.rolhd{text-align:left;margin:0 0 18px}.rolhd .hint{margin:0;max-width:640px}
+#viewList>.stat,#viewMap>.stat,#viewAg>.stat,#viewDoc>.stat,#viewPix>.hint,#viewEq>.hint,#empBox>.hint{margin:10px 0 16px!important;max-width:78ch}
+.tools{gap:10px;margin-bottom:14px}
+/* Controles: mesma altura, raio e foco */
+input,select,button,textarea{border-radius:10px}
+input,select{min-height:42px}
+button{min-height:42px;padding:9px 18px;line-height:1.1}
+.tab{min-height:0}
+button:hover:not(:disabled){border-color:var(--gold)}
+button.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent));box-shadow:0 6px 16px -8px color-mix(in srgb,var(--gold) 80%,transparent)}
+button.primary:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--gold) 90%,transparent)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 24%,transparent)}
+.rec .acts button,.rec select{min-height:34px;border-radius:9px}
+.tools button,.tools input,.tools select{height:42px}
+.tools input[type=search],.tools input[type=text]{flex:1 1 220px}
+/* Cartões */
+.rec,.rolcard,.simcard,.empc,.xdcard,.dcat{border-radius:16px}
+.rec{border-color:var(--line);box-shadow:0 1px 0 color-mix(in srgb,var(--gold) 10%,transparent)}
+.rec[style*="display:block"]{padding:18px 22px}
+.rec>b:first-child,details.rec>summary{font-size:16px}
+.rec>b:first-child{display:block;margin-bottom:2px}
+.empc{transition:transform .2s,box-shadow .2s,border-color .2s}.empc:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 12px 26px -14px color-mix(in srgb,var(--gold) 70%,transparent)}
+.dcat{transition:transform .2s,box-shadow .2s,border-color .2s}
+.banner{border-radius:12px}
+.lockbox{border-radius:18px;border-color:var(--line)}
+/* Seções recolhíveis */
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;font-weight:650}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s;margin:0 3px 0 1px}
+details[open]>summary::before{transform:rotate(45deg)}
+/* Dropzones (Comprovante, Documentação, Histórico) */
+.drop.sm{flex-direction:row;text-align:left;gap:14px;padding:14px 18px;flex:1 1 320px;justify-content:flex-start}
+.drop.sm .drop-ring{width:46px;height:46px;margin:0}
+.drop.sm .drop-t b{font-size:15px;overflow-wrap:anywhere}
+button.ddrop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:28px 20px;margin-bottom:12px;border:1.5px dashed color-mix(in srgb,var(--gold) 55%,var(--line-strong));border-radius:16px;font-weight:400;min-height:0;
+  background:radial-gradient(120% 140% at 50% 0%,var(--accent-soft),transparent 70%),color-mix(in srgb,var(--surface) 92%,var(--gold));transition:border-color .2s,background .2s,transform .2s,box-shadow .2s}
+button.ddrop:hover{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 16%,transparent)}
+button.ddrop.over{border-style:solid;border-color:var(--gold);transform:scale(1.008);background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--gold) 26%,transparent),transparent 75%),var(--accent-soft);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 22%,transparent)}
+button.ddrop .drop-ring{margin-bottom:6px}button.ddrop:hover .drop-ring,button.ddrop.over .drop-ring{transform:translateY(-3px)}
+button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(--muted)}
+/* Entrada suave ao trocar de aba */
+@keyframes vIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#viewDash:not([hidden]),#viewNew:not([hidden]),#viewSim:not([hidden]),#viewList:not([hidden]),#viewMap:not([hidden]),#viewEmp:not([hidden]),#viewComm:not([hidden]),#viewFin:not([hidden]),#viewPix:not([hidden]),#viewAg:not([hidden]),#viewRol:not([hidden]),#viewEq:not([hidden]),#viewHist:not([hidden]),#viewDoc:not([hidden]){animation:vIn .32s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){[id^=view]:not([hidden]){animation:none!important}.empc,.dcat,button.ddrop{transition:none}}
+@media (max-width:600px){#viewList>h2,#viewMap>h2,#viewAg>h2,#viewHist>h2,#viewDoc>h2,#viewPix>h2,#viewEq>h2,#viewComm>h2,#empBox>div>h2,.finhead h2,.simhd h2,.rolhd h2{font-size:22px;margin-top:14px}.drop.sm{padding:12px 14px}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1277,7 +1327,7 @@ button:active:not(:disabled){transform:scale(.98)}
     <h2>Documentação da área <small style="text-transform:none;letter-spacing:0;font-weight:400">· visível só para você</small></h2>
     <p class="stat" id="docStat"></p>
     <div id="docCats" class="dcats" role="group" aria-label="Categorias"></div>
-    <button type="button" id="docDrop" class="ddrop"><b>Toque para escolher arquivos</b>ou arraste para cá<span>PDF, imagem ou texto</span></button>
+    <button type="button" id="docDrop" class="ddrop"><span class="drop-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span><b>Solte os arquivos aqui</b><span class="ddrop-s">ou toque para escolher · PDF, imagem ou texto</span></button>
     <details class="rec" id="docForm" style="display:block;margin-top:10px">
       <summary style="cursor:pointer;font-weight:600">+ Adicionar documento</summary>
       <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px">
@@ -1375,7 +1425,7 @@ button:active:not(:disabled){transform:scale(.98)}
       <b>Importar planilha de agendamentos</b>
       <p class="hint" style="margin:6px 0">Envie a planilha do plantão (.xlsx ou .csv) com as colunas Nome, Telefone, Data, Horário, Valor do anúncio, Empreendimento, Anunciante e Situação. Você confere a prévia antes de salvar.</p>
       <div class="tools">
-        <input type="file" id="hFile" accept=".xlsx,.xls,.csv" aria-label="Planilha de agendamentos">
+        <label class="drop sm" id="hDrop" for="hFile"><span class="drop-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span><span class="drop-t"><b id="hFileNm">Solte a planilha aqui</b><span class="drop-s">ou <u>escolha o arquivo</u> · .xlsx ou .csv</span></span><input type="file" id="hFile" accept=".xlsx,.xls,.csv" aria-label="Planilha de agendamentos"></label>
         <label style="display:flex;gap:6px;align-items:center">Plantão nº <input id="hPl" type="number" min="1" style="width:80px"></label>
       </div>
       <p class="hint" id="hImpMsg" aria-live="polite"></p>
@@ -3752,7 +3802,9 @@ const dmyS=s=>{const[y,m,d]=ymdParts(s);return d?String(d).padStart(2,'0')+'/'+S
 function initHist(){
   dbh.collection('agendamentos').onSnapshot(snap=>{AG=snap.docs.map(x=>({id:x.id,...x.data()}));renderHist();renderDash();renderAg()},()=>{});
   dbh.collection('historia').onSnapshot(snap=>{HIST=snap.docs.map(x=>({id:x.id,...x.data()}));renderHist()},()=>{});
-  $('hBtn').addEventListener('click',addMarco);$('hFile').addEventListener('change',onPlan)}
+  $('hBtn').addEventListener('click',addMarco);$('hFile').addEventListener('change',onPlan);(function(){const z=$('hDrop'),f=$('hFile');if(!z)return;const nm=()=>{$('hFileNm').textContent=f.files[0]?f.files[0].name:'Solte a planilha aqui'};f.addEventListener('change',nm);
+['dragenter','dragover'].forEach(n=>z.addEventListener(n,e=>{e.preventDefault();z.classList.add('over')}));['dragleave','dragend'].forEach(n=>z.addEventListener(n,e=>{if(!z.contains(e.relatedTarget))z.classList.remove('over')}));
+z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files.length){try{f.files=e.dataTransfer.files}catch(x){return}nm();onPlan()}})})()}
 let IMP=[];
 const noAcc=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
 const SIT={comprou:'Comprou',objecao:'Objeção','nao foi':'Não foi',pesquisando:'Pesquisando',agendado:'Agendado'};
@@ -4090,7 +4142,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.11.2 (07/12/2026)';
+const APP_VER='2.12.0 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
