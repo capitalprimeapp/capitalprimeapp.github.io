@@ -1439,6 +1439,57 @@ button.ddrop{padding:20px 14px}
 .eqpend>.eqpt{display:block;font-size:14px;margin:0 2px 10px}.eqpend .eqrow{margin-bottom:10px;background:var(--surface)}
 .eqpend .eq-id .meta{word-break:break-all}
 @media (max-width:700px){#viewRol .w button{min-width:36px;min-height:36px}}
+
+/* ===== Painel v3.3: resultado, ritmo e cartões de dados ===== */
+#dVgv.vgv{padding:22px 24px 20px 28px}
+.vgv .vmain{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center;margin:16px 0 14px}
+.vgv .vring{position:relative;width:132px;height:132px}.vgv .vring svg{width:100%;height:100%;display:block}
+.vgv .vring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.vgv .vring .rc b{font:500 34px/1 'Montserrat',var(--font);font-variant-numeric:tabular-nums}.vgv .vring .rc small{font-size:12px;color:var(--muted);margin-top:3px}.vgv .vring .rc em{font-style:normal;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:2px}
+.vgv .vbig{display:flex;flex-direction:column;gap:3px}.vgv .vbig .lb{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.vgv .vbig .vn{font:500 40px/1.05 'Montserrat',var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vgv .vbig .vd{font-size:13px;color:var(--muted)}
+.vgv .vbl{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin:6px 0 0;flex-wrap:wrap}
+.vgv .vlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.vgv .vrow{display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.vgv .vrow .k b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.vgv .vrow .k small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.vgv .vrow .v{font:500 19px/1.2 'Montserrat',var(--font);font-variant-numeric:tabular-nums}
+body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px);user-select:none}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.kpi .n{font-size:30px}
+.dgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.msum{font-size:13px;color:var(--muted);margin:0 0 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}.msum b{font:500 24px/1 'Montserrat',var(--font);color:var(--fg)}.msum span{margin-left:auto;font-size:12px}
+.cbars,.plg{display:flex;flex-direction:column;gap:12px}
+.crow,.rkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline}
+.crow .cn,.rkrow .rn{font-size:13.5px;color:var(--fg);min-width:0;display:flex;align-items:center;gap:8px}
+.crow .ctr,.rkrow .ctr{grid-column:1/-1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.ctr i{display:block;height:100%;border-radius:8px;background:var(--gold)}
+.cv{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dcard .dot{flex:none;width:10px;height:10px;border-radius:50%;display:inline-block}
+.rkrow{grid-template-columns:auto minmax(0,1fr) auto}.rkrow .rk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}.rkrow .rk.top{background:var(--gold);color:#241a08}
+.rkrow .rn{font-weight:600}.rkrow+.rkrow{margin-top:12px}
+.pstack{display:flex;gap:3px;height:16px;border-radius:10px;overflow:hidden;margin:2px 0 14px}.pstack i{display:block;height:100%}
+.prow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.prow .pl{display:flex;align-items:center;gap:8px}
+.wxt{display:none}
+@media (max-width:700px){
+  #dHero.dhero{padding:16px 16px 14px;gap:6px;margin-bottom:10px;grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "w" "t"}
+  #dHero .dh-clock{display:none}
+  #dHero .dh-l h2{font-size:23px}#dHero .dh-l .dsub{margin-bottom:10px;font-size:13.5px}
+  #dWx:not(.open) .wx-days,#dWx:not(.open) .wx-lb,#dWx:not(.open) .wx-row,#dWx:not(.open) .wx-hrs,#dWx:not(.open) .wx-st{display:none}
+  #dWx{padding-top:10px}#dWx .wx-top{margin-bottom:6px}
+  #dWx:not([hidden])+.wxt{display:block;grid-area:t;margin-top:2px;background:none;border:0;color:var(--accent);font:600 13px inherit;text-align:left;padding:6px 0 0;min-height:36px}
+  #dVgv.vgv{padding:16px 16px 14px 20px}
+  .vgv .vmain{grid-template-columns:auto minmax(0,1fr);gap:14px;margin:12px 0 10px}
+  .vgv .vring{width:104px;height:104px}.vgv .vring .rc b{font-size:28px}.vgv .vring .rc small{font-size:11px}.vgv .vring .rc em{font-size:9.5px}
+  .vgv .vbig .vn{font-size:27px}.vgv .vbig .vd{font-size:12px}
+  .vgv .vlist{grid-template-columns:1fr;gap:6px;margin-top:12px}
+  .vgv .vrow{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;padding:9px 12px;border-radius:12px}
+  .vgv .vrow .k small{display:none}.vgv .vrow .k b{font-size:10.5px}.vgv .vrow .v{font-size:14.5px;text-align:right;margin-left:auto}
+  .kpis{grid-template-columns:1fr 1fr!important}.kpi .n{font-size:22px}.kpi .s{font-size:11.5px}
+  .dgrid{grid-template-columns:minmax(0,1fr)}
+  .dcard{padding:14px 15px}
+  #dRec .att,#dAtt .att{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}#dRec .att span+span,#dAtt .att span+span{font-size:12.5px;color:var(--muted);font-weight:400;text-align:left}
+}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1465,15 +1516,18 @@ button.ddrop{padding:20px 14px}
     <section class="dhero" id="dHero" aria-label="Boas-vindas">
       <div class="dh-l"><h2 id="dHi">Painel · Village Acapulco</h2><div class="dsub" id="dDt"></div><div class="dqa" id="dQa"></div></div>
       <div class="dh-clock" id="dClk" role="timer" aria-label="Horário de Brasília"><div class="ck"><span id="ckH">--</span><i>:</i><span id="ckM">--</span></div><div class="ckbar"><b id="ckBar"></b></div><div class="cklb">Horário de Brasília</div></div>
-      <div class="dh-wx" id="dWx" hidden></div>
+      <div class="dh-wx" id="dWx" hidden></div><button type="button" class="wxt" id="dWxT" aria-expanded="false">Ver previsão completa</button>
     </section>
-    <section class="vgv" id="dVgv" aria-label="VGV do empreendimento"></section>
+    <section class="vgv" id="dVgv" aria-label="Resultado do empreendimento"></section>
     <div class="kpis" id="dKpis"></div>
     <div class="dgrid">
-      <div class="dcard"><h3>O que precisa de atenção</h3><div id="dAtt"></div></div>
-      <div class="dcard"><h3>Últimas vendas</h3><div id="dRec"></div></div>
+      <div class="dcard" id="dAttCard"><h3>O que precisa de atenção</h3><div id="dAtt"></div></div>
+      <div class="dcard" id="dRecCard"><h3>Últimas vendas</h3><div id="dRec"></div></div>
       <div class="dcard wide" id="dMineCard" hidden><h3>Minhas comissões por mês</h3><div id="dMine"></div></div>
       <div class="dcard" id="dMesCard"><h3>Vendas por mês</h3><div id="dMes"></div></div>
+      <div class="dcard" id="dCatCard"><h3>Lotes por categoria</h3><div id="dCat"></div></div>
+      <div class="dcard" id="dRankCard" hidden><h3>Quem mais vendeu</h3><div id="dRank"></div></div>
+      <div class="dcard" id="dPayCard" hidden><h3>Como os clientes pagam</h3><div id="dPay"></div></div>
       <div class="dcard" id="dFunCard" hidden><h3>Plantões de fim de semana</h3><div id="dFunil"></div></div>
       <div class="dcard wide" id="dComCard" hidden style="position:relative"><h3>Comissões · só você vê</h3><div id="dCom"></div><button type="button" id="dComUnlock" class="primary lockbtn">Digitar senha para ver</button></div>
     </div>
@@ -2944,22 +2998,27 @@ function vgvData(){
     else{D.nA++;D.aMin+=mn;D.aMax+=mx;D.avail.push({n,mn,mx})}}
   return D}
 function renderVgv(){const V=$('dVgv');if(!V)return;const D=vgvData();V.textContent='';
-  const hd=elx('div','vh');hd.append(elx('h3',null,'VGV do empreendimento · Village Acapulco'),elx('span','vsub','100 unidades pela tabela de preços'));
-  const rw=elx('div','vr');const bx=(lb,v,ds)=>{const d=elx('div');d.append(elx('div','lb',lb),elx('div','vn',MI(v)),elx('div','vd',ds));return d};
-  rw.append(bx('VGV mínimo',D.tMin,'todas as unidades à vista (preço de tabela)'),elx('div','sep','até'),bx('VGV máximo',D.tMax,'todas parceladas em '+MAX_PARC+'x'));
-  const bar=elx('div','vbar');const pc=Math.min(100,D.sold/D.tMax*100),pm=D.tMin/D.tMax*100;const fi=document.createElement('i');fi.style.width=pc+'%';const tk=document.createElement('b');tk.style.left=pm+'%';tk.title='VGV mínimo';bar.append(fi,tk);
-  bar.setAttribute('role','img');bar.setAttribute('aria-label','Vendido '+money(D.sold)+', '+Math.round(D.sold/D.tMin*100)+'% do VGV mínimo');
-  const bl=elx('div','vbl');const l1=elx('span');l1.innerHTML='Vendido <b></b>';l1.querySelector('b').textContent=money(D.sold)+' · '+(D.sold/D.tMin*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% do mínimo';
-  bl.append(l1,elx('span',null,'A marca vertical é o VGV mínimo'));
-  const T=elx('div','vtiles');const tl=(l,n,s)=>{const d=elx('div','vtile');d.append(elx('div','l',l),elx('div','n',n),elx('div','s',s));return d};
-  T.append(tl('Vendido até agora',MI(D.sold),D.nS+' unidade'+(D.nS===1?'':'s')+(D.nEst?` · ${D.nEst} sem contrato (valor de tabela)`:'')),
-    tl('Ainda a vender',D.nA?MI(D.aMin)+' a '+MI(D.aMax):'—',D.nA+' unidade'+(D.nA===1?'':'s')+' livre'+(D.nA===1?'':'s')),
-    tl('Projeção ao fim da venda',MI(D.sold+D.aMin)+' a '+MI(D.sold+D.aMax),'vendido + restante (mín. a máx.)'));
-  const dt=document.createElement('details');dt.className='vcat';dt.append(elx('summary',null,'Ver por categoria de lote'));
-  const hr=elx('div','vcrow h');['Categoria','Un.','Vendidas','VGV mín.','VGV máx.'].forEach((t,i)=>hr.append(elx('span',i?'r':null,t)));dt.appendChild(hr);
-  for(const c of Object.values(D.cats)){if(!c.n)continue;const r=elx('div','vcrow');const a=elx('span');const dot=elx('span','dot');dot.style.background=c.col;a.append(dot,document.createTextNode(c.lb));
-    r.append(a,elx('span','r',String(c.n)),elx('span','r',String(c.v)),elx('span','r',MI(c.min)),elx('span','r',MI(c.max)));dt.appendChild(r)}
-  V.append(hd,rw,bar,bl,T,dt)}
+  const pctU=D.nS/100,pctV=D.tMin?D.sold/D.tMin*100:0,pf=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const hd=elx('div','vh');hd.append(elx('h3',null,'Resultado · Village Acapulco'),elx('span','vsub','100 unidades · preços de tabela'));
+  const main=elx('div','vmain');
+  // anel de unidades vendidas
+  const NS='http://www.w3.org/2000/svg',ring=elx('div','vring');const R=46,C=2*Math.PI*R;
+  const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 120 120');sv.setAttribute('role','img');sv.setAttribute('aria-label',D.nS+' de 100 unidades vendidas');
+  const c1=document.createElementNS(NS,'circle');[['cx',60],['cy',60],['r',R],['fill','none'],['stroke-width',11]].forEach(([k,v])=>c1.setAttribute(k,v));c1.setAttribute('stroke','var(--line)');
+  const c2=document.createElementNS(NS,'circle');[['cx',60],['cy',60],['r',R],['fill','none'],['stroke-width',11],['stroke-linecap','round'],['transform','rotate(-90 60 60)']].forEach(([k,v])=>c2.setAttribute(k,v));c2.setAttribute('stroke','var(--gold)');
+  c2.setAttribute('stroke-dasharray',(Math.max(D.nS?0.03:0,pctU)*C).toFixed(1)+' '+C.toFixed(1));
+  sv.append(c1,c2);const rc=elx('div','rc');rc.append(elx('b',null,String(D.nS)),elx('small',null,'de 100'),elx('em',null,'vendidas'));ring.append(sv,rc);
+  const side=elx('div','vside');
+  const big=elx('div','vbig');big.append(elx('span','lb','Vendido até agora'),elx('span','vn',MI(D.sold)),elx('span','vd',pf(pctV)+'% do VGV mínimo'+(D.nEst?` · ${D.nEst} un. sem contrato, a valor de tabela`:'')));
+  const bar=elx('div','vbar');const pc=Math.min(100,D.tMax?D.sold/D.tMax*100:0),pm=D.tMax?D.tMin/D.tMax*100:0;const fi=document.createElement('i');fi.style.width=pc+'%';const tk=document.createElement('b');tk.style.left=pm+'%';tk.title='VGV mínimo';bar.append(fi,tk);
+  bar.setAttribute('role','img');bar.setAttribute('aria-label','Vendido '+money(D.sold)+', '+Math.round(pctV)+'% do VGV mínimo');
+  const bl=elx('div','vbl');bl.append(elx('span',null,'R$ 0'),elx('span',null,'mín. '+MI(D.tMin)),elx('span',null,'máx. '+MI(D.tMax)));
+  side.append(big);main.append(ring,side);
+  const L=elx('div','vlist');const row=(l,v,s)=>{const d=elx('div','vrow');const a=elx('span','k');a.append(elx('b',null,l),s?elx('small',null,s):document.createTextNode(''));d.append(a,elx('span','v',v));return d};
+  L.append(row('VGV do loteamento',MI(D.tMin)+' a '+MI(D.tMax),'todas à vista ou todas em '+MAX_PARC+'x'),
+    row('Ainda a vender',D.nA?MI(D.aMin)+' a '+MI(D.aMax):'—',D.nA+' unidade'+(D.nA===1?'':'s')+' livre'+(D.nA===1?'':'s')),
+    row('Projeção ao fim da venda',MI(D.sold+D.aMin)+' a '+MI(D.sold+D.aMax),'vendido + restante'));
+  V.append(hd,main,bar,bl,L)}
 function projCom(price,forma){const r={preco:num2(price),origemCliente:'empresa',forma,vendedor:'',gerente:'',dataAss:''};
   let t=0;const x=rateOf(r);if(x==null)MISS.add(`cliente da empresa · ${(FORMAS_R.find(a=>a[0]===forma)||[0,forma])[1].toLowerCase()}`);else t+=Math.round(price*x)/100;
   for(const p of PEOPLE.filter(q=>q.tipo==='socio'))t+=commOf(p,r);
@@ -2987,9 +3046,20 @@ function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;cons
   const inM=ym=>firm.filter(r=>String(r.dataAss||'').slice(0,7)===ym).length;
   const kp=(l,n,s,bar)=>{const d=elx('div','kpi');d.append(elx('div','l',l));const nn=elx('div','n');nn.innerHTML='';if(Array.isArray(n)){nn.append(document.createTextNode(n[0]));nn.append(elx('small',null,n[1]))}else nn.textContent=n;d.append(nn,elx('div','s',s));if(bar!=null){const b=elx('div','pbar'),i=elx('i');i.style.width=bar+'%';b.appendChild(i);d.appendChild(b)}return d};
   K.innerHTML='';K.classList.toggle('mine',COR);
-  K.append(kp('Unidades vendidas',[String(nv),' / 100'],`${Math.round(nv)}% do loteamento`,nv),kp('Disponíveis',String(100-nv),'unidades livres'),
+  const dl=(a,b)=>{const d=a-b;return d===0?'igual ao mês anterior':(d>0?'▲ +':'▼ −')+Math.abs(d)+' vs mês anterior'};
+  // ritmo: média de vendas por mês desde a primeira assinatura
+  const ds=firm.map(r=>String(r.dataAss||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();
+  let ritmo=null;if(ds.length){const [y0,m0]=ds[0].split('-').map(Number),n0=new Date();const meses=Math.max(1,(n0.getFullYear()-y0)*12+(n0.getMonth()+1-m0)+1);ritmo={avg:firm.length/meses,meses}}
+  const livres=100-nv,fim=ritmo&&ritmo.avg>0&&livres>0?Math.ceil(livres/ritmo.avg):null;
+  const fimTx=fim==null?(livres?'ainda sem histórico':'todas vendidas'):fim>24?`esgota em ~${Math.round(fim/12)} anos no ritmo atual`:`esgota em ~${fim} ${fim===1?'mês':'meses'} no ritmo atual`;
+  const aguard=RECS.filter(r=>r.status==='Gerado').length;
+  if(COR){K.append(kp('Unidades vendidas',[String(nv),' / 100'],`${Math.round(nv)}% do loteamento`,nv),kp('Disponíveis',String(100-nv),'unidades livres'),
     kp('Valor vendido (R$)',nf.format(tot),firm.length?`ticket médio ${money(tot/firm.length)}`:'sem vendas ainda'),
-    kp('Vendas no mês',String(inM(cm)),`mês anterior: ${inM(pm)}`));
+    kp('Vendas no mês',String(inM(cm)),`mês anterior: ${inM(pm)}`))}
+  else{K.append(kp('Vendas no mês',String(inM(cm)),dl(inM(cm),inM(pm))),
+    kp('Ticket médio',firm.length?MI(tot/firm.length):'—',firm.length?`${firm.length} contrato${firm.length===1?'':'s'} firmados`:'sem vendas ainda'),
+    kp('Para assinar',String(aguard),aguard?(aguard===1?'contrato gerado':'contratos gerados'):'nada pendente'),
+    kp('Ritmo de vendas',ritmo?ritmo.avg.toLocaleString('pt-BR',{maximumFractionDigits:1})+' / mês':'—',fimTx));}
   if(COR){try{renderMine(K,kp)}catch(e){K.textContent='';K.appendChild(elx('p','hint','Não consegui montar o seu painel agora.'))}}
   if(fullOK()){const comp=AG.filter(a=>a.situacao==='Comprou').length;K.appendChild(kp('Visitas dos plantões',String(AG.length),AG.length?`${comp} compra${comp===1?'':'s'} · ${Math.round(comp/AG.length*100)}% de conversão`:'importe a planilha na aba Histórico'))}
   // atenção
@@ -3010,13 +3080,35 @@ function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;cons
   // vendas por mês
   const D=$('dMes');D.innerHTML='';const now=new Date(),ms=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({ym:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:MES_AB[d.getMonth()]})}
   ms.forEach(m=>m.n=inM(m.ym));const mx=Math.max(1,...ms.map(m=>m.n));
-  const s2=document.createElementNS(NS,'svg');s2.setAttribute('viewBox','0 0 360 150');s2.style.cssText='width:100%;max-width:420px;display:block';s2.setAttribute('role','img');s2.setAttribute('aria-label','Vendas por mês: '+ms.map(m=>m.l+' '+m.n).join(', '));
-  ms.forEach((m,i)=>{const w=40,x=14+i*58,h=Math.round(m.n/mx*88),y=108-h;const r=document.createElementNS(NS,'rect');r.setAttribute('x',x);r.setAttribute('y',m.n?y:106);r.setAttribute('width',w);r.setAttribute('height',m.n?h:2);r.setAttribute('rx',4);r.setAttribute('fill',m.n?'var(--gold)':'var(--line-strong)');s2.appendChild(r);
+  const s2=document.createElementNS(NS,'svg');s2.setAttribute('viewBox','0 0 360 150');s2.style.cssText='width:100%;display:block';s2.setAttribute('role','img');s2.setAttribute('aria-label','Vendas por mês: '+ms.map(m=>m.l+' '+m.n).join(', '));
+  ms.forEach((m,i)=>{const w=40,x=14+i*58,h=Math.round(m.n/mx*88),y=108-h;const r=document.createElementNS(NS,'rect');r.setAttribute('x',x);r.setAttribute('y',m.n?y:106);r.setAttribute('width',w);r.setAttribute('height',m.n?h:2);r.setAttribute('rx',4);r.setAttribute('fill',m.n?(i===5?'var(--gold)':'color-mix(in srgb,var(--gold) 62%,var(--surface))'):'var(--line-strong)');s2.appendChild(r);
     const tv=document.createElementNS(NS,'text');tv.setAttribute('x',x+w/2);tv.setAttribute('y',m.n?y-6:98);tv.setAttribute('text-anchor','middle');tv.setAttribute('font-size','13');tv.setAttribute('font-weight','600');tv.setAttribute('fill','var(--fg)');tv.textContent=m.n;s2.appendChild(tv);
     const tl=document.createElementNS(NS,'text');tl.setAttribute('x',x+w/2);tl.setAttribute('y',130);tl.setAttribute('text-anchor','middle');tl.setAttribute('font-size','12');tl.setAttribute('fill','var(--muted)');tl.textContent=m.l;s2.appendChild(tl)});
+  {const tot6=ms.reduce((a,m)=>a+m.n,0);const sm=elx('div','msum');sm.append(elx('b',null,String(tot6)),document.createTextNode(tot6===1?' venda nos últimos 6 meses':' vendas nos últimos 6 meses'),elx('span',null,'média de '+(tot6/6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' por mês'));D.appendChild(sm)}
   D.appendChild(s2);
+  // lotes por categoria
+  {const Cd=$('dCat');Cd.innerHTML='';const V2=vgvData();const cats=Object.values(V2.cats).filter(c=>c.n);
+   if(!cats.length)Cd.appendChild(elx('p','empty','Sem categorias cadastradas.'));
+   else{const box=elx('div','cbars');for(const c of cats){const r=elx('div','crow');const nm=elx('span','cn');const dot=elx('span','dot');dot.style.background=c.col;nm.append(dot,document.createTextNode(c.lb));
+      const tr=elx('div','ctr');const i=document.createElement('i');i.style.width=(c.n?c.v/c.n*100:0)+'%';i.style.background=c.col;tr.appendChild(i);
+      r.append(nm,elx('span','cv',c.v+' / '+c.n),tr);r.title=c.lb+': '+c.v+' vendida'+(c.v===1?'':'s')+' de '+c.n+' · VGV '+MI(c.min)+' a '+MI(c.max);box.appendChild(r)}
+     Cd.appendChild(box);Cd.appendChild(elx('p','hint','Barra = unidades vendidas de cada categoria.'))}}
+  // ranking e formas de pagamento (dono/admin)
+  $('dRankCard').hidden=!fullOK();$('dPayCard').hidden=!fullOK();
+  if(fullOK()){
+   const sellerFrags=r=>String(r.vendedor||'').split(/\s*(?:,|;|&|\/|\+|\be\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+   const by={};for(const r of firm){const v=parseMoney(r.preco),fr=sellerFrags(r);if(!fr.length)continue;for(const f of fr){const k=normN(f),o=by[k]=by[k]||{nome:f,n:0,v:0};o.n++;o.v+=isNaN(v)?0:v/fr.length}}
+   const rk=Object.values(by).sort((a,b)=>b.n-a.n||b.v-a.v).slice(0,5);const Rk=$('dRank');Rk.innerHTML='';
+   if(!rk.length)Rk.appendChild(elx('p','empty','Quando houver vendas com vendedor informado, o ranking aparece aqui.'));
+   else{const mx=rk[0].n;rk.forEach((o,i)=>{const r=elx('div','rkrow');r.append(elx('span','rk'+(i===0?' top':''),String(i+1)),elx('span','rn',o.nome));const tr=elx('div','ctr'),b=document.createElement('i');b.style.width=(o.n/mx*100)+'%';tr.appendChild(b);r.append(elx('span','cv',o.n+(o.n===1?' venda':' vendas')),tr);Rk.appendChild(r)});
+     Rk.appendChild(elx('p','hint','Venda com mais de um vendedor conta para cada um.'))}
+   const Py=$('dPay');Py.innerHTML='';const cnt={};for(const r of firm){const f=r.forma||'parcelado';cnt[f]=(cnt[f]||0)+1}
+   const tt=firm.length,cores={parcelado:'var(--gold)',avista_parcelado:'var(--ai)',avista:'var(--ok)',entrada_parcelada:'var(--warn)'};
+   if(!tt)Py.appendChild(elx('p','empty','Ainda sem contratos assinados.'));
+   else{const bar=elx('div','pstack');bar.setAttribute('role','img');for(const [k,lb] of FORMAS_R){if(!cnt[k])continue;const i=document.createElement('i');i.style.cssText=`width:${cnt[k]/tt*100}%;background:${cores[k]}`;i.title=lb+': '+cnt[k];bar.appendChild(i)}
+     Py.appendChild(bar);const lg=elx('div','plg');for(const [k,lb] of FORMAS_R){if(!cnt[k])continue;const d=elx('div','prow');const sp=elx('span','pl');const dot=elx('span','dot');dot.style.background=cores[k];sp.append(dot,document.createTextNode(lb));d.append(sp,elx('span','cv',cnt[k]+' · '+Math.round(cnt[k]/tt*100)+'%'));lg.appendChild(d)}Py.appendChild(lg)}}
   // funil (dono)
-  $('dFunCard').hidden=!fullOK();$('dComCard').hidden=!fullOK();
+  $('dFunCard').hidden=!fullOK();$('dFunCard').classList.add('wide');$('dComCard').hidden=!fullOK();
   if(fullOK()){const F=$('dFunil');F.innerHTML='';const gr={};AG.forEach(a=>{(gr[a.plantao??0]=gr[a.plantao??0]||[]).push(a)});const ks=Object.keys(gr).map(Number).sort((a,b)=>a-b);
     if(!ks.length)F.appendChild(elx('p','empty','Nenhum plantão importado ainda.'));
     else{const mxv=Math.max(...ks.map(k=>gr[k].length));const grid=elx('div','fun');const cols=[['Comprou','var(--ok)'],['Objeção','var(--warn)'],['Pesquisando','var(--ai)'],['Não foi','var(--line-strong)']];
@@ -4559,7 +4651,8 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Cada pessoa entra pela própria conta','Cada pessoa cria a própria conta na tela de entrada (nome, e-mail e senha) e aparece aqui para você liberar. Defina o que ela pode ver e fazer. Enquanto não for liberada, ela vê só uma tela de acesso pendente.');
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='3.2.0 (08/12/2026)';
+{const t=document.getElementById('dWxT');if(t)t.addEventListener('click',()=>{const w=document.getElementById('dWx'),o=!w.classList.contains('open');w.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.textContent=o?'Esconder previsão':'Ver previsão completa'})}
+const APP_VER='3.3.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
