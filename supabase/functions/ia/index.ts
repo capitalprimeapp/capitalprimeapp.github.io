@@ -115,6 +115,35 @@ async function geminiOcr(key, mime, b64) {
   throw new Error(ultimo);
 }
 
+const CATS = ['Alimentação', 'Água e bebidas', 'Aluguel do sítio', 'Combustível e transporte', 'Material e estrutura', 'Outros'];
+const DESP_SCHEMA = { type: 'OBJECT', properties: {
+  entendeu: { type: 'BOOLEAN', description: 'false se não há uma despesa clara na mensagem/imagem/áudio' },
+  valor: { type: 'NUMBER', nullable: true, description: 'valor total pago em reais, com ponto decimal; null se não ficou claro' },
+  categoria: { type: 'STRING', enum: CATS },
+  descricao: { type: 'STRING', description: 'resumo curto do gasto, ex.: "Café da manhã no mercado"' },
+  data: { type: 'STRING', description: 'AAAA-MM-DD; vazio se não for dito (use vazio para hoje)' },
+  transcricao: { type: 'STRING', description: 'se veio áudio, o que foi dito, palavra por palavra; senão vazio' } },
+  required: ['entendeu', 'valor', 'categoria', 'descricao', 'data', 'transcricao'] };
+async function geminiDespesa(key, hoje, texto, mime, b64) {
+  const parts = [{ text: 'Você anota despesas de plantões de vendas de uma incorporadora (almoço, café da manhã, janta, água, lanche, aluguel do sítio/chácara, combustível, material). Hoje é ' + hoje + ' (AAAA-MM-DD). Interprete a mensagem, o áudio (transcreva) ou a foto do comprovante e preencha os campos em português do Brasil. Em comprovante, use o valor TOTAL pago. Não invente: se o valor não estiver claro, valor=null. Se não houver despesa, entendeu=false.' }];
+  if (texto) parts.push({ text: 'Mensagem: ' + texto });
+  if (b64) parts.push({ inlineData: { mimeType: mime, data: b64 } });
+  let ultimo = 'sem resposta';
+  for (const m of MODELS) {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA } })
+    });
+    if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
+    if (!r.ok) { ultimo = m + ' ' + r.status; continue }
+    const j = await r.json();
+    const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.map(p => p.text || '').join('');
+    if (!t) { ultimo = m + ' vazio'; continue }
+    return JSON.parse(t);
+  }
+  throw new Error(ultimo);
+}
+
 async function geminiGen(key, prompt) {
   let ultimo = 'sem resposta';
   for (const m of MODELS) {
@@ -142,6 +171,21 @@ export async function handler(event) {
   let u; try { const r = await sb('/auth/v1/user', tk); if (!r.ok) return out(401, { erro: 'login' }); u = await r.json() } catch (_) { return out(502, { erro: 'rede' }) }
   if (!u || !u.id) return out(401, { erro: 'login' });
   let body; try { body = JSON.parse(event.body || '{}') } catch (_) { return out(400, { erro: 'json' }) }
+  if (body.despesa) {
+    const dp = body.despesa, texto = String(dp.texto || '').slice(0, 1500), mime = String(dp.mime || ''), b64 = String(dp.b64 || '');
+    if (b64 && (!/^(image\/(jpeg|png|webp)|audio\/(wav|x-wav|mpeg|mp3|ogg|aac|flac))$/.test(mime) || b64.length < 100 || b64.length > 3500000)) return out(400, { erro: 'arquivo' });
+    if (!b64 && texto.length < 3) return out(400, { erro: 'vazio' });
+    const ag = Date.now(), LL = (uso.get('d' + u.id) || []).filter(t => ag - t < 60000);
+    if (LL.length >= 20) return out(429, { erro: 'limite' });
+    LL.push(ag); uso.set('d' + u.id, LL);
+    try {
+      const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
+      if (!['dono', 'admin', 'diretor'].includes(String(pf))) return out(403, { erro: 'acesso' });
+      const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+      const r = await geminiDespesa(GK, hoje, texto, mime, b64);
+      return out(200, { despesa: r });
+    } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
+  }
   if (body.ocr) {
     const mime = String(body.ocr.mime || ''), b64 = String(body.ocr.b64 || '');
     if (!/^image\/(jpeg|png|webp)$/.test(mime) || b64.length < 100 || b64.length > 3500000) return out(400, { erro: 'imagem' });
@@ -150,7 +194,7 @@ export async function handler(event) {
     LL.push(ag); uso.set('o' + u.id, LL);
     try {
       const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
-      if (typeof pf !== 'string' || !pf) return out(403, { erro: 'acesso' });
+      if (typeof pf !== 'string' || !pf || pf === 'diretor') return out(403, { erro: 'acesso' });
       return out(200, { ocr: await geminiOcr(GK, mime, b64) });
     } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
   }
@@ -162,7 +206,7 @@ export async function handler(event) {
     LL.push(ag); uso.set('g' + u.id, LL);
     try {
       const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
-      if (typeof pf !== 'string' || !pf) return out(403, { erro: 'acesso' });
+      if (typeof pf !== 'string' || !pf || pf === 'diretor') return out(403, { erro: 'acesso' });
       return out(200, { texto: await geminiGen(GK, p) });
     } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
   }
