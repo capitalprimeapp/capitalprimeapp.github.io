@@ -90,6 +90,31 @@ async function gemini(key, sistema, historico, mensagem) {
   throw new Error(ultimo);
 }
 
+
+const OCR_SCHEMA = { type: 'OBJECT', properties: {
+  pagador: { type: 'STRING', description: 'nome completo de quem PAGOU/enviou; vazio se não visível' },
+  recebedor: { type: 'STRING', description: 'nome de quem recebeu; vazio se não visível' },
+  valor: { type: 'NUMBER', nullable: true, description: 'valor em reais com ponto decimal' },
+  data: { type: 'STRING', description: 'AAAA-MM-DD ou vazio' },
+  forma: { type: 'STRING', enum: ['pix', 'ted', 'doc', 'boleto', 'deposito', 'outro'] },
+  legivel: { type: 'BOOLEAN' } }, required: ['pagador', 'valor', 'data', 'forma', 'legivel'] };
+async function geminiOcr(key, mime, b64) {
+  let ultimo = 'sem resposta';
+  for (const m of MODELS) {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Você lê comprovantes de pagamento brasileiros (Pix, TED, DOC, boleto, depósito). Leia a imagem e preencha os campos. Não invente nada: use "" ou null quando a informação não estiver visível. Se a imagem não for um comprovante, legivel=false.' }, { inlineData: { mimeType: mime, data: b64 } }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: OCR_SCHEMA } })
+    });
+    if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
+    if (!r.ok) { ultimo = m + ' ' + r.status; continue }
+    const j = await r.json();
+    const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.map(p => p.text || '').join('');
+    if (!t) { ultimo = m + ' vazio'; continue }
+    return JSON.parse(t);
+  }
+  throw new Error(ultimo);
+}
+
 export async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return out(405, { erro: 'método' });
@@ -100,6 +125,18 @@ export async function handler(event) {
   let u; try { const r = await sb('/auth/v1/user', tk); if (!r.ok) return out(401, { erro: 'login' }); u = await r.json() } catch (_) { return out(502, { erro: 'rede' }) }
   if (!u || !u.id) return out(401, { erro: 'login' });
   let body; try { body = JSON.parse(event.body || '{}') } catch (_) { return out(400, { erro: 'json' }) }
+  if (body.ocr) {
+    const mime = String(body.ocr.mime || ''), b64 = String(body.ocr.b64 || '');
+    if (!/^image\/(jpeg|png|webp)$/.test(mime) || b64.length < 100 || b64.length > 3500000) return out(400, { erro: 'imagem' });
+    const ag = Date.now(), LL = (uso.get('o' + u.id) || []).filter(t => ag - t < 60000);
+    if (LL.length >= 20) return out(429, { erro: 'limite' });
+    LL.push(ag); uso.set('o' + u.id, LL);
+    try {
+      const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
+      if (typeof pf !== 'string' || !pf) return out(403, { erro: 'acesso' });
+      return out(200, { ocr: await geminiOcr(GK, mime, b64) });
+    } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
+  }
   const msg = String(body.mensagem || '').trim().slice(0, 1000);
   if (!msg) return out(400, { erro: 'vazio' });
   const agora = Date.now(), L = (uso.get(u.id) || []).filter(t => agora - t < 60000);
