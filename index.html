@@ -142,6 +142,7 @@ var downloads={save:async function(o){var b=o.data instanceof Blob?o.data:new Bl
 
 /* ---------- sair e aviso de conexão ---------- */
 window.cpLogout=async function(){loggingOut=true;try{await cacheClear()}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
+window.cpVerifyPassword=async function(pw){var em=session&&session.user&&session.user.email;if(!em||!pw)return false;var t=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'cp-verify-tmp'}});var r=await t.auth.signInWithPassword({email:em,password:pw});if(r.error){if(/invalid|credentials/i.test(r.error.message||''))return false;throw r.error}return true};
 window.cpRpc=async function(n,a){var r=await sb.rpc(n,a||{});if(r.error)throw r.error;return r.data};
 window.cpChangePassword=async function(pw){var r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error};
 var barEl=null;
@@ -530,6 +531,7 @@ button.att:hover{background:var(--accent-soft)}button.att span:last-child{color:
 
 #commLock{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding-top:90px}#commLock[hidden]{display:none}
 .lockbox{background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:20px 22px;width:min(320px,90%);box-shadow:0 10px 30px rgba(0,0,0,.2)}.lockbox b{font-size:17px}
+#viewFin{position:relative}#finLock{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding-top:90px}#finLock[hidden]{display:none}#viewFin.locked{min-height:420px;overflow:hidden}#viewFin.locked>*:not(#finLock){filter:blur(11px);pointer-events:none;user-select:none}
 #viewComm.locked>*:not(#commLock),#dComCard.locked #dCom{filter:blur(11px);pointer-events:none;user-select:none}
 #viewComm.locked{min-height:420px;overflow:hidden}.lockbtn{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%)}.lockbtn[hidden]{display:none}
 @keyframes lshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}.lockbox.shake{animation:lshake .35s}
@@ -1204,6 +1206,7 @@ button:not(:disabled):active{transform:translateY(1px)}
     <div id="agList"></div>
   </div>
   <div id="viewFin" hidden>
+    <div id="finLock"><form class="lockbox" id="finForm2" autocomplete="off"><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a sua senha de acesso ao sistema para ver o financeiro.</p><input id="finPw" type="password" autocomplete="current-password" aria-label="Sua senha de acesso" placeholder="Sua senha"><button type="submit" class="primary" id="finPwGo" style="margin-top:10px;width:100%">Entrar</button><p id="finPwErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
     <div class="finhead"><h2>Financeiro <small style="text-transform:none;letter-spacing:0;font-weight:400">· visível só para você</small></h2>
       <label class="finsel">Contratos <select id="finSel"><option value="all">Gerados e assinados</option><option value="sig">Só assinados</option></select></label></div>
     <div class="kpis" id="finKpis"></div>
@@ -1774,7 +1777,7 @@ function finModel(r){
   return {r,pg,parcRec,preco,entPrev,rec,semValor,aRec:Math.max(0,Math.round((entPrev-rec)*100)/100),cart,cartAR:Math.max(0,Math.round((cart-parcRec)*100)/100),n,vp,ev,last,emolPrev,emolRec,
     infra:pv(r.infra),infraForma:r.infraForma||'parcelado'}
 }
-function renderFin(){if(!finOK()||$('viewFin').hidden)return;finFill();if(!$('finV').value)finSug();if(!$('finD').value){const t=new Date();$('finD').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function renderFin(){if(!finOK()||$('viewFin').hidden||!finUnlocked)return;finFill();if(!$('finV').value)finSug();if(!$('finD').value){const t=new Date();$('finD').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
   const only=$('finSel').value==='sig';
   const rs=RECS.filter(r=>only?r.status==='Assinado':(r.status==='Assinado'||r.status==='Gerado'));
   const M=rs.map(finModel).sort((a,b)=>(parseInt(a.r.unidade,10)||0)-(parseInt(b.r.unidade,10)||0));
@@ -1836,7 +1839,15 @@ $('commForm').addEventListener('submit',e=>{e.preventDefault();const p=$('commPi
 $('commRelock').addEventListener('click',()=>{commUnlocked=false;applyCommLock();renderDash()});
 $('dComUnlock').addEventListener('click',()=>{showTab('comm')});
 applyCommLock();
-function showTab(w){curTab=w;markNav();$('viewSim').hidden=w!=='sim';$('tabSim').classList.toggle('on',w==='sim');if(w==='sim')renderSim();$('viewRol').hidden=w!=='rol';$('tabRol').classList.toggle('on',w==='rol');if(w==='rol'){initRol();renderRol()}if(w!=='comm'&&commUnlocked){commUnlocked=false;applyCommLock()}$('viewDash').hidden=w!=='dash';$('tabDash').classList.toggle('on',w==='dash');document.querySelector('.title').hidden=w!=='new';{const st=document.querySelector('header.top .steps');if(st)st.hidden=w!=='new'}if(w==='dash')renderDash();$('viewDoc').hidden=w!=='doc';$('tabDoc').classList.toggle('on',w==='doc');if(w==='doc')renderDoc();$('viewAg').hidden=w!=='ag';$('tabAg').classList.toggle('on',w==='ag');if(w==='ag')renderAg();$('viewFin').hidden=w!=='fin';$('tabFin').classList.toggle('on',w==='fin');if(w==='fin')renderFin();$('viewHist').hidden=w!=='hist';$('tabHist').classList.toggle('on',w==='hist');if(w==='hist')renderHist();$('viewNew').hidden=w!=='new';$('viewList').hidden=w!=='list';$('viewComm').hidden=w!=='comm';$('viewMap').hidden=w!=='map';$('tabNew').classList.toggle('on',w==='new');$('tabList').classList.toggle('on',w==='list');$('tabComm').classList.toggle('on',w==='comm');$('tabMap').classList.toggle('on',w==='map');if(w==='comm'){renderComm();applyCommLock();if(!commUnlocked)setTimeout(()=>$('commPin').focus(),50)}if(w==='map')paintMap();$('viewEq').hidden=w!=='eq';$('tabEq').classList.toggle('on',w==='eq');if(w==='eq')renderEq();$('viewPix').hidden=w!=='pix';$('tabPix').classList.toggle('on',w==='pix');if(w==='pix'){PIXOPEN=false;renderPix()}window.scrollTo({top:0})}
+let finUnlocked=false;
+function applyFinLock(){const L=!finUnlocked,v=$('viewFin');v.classList.toggle('locked',L);$('finLock').hidden=!L;[...v.children].forEach(c=>{if(c.id!=='finLock')c.inert=L})}
+$('finForm2').addEventListener('submit',async e=>{e.preventDefault();const p=$('finPw').value,b=$('finPwGo'),er=$('finPwErr');if(!p){er.textContent='Digite sua senha.';return}
+  b.disabled=true;er.textContent='';let ok=false,off=false;
+  try{ok=await window.cpVerifyPassword(p)}catch(x){off=true}
+  b.disabled=false;
+  if(ok){finUnlocked=true;$('finPw').value='';applyFinLock();try{window.cpForceHide&&window.cpForceHide()}catch(x){}renderFin()}
+  else{er.textContent=off?'Não consegui conferir agora. Veja a internet e tente de novo.':'Senha incorreta.';$('finPw').select();const f=$('finForm2');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
+function showTab(w){if(w!=='fin'&&finUnlocked){finUnlocked=false;applyFinLock()}if(w==='fin'){applyFinLock();try{window.cpForceHide&&window.cpForceHide()}catch(x){}}curTab=w;markNav();$('viewSim').hidden=w!=='sim';$('tabSim').classList.toggle('on',w==='sim');if(w==='sim')renderSim();$('viewRol').hidden=w!=='rol';$('tabRol').classList.toggle('on',w==='rol');if(w==='rol'){initRol();renderRol()}if(w!=='comm'&&commUnlocked){commUnlocked=false;applyCommLock()}$('viewDash').hidden=w!=='dash';$('tabDash').classList.toggle('on',w==='dash');document.querySelector('.title').hidden=w!=='new';{const st=document.querySelector('header.top .steps');if(st)st.hidden=w!=='new'}if(w==='dash')renderDash();$('viewDoc').hidden=w!=='doc';$('tabDoc').classList.toggle('on',w==='doc');if(w==='doc')renderDoc();$('viewAg').hidden=w!=='ag';$('tabAg').classList.toggle('on',w==='ag');if(w==='ag')renderAg();$('viewFin').hidden=w!=='fin';$('tabFin').classList.toggle('on',w==='fin');if(w==='fin')renderFin();$('viewHist').hidden=w!=='hist';$('tabHist').classList.toggle('on',w==='hist');if(w==='hist')renderHist();$('viewNew').hidden=w!=='new';$('viewList').hidden=w!=='list';$('viewComm').hidden=w!=='comm';$('viewMap').hidden=w!=='map';$('tabNew').classList.toggle('on',w==='new');$('tabList').classList.toggle('on',w==='list');$('tabComm').classList.toggle('on',w==='comm');$('tabMap').classList.toggle('on',w==='map');if(w==='comm'){renderComm();applyCommLock();if(!commUnlocked)setTimeout(()=>$('commPin').focus(),50)}if(w==='map')paintMap();$('viewEq').hidden=w!=='eq';$('tabEq').classList.toggle('on',w==='eq');if(w==='eq')renderEq();$('viewPix').hidden=w!=='pix';$('tabPix').classList.toggle('on',w==='pix');if(w==='pix'){PIXOPEN=false;renderPix()}window.scrollTo({top:0})}
 $('tabComm').addEventListener('click',()=>showTab('comm'));$('tabPix').addEventListener('click',()=>showTab('pix'));$('tabHist').addEventListener('click',()=>showTab('hist'));$('tabAg').addEventListener('click',()=>showTab('ag'));$('tabDoc').addEventListener('click',()=>showTab('doc'));$('tabFin').addEventListener('click',()=>showTab('fin'));$('tabEq').addEventListener('click',()=>showTab('eq'));$('tabDash').addEventListener('click',()=>showTab('dash'));$('tabMap').addEventListener('click',()=>showTab('map'));$('tabNew').addEventListener('click',()=>showTab('new'));
 /* ===== Simulação e Roleta (v2.3) ===== */
 /* ===== v15 · Roleta de atendimento (fila sorteada: 1º, 2º, 3º...) ===== */
@@ -3803,7 +3814,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.9.3 (07/12/2026)';
+const APP_VER='2.9.4 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -4134,6 +4145,7 @@ const WXI=(function(){
   // ocultar valores
   const KEY='cp-hide-vals';let hv=false;try{hv=localStorage.getItem(KEY)==='1'}catch(e){}
   function paint(){document.body.classList.toggle('hv',hv);const b=E('btnHide');if(!b)return;b.setAttribute('aria-pressed',hv?'true':'false');E('hdTx').textContent=hv?'Mostrar valores':'Ocultar valores';E('hdIc').textContent=hv?'🙈':'👁'}
+  window.cpForceHide=function(){hv=true;try{localStorage.setItem(KEY,'1')}catch(e){}paint()};
   const bh=E('btnHide');if(bh)bh.addEventListener('click',()=>{hv=!hv;try{localStorage.setItem(KEY,hv?'1':'0')}catch(e){}paint()});paint();
 })();
 function hello(){const h=new Date().getHours(),g=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';const f=(effName()||'').trim().split(/\s+/)[0];
