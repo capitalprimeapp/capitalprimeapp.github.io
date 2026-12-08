@@ -26,7 +26,7 @@ function css(el,s){el.style.cssText=s;return el}
 function mk(tag,txt,s){var e=document.createElement(tag);if(txt)e.textContent=txt;if(s)e.style.cssText=s;return e}
 function overlay(){
   if(ov)return ov;
-  var st=document.createElement('style');st.textContent='html.cp-lock,html.cp-lock body{overflow:hidden!important}#cpLogin{background:radial-gradient(ellipse 70% 55% at 50% 30%,#2a2014 0,#14110d 62%,#0d0b08 100%)!important;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#cpLogin .cpc{animation:cpUp .8s cubic-bezier(.2,.7,.2,1) backwards}#cpLogin .cplg{animation:cpLg 1.1s cubic-bezier(.2,.8,.2,1) backwards}#cpLogin input{transition:border-color .2s,box-shadow .2s}#cpLogin input:focus{border-color:#c48a2e!important;box-shadow:0 0 0 3px rgba(196,138,46,.22)}#cpLogin button{transition:transform .15s,box-shadow .2s,filter .2s}#cpLogin button:not(:disabled):hover{filter:brightness(1.08)}#cpLogin button:not(:disabled):active{transform:translateY(1px)}#cpLogin .cpgo{box-shadow:0 10px 26px -10px rgba(196,138,46,.7)}@keyframes cpUp{from{opacity:0;transform:translateY(16px)}}@keyframes cpLg{from{opacity:0;filter:blur(10px);transform:scale(.85)}}@media (prefers-reduced-motion:reduce){#cpLogin .cpc,#cpLogin .cplg{animation:none}}';document.head.appendChild(st);
+  var st=document.createElement('style');st.textContent='html.cp-lock,html.cp-lock body,html.cp-lock2,html.cp-lock2 body{overflow:hidden!important}#cpLogin{background:radial-gradient(ellipse 70% 55% at 50% 30%,#2a2014 0,#14110d 62%,#0d0b08 100%)!important;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#cpLogin .cpc{animation:cpUp .8s cubic-bezier(.2,.7,.2,1) backwards}#cpLogin .cplg{animation:cpLg 1.1s cubic-bezier(.2,.8,.2,1) backwards}#cpLogin input{transition:border-color .2s,box-shadow .2s}#cpLogin input:focus{border-color:#c48a2e!important;box-shadow:0 0 0 3px rgba(196,138,46,.22)}#cpLogin button{transition:transform .15s,box-shadow .2s,filter .2s}#cpLogin button:not(:disabled):hover{filter:brightness(1.08)}#cpLogin button:not(:disabled):active{transform:translateY(1px)}#cpLogin .cpgo{box-shadow:0 10px 26px -10px rgba(196,138,46,.7)}@keyframes cpUp{from{opacity:0;transform:translateY(16px)}}@keyframes cpLg{from{opacity:0;filter:blur(10px);transform:scale(.85)}}@media (prefers-reduced-motion:reduce){#cpLogin .cpc,#cpLogin .cplg{animation:none}}';document.head.appendChild(st);
   ov=css(document.createElement('div'),'position:fixed;inset:0;z-index:99999;background:#141311;color:#f3efe6;display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto');
   ov.id='cpLogin';document.body.appendChild(ov);document.documentElement.classList.add('cp-lock');return ov}
 function lockOff(){document.documentElement.classList.remove('cp-lock')}
@@ -151,7 +151,7 @@ var assets={
 var downloads={save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}};
 
 /* ---------- sair e aviso de conexão ---------- */
-window.cpLogout=async function(){loggingOut=true;try{await cacheClear()}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
+window.cpLogout=async function(){loggingOut=true;try{localStorage.removeItem(BIOK)}catch(e){}try{await cacheClear()}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
 window.cpVerifyPassword=async function(pw){var em=session&&session.user&&session.user.email;if(!em||!pw)return false;var t=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'cp-verify-tmp'}});var r=await t.auth.signInWithPassword({email:em,password:pw});if(r.error){if(/invalid|credentials/i.test(r.error.message||''))return false;throw r.error}return true};
 window.cpRpc=async function(n,a){var r=await sb.rpc(n,a||{});if(r.error)throw r.error;return r.data};
 window.cpChangePassword=async function(pw){var r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error};
@@ -170,6 +170,57 @@ window.claude={use:async function(name){
   if(name==='db'||name==='user'||name==='assets'){await readyP;return name==='db'?db:name==='user'?user:assets}
   return null}};
 
+
+/* ---------- desbloqueio por biometria (Face ID / digital do aparelho) ---------- */
+var BIOK='cp-bio';
+function b64u(b){var s='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var s=atob(t),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function bioGet(){try{var o=JSON.parse(localStorage.getItem(BIOK)||'null');return o&&o.id&&session&&session.user&&o.uid===session.user.id?o:null}catch(e){return null}}
+window.cpBio={
+  supported:async function(){try{return !!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}},
+  enrolled:function(){return !!bioGet()},
+  enroll:async function(){
+    if(!session)throw new Error('login');
+    var u=session.user,ch=crypto.getRandomValues(new Uint8Array(32));
+    var c=await navigator.credentials.create({publicKey:{challenge:ch,rp:{name:'Capital Prime',id:location.hostname},user:{id:new TextEncoder().encode(u.id).slice(0,64),name:u.email||u.id,displayName:(u.user_metadata&&u.user_metadata.nome)||u.email||'Usuário'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    if(!c)throw new Error('bio');
+    try{localStorage.setItem(BIOK,JSON.stringify({id:b64u(c.rawId),uid:u.id}))}catch(e){throw new Error('bio')}
+    return true},
+  disable:function(){try{localStorage.removeItem(BIOK)}catch(e){}lockOff2();return true},
+  verify:async function(){
+    var o=bioGet();if(!o)throw new Error('bio');
+    var a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:unb64u(o.id),transports:['internal']}],userVerification:'required',timeout:60000}});
+    if(!a)throw new Error('bio');return true}
+};
+var lockEl=null,lockBusy=false;
+function lockOff2(){if(lockEl){lockEl.remove();lockEl=null}document.documentElement.classList.remove('cp-lock2')}
+async function tryUnlock(msg){
+  if(lockBusy)return;lockBusy=true;msg.textContent='';
+  try{await window.cpBio.verify();lockOff2()}
+  catch(e){msg.textContent=(e&&e.name==='NotAllowedError')?'Não deu certo. Toque em "Desbloquear" para tentar de novo.':'Não consegui usar a biometria agora. Toque para tentar de novo ou entre com a senha.'}
+  lockBusy=false}
+function lockShow(){
+  if(lockEl||!window.cpBio.enrolled())return;
+  document.documentElement.classList.add('cp-lock2');
+  var o=document.createElement('div');o.id='cpLock';o.setAttribute('role','dialog');o.setAttribute('aria-label','Sistema bloqueado');
+  o.style.cssText='position:fixed;inset:0;z-index:99998;background:radial-gradient(ellipse 70% 55% at 50% 30%,#2a2014 0,#14110d 62%,#0d0b08 100%);color:#f3efe6;display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center';
+  var b=document.createElement('div');b.style.cssText='width:100%;max-width:340px';
+  var h=document.createElement('div');h.textContent='Capital Prime';h.style.cssText='font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 6px';
+  var t=document.createElement('p');t.textContent='Sistema bloqueado. Use a biometria do aparelho para continuar.';t.style.cssText='margin:0 0 22px;color:#cfc7b6';
+  var m=document.createElement('p');m.style.cssText='min-height:20px;margin:0 0 12px;color:#ff9d8f;font-size:13px';m.setAttribute('role','alert');
+  var bt=document.createElement('button');bt.type='button';bt.textContent='Desbloquear';bt.style.cssText='width:100%;padding:14px;border-radius:12px;border:1px solid #c48a2e;background:linear-gradient(135deg,#e2b25a,#c48a2e);color:#241a08;font:700 16px inherit;cursor:pointer;margin:0 0 12px';
+  var so=document.createElement('button');so.type='button';so.textContent='Entrar com a senha';so.style.cssText='background:none;border:0;color:#e2b25a;font:600 14px inherit;cursor:pointer;padding:8px';
+  bt.addEventListener('click',function(){tryUnlock(m)});so.addEventListener('click',function(){window.cpLogout()});
+  b.append(h,t,m,bt,so);o.appendChild(b);document.body.appendChild(o);lockEl=o;
+  setTimeout(function(){tryUnlock(m)},250)}
+var hiddenAt=0,lastAct=Date.now(),AWAY=2*60*1000,IDLE=10*60*1000;
+function lockCheck(){if(!session||!window.cpBio.enrolled())return;if(Date.now()-lastAct>IDLE)lockShow()}
+['pointerdown','keydown','touchstart','scroll'].forEach(function(ev){addEventListener(ev,function(){if(!lockEl)lastAct=Date.now()},{passive:true,capture:true})});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(hiddenAt&&Date.now()-hiddenAt>AWAY&&session&&window.cpBio.enrolled())lockShow();hiddenAt=0});
+setInterval(lockCheck,15000);
+
 async function boot(){
   try{await new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var i=0;(function next(){if(i>=LIBS.length)return rej(new Error('lib'));var s=document.createElement('script');s.src=LIBS[i++];if(location.protocol==='https:'){s.integrity=LIBSRI;s.crossOrigin='anonymous'}s.onload=function(){window.supabase&&window.supabase.createClient?res():next()};s.onerror=next;document.head.appendChild(s)})()})}
   catch(e){fatal('Não consegui carregar o sistema. Verifique a internet e tente de novo.');return}
@@ -181,7 +232,7 @@ async function boot(){
     else if(ev==='SIGNED_OUT'&&!loggingOut&&session){location.reload()}
     else if(ev==='TOKEN_REFRESHED'&&s){session=s}});
   var g=await sb.auth.getSession();
-  if(g.data&&g.data.session){if(!recovering&&!/type=recovery/.test(location.hash))entrou(g.data.session)}else{showLogin('entrar')}
+  if(g.data&&g.data.session){if(!recovering&&!/type=recovery/.test(location.hash)){entrou(g.data.session);if(window.cpBio.enrolled())lockShow()}}else{showLogin('entrar')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
@@ -4508,10 +4559,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Cada pessoa entra pela própria conta','Cada pessoa cria a própria conta na tela de entrada (nome, e-mail e senha) e aparece aqui para você liberar. Defina o que ela pode ver e fazer. Enquanto não for liberada, ela vê só uma tela de acesso pendente.');
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-/* sai sozinho depois de 60 minutos sem uso */
-{let _t=Date.now();['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{_t=Date.now()},{passive:true,capture:true}));
- const chk=()=>{if(window.cpHosted&&window.cpLogout&&typeof myId!=='undefined'&&myId&&Date.now()-_t>60*60*1000){_t=Date.now();window.cpLogout()}};setInterval(chk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
-const APP_VER='3.1.2 (08/12/2026)';
+const APP_VER='3.2.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -4650,6 +4698,13 @@ function segSection(acc,sec){if(!window.cpHosted)return;acc.appendChild(sec('Seg
       const OPN={INSERT:'criou',UPDATE:'alterou',DELETE:'apagou'};for(const x of L){const d=document.createElement('div');d.style.cssText='padding:6px 0;border-bottom:1px solid var(--line)';const who=(PERFIS[x.uid]&&PERFIS[x.uid].nome)||(x.uid?String(x.uid).slice(0,8):'sistema');const ch=Object.keys(x.depois||x.antes||{}).slice(0,6).join(', ');
         d.textContent=new Date(x.em).toLocaleString('pt-BR')+' · '+who+' '+(OPN[x.op]||x.op)+' '+x.path+(ch?' ('+ch+')':'');out.appendChild(d)}}catch(e){out.textContent='Não consegui carregar o registro. Ele só existe depois da atualização de segurança do banco.'}b3.disabled=false});row.appendChild(b3);acc.append(row,msg,out);return}
   acc.append(row,msg)}
+function bioSection(acc,sec){if(!window.cpHosted||!window.cpBio)return;acc.appendChild(sec('Desbloqueio com biometria'));
+  const h=document.createElement('p');h.className='hint';h.style.margin='0 0 8px';h.textContent='Fica salvo neste aparelho: você não precisa digitar a senha toda vez. Depois de alguns minutos longe do sistema, ele pede só o Face ID ou a digital.';acc.appendChild(h);
+  const st=document.createElement('p');st.className='hint';st.style.margin='6px 0 0';const say=(x,bad)=>{st.textContent=x;st.style.color=bad?'var(--bad,#b3261e)':''};
+  const b=document.createElement('button');b.type='button';
+  const paint=async()=>{const sup=await window.cpBio.supported();const on=window.cpBio.enrolled();b.hidden=!sup&&!on;b.textContent=on?'Desativar neste aparelho':'Ativar Face ID / digital';if(!sup&&!on)say('Este aparelho ou navegador não oferece desbloqueio por biometria. Você continua conectado normalmente.');else if(on)say('Ativado neste aparelho.');else say('')};
+  b.addEventListener('click',async()=>{b.disabled=true;try{if(window.cpBio.enrolled()){window.cpBio.disable();await paint()}else{await window.cpBio.enroll();await paint()}}catch(e){say(e&&e.name==='NotAllowedError'?'Cancelado. Nada foi alterado.':'Não consegui ativar agora. Tente de novo.',1)}b.disabled=false});
+  acc.append(b,st);paint()}
 function iaSection(acc,sec){if(!isOwnerV||!window.cpHosted||!window.cpRpc)return;acc.appendChild(sec('Assistente (Gemini)'));
   const h=document.createElement('p');h.className='hint';h.style.margin='0 0 8px';h.textContent='Cole aqui a chave gratuita do Gemini (aistudio.google.com/apikey). Ela fica guardada com segurança no servidor e ninguém consegue ler de volta.';acc.appendChild(h);
   const i=document.createElement('input');i.type='password';i.autocomplete='off';i.placeholder='Cole a chave aqui';i.style.cssText='display:block;width:100%;margin:0 0 8px';
@@ -4724,6 +4779,7 @@ function openProfile(){
       bp.disabled=true;try{await window.cpChangePassword(a1[1].value);mp.textContent='Senha alterada.';a1[1].value='';a2[1].value=''}catch(e){mp.textContent='Não consegui alterar a senha agora.'}bp.disabled=false});
     acc.append(bp,mp)}
   segSection(acc,sec);
+  bioSection(acc,sec);
   iaSection(acc,sec);
   migSection(acc,sec);
   // aparência
