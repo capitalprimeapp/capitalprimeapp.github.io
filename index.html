@@ -1503,8 +1503,9 @@ button.ddrop{padding:20px 14px}
     </div>
     <div class="recs" id="recs"></div>
     <p class="empty" id="listEmpty" hidden>Nenhum contrato registrado ainda. Quando você baixar um PDF ou salvar um rascunho, ele aparece aqui.</p>
-    <section class="smart" id="smartBox" aria-labelledby="smTit">
-      <div class="smart-h"><span class="smart-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span><div><b id="smTit">Comprovante inteligente</b><p class="hint">Envie a foto ou o print do comprovante (Pix, TED, depósito). A assistente lê quem pagou e o valor, escolhe o contrato e o tipo (emolumentos ou entrada), e você confirma antes de arquivar.</p></div></div>
+    
+    <div id="listSmartSlot"><section class="smart" id="smartBox" aria-labelledby="smTit">
+      <div class="smart-h"><span class="smart-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span><div><b id="smTit">Comprovante inteligente</b><p class="hint">Envie a foto ou o print do comprovante (Pix, TED, depósito). A assistente lê quem pagou e o valor, escolhe o contrato e o tipo (emolumentos ou entrada), e dá baixa no Financeiro. Você confirma antes de arquivar.</p></div></div>
       <label class="drop" id="smDrop" for="smFile">
         <span class="drop-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span>
         <span class="drop-t"><b>Solte os comprovantes aqui</b><span class="drop-s">ou <u>escolha no dispositivo</u></span></span>
@@ -1512,7 +1513,8 @@ button.ddrop{padding:20px 14px}
         <input type="file" id="smFile" accept="image/*" multiple aria-label="Fotos de comprovantes de pagamento">
       </label>
       <div id="smOut" style="margin-top:12px"></div>
-    </section>
+      <p class="hint" id="smMsg" aria-live="polite"></p>
+    </section></div>
     <p class="hint" id="listMsg" aria-live="polite"></p>
   </div>
   <div id="viewMap" hidden>
@@ -1618,6 +1620,7 @@ button.ddrop{padding:20px 14px}
       <button type="button" class="primary" id="finRepBtn">📄 Relatório</button>
       <label class="finsel">Contratos <select id="finSel"><option value="all">Gerados e assinados</option><option value="sig">Só assinados</option></select></label></div>
     <div class="kpis" id="finKpis"></div>
+    <div id="finSmartSlot"></div>
     <details class="rec" id="finForm" style="display:block;margin:0 0 14px"><summary style="cursor:pointer;font-weight:600">+ Registrar recebimento</summary>
       <form id="finF" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;align-items:end">
         <label>Contrato<select id="finC"></select></label>
@@ -2333,7 +2336,7 @@ $('repCsv').addEventListener('click',()=>{if(!REPX)return;const q=v=>'"'+String(
   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=('Relatorio financeiro - '+REPX.lab+'.csv').replace(/[\/\\:*?"<>|]/g,'');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
 function finFill(){const sel=$('finC'),v=sel.value;sel.textContent='';for(const r of RECS.filter(r=>r.status==='Assinado'||r.status==='Gerado').sort((a,b)=>(parseInt(a.unidade,10)||0)-(parseInt(b.unidade,10)||0))){const o=document.createElement('option');o.value=r.id;o.textContent='Un. '+(r.unidade||'—')+' · '+(r.nome||'');sel.appendChild(o)}if(v)sel.value=v;
   const lan=$('finLan');lan.textContent='';const all=[];for(const r of RECS)for(const q of (Array.isArray(r.pagos)?r.pagos:[]))all.push({r,q});all.sort((a,b)=>String(b.q.data).localeCompare(String(a.q.data)));
-  for(const {r,q} of all){const d=elx('div','fln');const t=elx('span',null,`${dmyS(q.data)} · Un. ${r.unidade||'—'} · ${q.tipo==='entrada'?'Entrada':'Parcela'}`);const rt=elx('span',null,money(Number(q.valor)||0)+' ');const x=elx('button',null,'remover');x.type='button';x.style.cssText='background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px';x.addEventListener('click',()=>finDel(r.id,q.id));rt.appendChild(x);d.append(t,rt);lan.appendChild(d)}}
+  for(const {r,q} of all){const d=elx('div','fln');const t=elx('span',null,`${dmyS(q.data)} · Un. ${r.unidade||'—'} · ${q.tipo==='entrada'?'Entrada':'Parcela'}`);const rt=elx('span',null,money(Number(q.valor)||0)+' ');if(q.arq){const al=document.createElement('a');al.href=blobUrl(q.arq.id);al.target='_blank';al.rel='noopener';al.textContent='comprovante';al.style.cssText='font-size:12px;margin-right:8px';rt.appendChild(al)}const x=elx('button',null,'remover');x.type='button';x.style.cssText='background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px';x.addEventListener('click',()=>finDel(r.id,q.id));rt.appendChild(x);d.append(t,rt);lan.appendChild(d)}}
 function finSug(){const r=RECS.find(x=>x.id===$('finC').value);if(!r||$('finV').dataset.touched)return;const m=finModel(r);const v=$('finT').value==='parcela'?m.vp:(parseInt(r.entN,10)?parseMoney(r.entV):0);$('finV').value=v>0?num2(v):''}
 $('finC').addEventListener('change',()=>{delete $('finV').dataset.touched;finSug()});$('finT').addEventListener('change',()=>{delete $('finV').dataset.touched;finSug()});$('finV').addEventListener('input',()=>{$('finV').dataset.touched=1});
 $('finV').addEventListener('blur',()=>{const n=parseMoney($('finV').value);if(!isNaN(n))$('finV').value=num2(n)});
@@ -2403,7 +2406,7 @@ $('finForm2').addEventListener('submit',async e=>{e.preventDefault();const p=$('
   if(ok){finUnlocked=true;$('finPw').value='';applyFinLock();try{window.cpForceHide&&window.cpForceHide()}catch(x){}renderFin()}
   else{er.textContent=off?'Não consegui conferir agora. Veja a internet e tente de novo.':'Senha incorreta.';$('finPw').select();const f=$('finForm2');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
 let mapAuto3d=false;
-function showTab(w){if(w!=='fin'&&finUnlocked){finUnlocked=false;applyFinLock();const ro=$('repOv');if(ro){ro.hidden=true;document.body.classList.remove('repopen','printrep')}}if(w==='fin'){applyFinLock();try{window.cpForceHide&&window.cpForceHide()}catch(x){}}curTab=w;markNav();$('viewSim').hidden=w!=='sim';$('tabSim').classList.toggle('on',w==='sim');if(w==='sim')renderSim();$('viewRol').hidden=w!=='rol';$('tabRol').classList.toggle('on',w==='rol');if(w==='rol'){initRol();renderRol()}if(w!=='comm'&&commUnlocked){commUnlocked=false;applyCommLock()}$('viewDash').hidden=w!=='dash';$('tabDash').classList.toggle('on',w==='dash');document.querySelector('.title').hidden=w!=='new';{const st=document.querySelector('header.top .steps');if(st)st.hidden=w!=='new'}if(w==='dash')renderDash();$('viewDoc').hidden=w!=='doc';$('tabDoc').classList.toggle('on',w==='doc');if(w==='doc')renderDoc();$('viewAg').hidden=w!=='ag';$('tabAg').classList.toggle('on',w==='ag');if(w==='ag')renderAg();$('viewFin').hidden=w!=='fin';$('tabFin').classList.toggle('on',w==='fin');if(w==='fin')renderFin();$('viewHist').hidden=w!=='hist';$('tabHist').classList.toggle('on',w==='hist');if(w==='hist')renderHist();$('viewNew').hidden=w!=='new';$('viewList').hidden=w!=='list';$('viewComm').hidden=w!=='comm';$('viewMap').hidden=w!=='map';$('tabNew').classList.toggle('on',w==='new');$('tabList').classList.toggle('on',w==='list');$('tabComm').classList.toggle('on',w==='comm');$('tabMap').classList.toggle('on',w==='map');if(w==='comm'){renderComm();applyCommLock();if(!commUnlocked)setTimeout(()=>$('commPin').focus(),50)}if(w==='map'){if(!mapAuto3d){mapAuto3d=true;try{setView('3d')}catch(e){}}paintMap()}$('viewEmp').hidden=w!=='emp';$('tabEmp').classList.toggle('on',w==='emp');if(w==='emp'){EMPSEL=null;renderEmp()}$('viewEq').hidden=w!=='eq';$('tabEq').classList.toggle('on',w==='eq');if(w==='eq')renderEq();$('viewPix').hidden=w!=='pix';$('tabPix').classList.toggle('on',w==='pix');if(w==='pix'){PIXOPEN=false;renderPix()}window.scrollTo({top:0})}
+function showTab(w){placeSmart(w);if(w!=='fin'&&finUnlocked){finUnlocked=false;applyFinLock();const ro=$('repOv');if(ro){ro.hidden=true;document.body.classList.remove('repopen','printrep')}}if(w==='fin'){applyFinLock();try{window.cpForceHide&&window.cpForceHide()}catch(x){}}curTab=w;markNav();$('viewSim').hidden=w!=='sim';$('tabSim').classList.toggle('on',w==='sim');if(w==='sim')renderSim();$('viewRol').hidden=w!=='rol';$('tabRol').classList.toggle('on',w==='rol');if(w==='rol'){initRol();renderRol()}if(w!=='comm'&&commUnlocked){commUnlocked=false;applyCommLock()}$('viewDash').hidden=w!=='dash';$('tabDash').classList.toggle('on',w==='dash');document.querySelector('.title').hidden=w!=='new';{const st=document.querySelector('header.top .steps');if(st)st.hidden=w!=='new'}if(w==='dash')renderDash();$('viewDoc').hidden=w!=='doc';$('tabDoc').classList.toggle('on',w==='doc');if(w==='doc')renderDoc();$('viewAg').hidden=w!=='ag';$('tabAg').classList.toggle('on',w==='ag');if(w==='ag')renderAg();$('viewFin').hidden=w!=='fin';$('tabFin').classList.toggle('on',w==='fin');if(w==='fin')renderFin();$('viewHist').hidden=w!=='hist';$('tabHist').classList.toggle('on',w==='hist');if(w==='hist')renderHist();$('viewNew').hidden=w!=='new';$('viewList').hidden=w!=='list';$('viewComm').hidden=w!=='comm';$('viewMap').hidden=w!=='map';$('tabNew').classList.toggle('on',w==='new');$('tabList').classList.toggle('on',w==='list');$('tabComm').classList.toggle('on',w==='comm');$('tabMap').classList.toggle('on',w==='map');if(w==='comm'){renderComm();applyCommLock();if(!commUnlocked)setTimeout(()=>$('commPin').focus(),50)}if(w==='map'){if(!mapAuto3d){mapAuto3d=true;try{setView('3d')}catch(e){}}paintMap()}$('viewEmp').hidden=w!=='emp';$('tabEmp').classList.toggle('on',w==='emp');if(w==='emp'){EMPSEL=null;renderEmp()}$('viewEq').hidden=w!=='eq';$('tabEq').classList.toggle('on',w==='eq');if(w==='eq')renderEq();$('viewPix').hidden=w!=='pix';$('tabPix').classList.toggle('on',w==='pix');if(w==='pix'){PIXOPEN=false;renderPix()}window.scrollTo({top:0})}
 $('tabComm').addEventListener('click',()=>showTab('comm'));$('tabPix').addEventListener('click',()=>showTab('pix'));$('tabEmp').addEventListener('click',()=>showTab('emp'));$('tabHist').addEventListener('click',()=>showTab('hist'));$('tabAg').addEventListener('click',()=>showTab('ag'));$('tabDoc').addEventListener('click',()=>showTab('doc'));$('tabFin').addEventListener('click',()=>showTab('fin'));$('tabEq').addEventListener('click',()=>showTab('eq'));$('tabDash').addEventListener('click',()=>showTab('dash'));$('tabMap').addEventListener('click',()=>showTab('map'));$('tabNew').addEventListener('click',()=>showTab('new'));
 /* ===== Simulação e Roleta (v2.3) ===== */
 /* ===== v15 · Roleta de atendimento (fila sorteada: 1º, 2º, 3º...) ===== */
@@ -2897,7 +2900,7 @@ const tokN=s=>noAcc(s).replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w.length>
 function matchRec(pagador){const a=tokN(pagador);if(!a.length)return [];
   return RECS.map(r=>{let best=0,inter=0;for(const nm of [r.nome,r.cNome]){const b=tokN(nm);if(!b.length)continue;const i=a.filter(w=>b.includes(w)).length;const sc=i/Math.min(a.length,b.length);if(sc>best||(sc===best&&i>inter)){best=sc;inter=i}}return {r,score:best,inter}}).filter(x=>x.score>0).sort((x,y)=>y.score-x.score||y.inter-x.inter)}
 function guessTipo(r,v){if(!r||isNaN(v))return '';const near=x=>{const n=parseMoney(x);return !isNaN(n)&&Math.abs(n-v)<0.01};
-  if(near(r.emol))return 'emol';if(near(r.entrada)||near(r.entV))return 'entrada';return ''}
+  if(near(r.emol))return 'emol';if(near(r.entrada)||near(r.entV))return 'entrada';if(near(r.vparc))return 'parcela';return ''}
 $('smFile').addEventListener('change',()=>{const fs=[...$('smFile').files];$('smFile').value='';fs.forEach(f=>{const it={file:f,state:'lendo',d:null,rid:'',tipo:'',msg:''};SM.push(it);readComp(it)});drawSM()});
 (function(){const z=$('smDrop');if(!z)return;const add=fl=>{const fs=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));fs.forEach(f=>{const it={file:f,state:'lendo',d:null,rid:'',tipo:'',msg:''};SM.push(it);readComp(it)});if(fs.length)drawSM()};
 ['dragenter','dragover'].forEach(n=>z.addEventListener(n,e=>{e.preventDefault();z.classList.add('over')}));
@@ -2921,6 +2924,7 @@ async function readComp(it){
   catch(e){it.state='erro';const m=e&&e.message;it.msg=m==='semchave'?'A leitura automática ainda não foi ativada: o advisor precisa colar a chave do Gemini em Configurações.':m==='limite'?'Limite gratuito da leitura atingido por agora. Tente de novo em alguns minutos.':m==='formato'?'Não consegui abrir essa imagem. Envie em JPG ou PNG.':m==='login'?'Sua sessão expirou. Entre de novo.':'Não consegui ler esse comprovante. Tente uma foto mais nítida.'}
   drawSM()}
 function drawSM(){const box=$('smOut');box.innerHTML='';
+  const pr=SM.filter(it=>it.state==='pronto'&&it.rid&&it.tipo&&it.d&&it.d.valor!=null&&!smDup(RECS.find(x=>x.id===it.rid),it.d));if(pr.length>1){const bb=document.createElement('button');bb.type='button';bb.className='primary';bb.style.marginBottom='10px';bb.textContent='Dar baixa em todos os prontos ('+pr.length+')';bb.addEventListener('click',archiveAllSM);box.appendChild(bb)}
   SM.forEach((it,idx)=>{const c=document.createElement('div');c.style.cssText='border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px';
     const h=document.createElement('div');h.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap';const b=document.createElement('b');b.textContent=it.file.name;b.style.fontSize='13px';h.appendChild(b);
     const x=document.createElement('button');x.type='button';x.textContent='Descartar';x.style.cssText='font-size:12px;padding:2px 8px';x.addEventListener('click',()=>{SM.splice(idx,1);drawSM()});h.appendChild(x);c.appendChild(h);
@@ -2935,22 +2939,36 @@ function drawSM(){const box=$('smOut');box.innerHTML='';
       const sr=document.createElement('select');sr.setAttribute('aria-label','Contrato');const o0=document.createElement('option');o0.value='';o0.textContent='Escolha o contrato…';sr.appendChild(o0);
       const ids=new Set((it.cand||[]).map(c=>c.r.id));const ordered=[...(it.cand||[]).map(c=>c.r),...RECS.filter(r=>!ids.has(r.id))];
       for(const r of ordered){const o=document.createElement('option');o.value=r.id;o.textContent=`Un. ${r.unidade||'?'} · ${r.nome||'(sem nome)'}`;if(r.id===it.rid)o.selected=true;sr.appendChild(o)}
-      const st=document.createElement('select');st.setAttribute('aria-label','Tipo');for(const [v,l] of [['','Tipo do pagamento…'],['emol','Taxa de emolumentos'],['entrada','Entrada']]){const o=document.createElement('option');o.value=v;o.textContent=l;if(v===it.tipo)o.selected=true;st.appendChild(o)}
-      const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent='Arquivar no contrato';
+      const st=document.createElement('select');st.setAttribute('aria-label','Tipo');for(const [v,l] of [['','Tipo do pagamento…'],['emol','Taxa de emolumentos'],['entrada','Entrada'],['parcela','Parcela do saldo']]){const o=document.createElement('option');o.value=v;o.textContent=l;if(v===it.tipo)o.selected=true;st.appendChild(o)}
+      const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent='Dar baixa e arquivar';
       const info=document.createElement('div');info.className='hint';
       const refresh=()=>{const r=RECS.find(z=>z.id===sr.value);info.textContent=r?`Esperado neste contrato: emolumentos ${r.emol?money(parseMoney(r.emol)):'—'} · entrada ${r.entrada?money(parseMoney(r.entrada)):'—'}${r.entV?' · parcela da entrada '+money(parseMoney(r.entV)):''}.`:'';
-        const dup=r&&d.valor!=null&&[...(r.comprov&&r.comprov.emol||[]),...(r.comprov&&r.comprov.entrada||[])].some(f=>f.valor===d.valor&&f.data===d.data);if(dup)info.textContent+=' Atenção: já existe um comprovante com esse valor e data neste contrato.'};
-      sr.addEventListener('change',()=>{it.rid=sr.value;if(!it.tipo||true){it.tipo=guessTipo(RECS.find(z=>z.id===it.rid),d.valor);st.value=it.tipo}refresh()});st.addEventListener('change',()=>{it.tipo=st.value});
+        if(r&&st.value==='parcela'){const m=finModel(r),k=(m.pg||[]).filter(q=>q.tipo!=='entrada').length;info.textContent+=m.n?` Parcela do saldo: próxima é a ${Math.min(k+1,m.n)}/${m.n} (${money(m.vp)}).`:'';if(d.valor!=null&&m.vp&&Math.abs(d.valor-m.vp)>0.5)info.textContent+=' Atenção: o valor é diferente da parcela prevista.'}
+        if(smDup(r,d))info.textContent+=' Atenção: já existe um pagamento com esse valor e data neste contrato.'};
+      sr.addEventListener('change',()=>{it.rid=sr.value;if(!it.tipo||true){it.tipo=guessTipo(RECS.find(z=>z.id===it.rid),d.valor);st.value=it.tipo}refresh()});st.addEventListener('change',()=>{it.tipo=st.value;refresh()});
       ok.addEventListener('click',()=>archiveSM(it));row.append(sr,st,ok);c.appendChild(row);c.appendChild(info);refresh()}
     else if(it.state==='salvo')p(it.msg);
     box.appendChild(c)})}
-async function archiveSM(it){const m=$('listMsg');if(!it.rid||!it.tipo){m.textContent='Escolha o contrato e o tipo do pagamento antes de arquivar.';return}
-  let A=null;try{A=await claude.use('assets')}catch(e){}if(!A){m.textContent='O envio de comprovantes não está disponível para o seu acesso.';return}
-  try{const up=await A.upload(it.file);const cur=RECS.find(x=>x.id===it.rid),cp={...(cur&&cur.comprov||{})};
-    cp[it.tipo]=[...(cp[it.tipo]||[]),{id:up.id,nome:it.file.name,tipo:up.contentType||it.file.type,em:new Date().toISOString(),pagador:it.d.pagador||'',valor:it.d.valor,data:it.d.data||''}];
-    await dbh.doc('contracts/'+it.rid).update({comprov:cp});OPENCOMP.add(it.rid);
-    it.state='salvo';it.msg=`Arquivado: ${it.tipo==='emol'?'emolumentos':'entrada'} · Un. ${cur.unidade||'?'} · ${cur.nome||''}.`;drawSM()}
-  catch(e){m.textContent='Não consegui arquivar agora. Tente de novo.'}}
+function smDup(r,d){return !!(r&&d&&d.valor!=null&&[...(r.comprov&&r.comprov.emol||[]),...(r.comprov&&r.comprov.entrada||[]),...(Array.isArray(r.pagos)?r.pagos:[]).filter(q=>q.arq)].some(f=>Number(f.valor)===d.valor&&String(f.data||'').slice(0,10)===String(d.data||'').slice(0,10)))}
+async function archiveSM(it,quiet){const m=$('smMsg');if(!it.rid||!it.tipo){if(!quiet)m.textContent='Escolha o contrato e o tipo do pagamento antes de arquivar.';return false}
+  if(it.tipo!=='emol'&&(it.d.valor==null||isNaN(it.d.valor))){if(!quiet)m.textContent='Não li o valor desse comprovante. Para dar baixa, o valor é necessário.';return false}
+  let A=null;try{A=await claude.use('assets')}catch(e){}if(!A){m.textContent='O envio de comprovantes não está disponível para o seu acesso.';return false}
+  try{const up=await A.upload(it.file);const cur=RECS.find(x=>x.id===it.rid);const arq={id:up.id,nome:it.file.name,tipo:up.contentType||it.file.type};let txt;
+    if(it.tipo==='parcela'){const mo=finModel(cur),k=mo.pg.filter(q=>q.tipo!=='entrada').length+1;
+      const dt=it.d.data||new Date().toISOString().slice(0,10);
+      const nova=[...mo.pg,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),tipo:'parcela',valor:Math.round(it.d.valor*100)/100,data:dt,arq,auto:true,pagador:it.d.pagador||''}];
+      await dbh.doc('contracts/'+it.rid).update({pagos:nova});
+      txt=`Baixa feita: parcela ${mo.n?Math.min(k,mo.n)+'/'+mo.n:k} · Un. ${cur.unidade||'?'} · ${cur.nome||''}.`}
+    else{const cp={...(cur&&cur.comprov||{})};
+      cp[it.tipo]=[...(cp[it.tipo]||[]),{...arq,em:new Date().toISOString(),pagador:it.d.pagador||'',valor:it.d.valor,data:it.d.data||''}];
+      await dbh.doc('contracts/'+it.rid).update({comprov:cp});OPENCOMP.add(it.rid);
+      txt=`Baixa feita: ${it.tipo==='emol'?'emolumentos':'entrada'} · Un. ${cur.unidade||'?'} · ${cur.nome||''}.`}
+    it.state='salvo';it.msg=txt;drawSM();return true}
+  catch(e){m.textContent='Não consegui arquivar agora. Tente de novo.';return false}}
+async function archiveAllSM(){const L=SM.filter(it=>it.state==='pronto'&&it.rid&&it.tipo&&!smDup(RECS.find(x=>x.id===it.rid),it.d));let n=0;for(const it of L){if(await archiveSM(it,true))n++}
+  $('smMsg').textContent=n?n+' comprovante'+(n>1?'s':'')+' baixado'+(n>1?'s':'')+'.':'Nenhum comprovante estava pronto para baixa automática.'}
+/* o cartão de comprovantes aparece em Contratos e em Financeiro */
+function placeSmart(w){const b=$('smartBox');if(!b)return;const slot=w==='fin'?$('finSmartSlot'):w==='list'?$('listSmartSlot'):null;if(slot&&b.parentNode!==slot)slot.appendChild(b)}
 function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value||'').trim().toLowerCase(),st=$('fSt').value;
   const firm=RECS.filter(r=>r.status==='Gerado'||r.status==='Assinado');const units=new Set(firm.map(r=>normU(r.unidade)));
   $('cnt').textContent=RECS.length;
@@ -4396,7 +4414,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Cada pessoa entra pela própria conta','Cada pessoa cria a própria conta na tela de entrada (nome, e-mail e senha) e aparece aqui para você liberar. Defina o que ela pode ver e fazer. Enquanto não for liberada, ela vê só uma tela de acesso pendente.');
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.13.2 (08/12/2026)';
+const APP_VER='2.14.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
