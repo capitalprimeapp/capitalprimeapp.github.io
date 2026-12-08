@@ -1383,6 +1383,9 @@ button.ddrop{padding:20px 14px}
 .eqlg b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}.eqlg span{font-size:12.5px;color:var(--muted);line-height:1.4}
 @media (max-width:700px){.eqrow{padding:12px}.eq-ac{justify-content:flex-start;width:100%}.eq-id{flex-basis:100%}.eqaddrow{gap:8px}.eqaddrow #eqAdd{flex:1}}
 @media (prefers-reduced-motion:reduce){.eq-tr,.eq-tr::after,.eqrow{transition:none}}
+.eqpend{margin-top:14px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--surface));border-radius:18px;padding:14px 14px 6px}
+.eqpend>.eqpt{display:block;font-size:14px;margin:0 2px 10px}.eqpend .eqrow{margin-bottom:10px;background:var(--surface)}
+.eqpend .eq-id .meta{word-break:break-all}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1708,6 +1711,7 @@ button.ddrop{padding:20px 14px}
       <div id="eqRes" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div>
       <p class="hint" id="eqMsg" style="margin:8px 0 0"></p>
     </div>
+    <div id="eqPend" class="eqpend" hidden></div>
     <div id="eqList" style="margin-top:14px"></div>
     <div class="rec eqleg"><b>O que cada perfil acessa</b><div id="eqLeg"></div>
       <p class="hint" style="margin:10px 0 0">Para a pessoa conseguir abrir e salvar, compartilhe também o link pelo menu Compartilhar do Claude, com permissão de colaborador. O perfil só libera ou esconde as telas.</p></div>
@@ -4499,7 +4503,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
 /* sai sozinho depois de 60 minutos sem uso */
 {let _t=Date.now();['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{_t=Date.now()},{passive:true,capture:true}));
  const chk=()=>{if(window.cpHosted&&window.cpLogout&&typeof myId!=='undefined'&&myId&&Date.now()-_t>60*60*1000){_t=Date.now();window.cpLogout()}};setInterval(chk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
-const APP_VER='3.0.0 (08/12/2026)';
+const APP_VER='3.1.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -4874,8 +4878,17 @@ function applyPerf(){
   deskSetup().then(deskBtn);initPerfis();$('tabs').hidden=false;$('btnDraft').hidden=!(isOwnerV||(PERF!=='financeiro'&&PERF!=='planta'));fixSeps();chip();hello();
   if(!appOn)startApp();
   const cur=curTab||'dash';const k=cur.charAt(0).toUpperCase()+cur.slice(1);if(PERF==='planta'){showTab('map');if(!window.__plv){window.__plv=1;try{setView('3d')}catch(e){}}}else if(!$('tab'+k)||$('tab'+k).hidden)showTab('dash');else showTab(cur)}
+async function renderPend(){const B=$('eqPend');if(!B||!isOwnerV)return;let hits=[];try{if(UNS)hits=await UNS.search('')}catch(e){}
+  hits=hits.filter(h=>!h.isMe&&!USERS.some(u=>u.id===h.id));const tb=$('tabEq');if(tb)tb.textContent='Equipe'+(hits.length?' ('+hits.length+' novo'+(hits.length>1?'s':'')+')':'');
+  B.textContent='';B.hidden=!hits.length;if(!hits.length)return;
+  B.appendChild(elx('b','eqpt','Cadastros aguardando aprovação ('+hits.length+')'));
+  for(const h of hits){const row=elx('div','rec eqrow');const nw=elx('div','eq-id');const im=document.createElement('img');im.alt='';im.className='eq-av';im.src=avInit(h.name||'A');nw.appendChild(im);const tx=elx('div');tx.appendChild(elx('b',null,h.name||h.email||'Pessoa sem nome'));if(h.email&&h.email!==h.name)tx.appendChild(elx('div','meta',h.email));nw.appendChild(tx);
+    const s=document.createElement('select');s.className='eq-perf';s.setAttribute('aria-label','Perfil para '+(h.name||h.email));for(const k of Object.keys(PERFS).filter(x=>x!=='dono')){const o=document.createElement('option');o.value=k;o.textContent=PERFS[k].lb;s.appendChild(o)}s.value='corretor';
+    const ok=elx('button','primary','Aprovar');ok.type='button';ok.addEventListener('click',async()=>{ok.disabled=true;try{await dbh.collection('usuarios').doc(h.id).set({perfil:s.value,ativo:true,em:Date.now()});$('eqMsg').textContent=(h.name||h.email)+' aprovado(a) como '+PERFS[s.value].lb+'.';renderPend()}catch(e){ok.disabled=false;$('eqMsg').textContent='Não consegui aprovar agora.'}});
+    const no=elx('button','eq-g eq-danger','Recusar');no.type='button';no.addEventListener('click',async()=>{if(!await okDlg('Recusar o cadastro de '+(h.name||h.email)+'? A pessoa continua sem ver nada no sistema.','Recusar'))return;try{await dbh.collection('usuarios').doc(h.id).set({perfil:'corretor',ativo:false,recusado:true,em:Date.now()});$('eqMsg').textContent='Cadastro recusado. Dá para liberar depois na lista abaixo.';renderPend()}catch(e){$('eqMsg').textContent='Não consegui recusar agora.'}});
+    const ac=elx('div','eq-ac');ac.append(s,ok,no);row.append(nw,ac);B.appendChild(row)}}
 async function renderEq(){
-  if(!isOwnerV||!$('viewEq'))return;
+  if(!isOwnerV||!$('viewEq'))return;renderPend();
   const sel=$('eqP');if(!sel.options.length){for(const k of Object.keys(PERFS).filter(x=>x!=='dono')){const o=document.createElement('option');o.value=k;o.textContent=PERFS[k].lb;sel.appendChild(o)}}
   const lg=$('eqLeg');lg.textContent='';for(const k of Object.keys(PERFS).filter(x=>x!=='admin')){const d=document.createElement('div');d.className='eqlg p-'+k;const b=document.createElement('b');b.textContent=PERFS[k].lb;const t=document.createElement('span');t.textContent=PERFS[k].d;d.append(b,t);lg.appendChild(d)}
   const L=$('eqList');const ids=USERS.map(x=>x.id);let ps={};try{if(UNS&&ids.length)ps=await UNS.profiles(ids)}catch(e){}
@@ -4894,7 +4907,7 @@ async function renderEq(){
     const ac=elx('div','eq-ac');ac.append(s,lb,sn,rs,rm);row.append(nw,ac);L.appendChild(row)}}
 async function eqSave(id,patch){const u=USERS.find(x=>x.id===id)||{};const {id:_i,...rest}=u;try{await dbh.collection('usuarios').doc(id).set({...rest,...patch})}catch(e){$('eqMsg').textContent='Não consegui salvar agora.'}}
 function initEq(){if(eqInit)return;eqInit=true;
-  dbh.collection('usuarios').onSnapshot(snap=>{USERS=snap.docs.map(x=>({id:x.id,...x.data()}));if(!$('viewEq').hidden)renderEq()},()=>{});
+  dbh.collection('usuarios').onSnapshot(snap=>{USERS=snap.docs.map(x=>({id:x.id,...x.data()}));if(!$('viewEq').hidden)renderEq();else renderPend()},()=>{});setInterval(()=>{if(!document.hidden)renderPend()},60000);
   const q=$('eqQ'),R=$('eqRes'),add=$('eqAdd');
   let drawN=0;const draw=async()=>{const my=++drawN;if(!UNS){R.textContent='';return}let hits=[];try{hits=await UNS.search(q.value.trim())}catch(e){}if(my!==drawN)return;R.textContent='';hits=hits.filter(h=>!USERS.some(u=>u.id===h.id));
     if(q.value.trim()&&!hits.length){R.appendChild(elx('span','hint','Ninguém encontrado com esse nome.'));return}
