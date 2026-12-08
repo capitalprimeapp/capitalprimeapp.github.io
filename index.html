@@ -1668,7 +1668,7 @@ $('form').addEventListener('submit',ev=>{ev.preventDefault();
 $('btnBack').addEventListener('click',()=>{step(1);document.getElementById('form').scrollIntoView({behavior:'smooth',block:'start'})});
 $('btnPdf').addEventListener('click',async()=>{if(!current)return;const {d,pages}=current;const blob=buildPDF(pages);
   const name=`Contrato Village Acapulco - Unidade nº ${d.unidade} - ${d.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'');const done=$('done');done.hidden=false;
-  try{const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:name,data:blob});step(3);const ok=await persist(d,'Gerado');done.textContent=`PDF gerado com ${pages.length} páginas: ${name}`+(dbh?(ok?' Registrado no histórico.':' Não consegui registrar no histórico'+(PERR?' ('+PERR+')':'')+'. Toque em "Confirmar e baixar PDF" de novo para tentar outra vez.'):'')}
+  try{const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:name,data:blob});step(3);const ok=await persist(d,'Gerado');if(ok&&editingId&&!isCorr())notifyVenda(editingId,'pendente');done.textContent=`PDF gerado com ${pages.length} páginas: ${name}`+(dbh?(ok?' Registrado no histórico.':' Não consegui registrar no histórico'+(PERR?' ('+PERR+')':'')+'. Toque em "Confirmar e baixar PDF" de novo para tentar outra vez.'):'')}
   catch(e){done.textContent=(e&&e.code==='declined')?'Download cancelado. Clique em baixar de novo quando quiser.':'Não foi possível salvar o arquivo neste modo de visualização. Abra a página no navegador ou no app do Claude e tente de novo.'}});
 
 /* ===== colar dados e preencher com o Claude ===== */
@@ -2373,7 +2373,7 @@ function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value
     const pay=document.createElement('div');pay.className='pay meta';pay.textContent=payText(r);
     const stw=document.createElement('div');stw.className='stw';const sel=document.createElement('select');sel.setAttribute('aria-label','Status');sel.className='st-'+r.status;
     for(const s0 of STAT){const o=document.createElement('option');o.value=s0;o.textContent=STL[s0]||s0;if(s0===r.status)o.selected=true;sel.appendChild(o)}if(isCorr())sel.disabled=true;
-    sel.addEventListener('change',async()=>{try{await dbh.doc('contracts/'+r.id).update({status:sel.value,updatedAt:new Date().toISOString()})}catch(e){$('listMsg').textContent='Não consegui alterar o status agora.';sel.value=r.status}});
+    sel.addEventListener('change',async()=>{try{await dbh.doc('contracts/'+r.id).update({status:sel.value,updatedAt:new Date().toISOString()});if(sel.value==='Gerado')notifyVenda(r.id,'pendente');else if(sel.value==='Assinado')notifyVenda(r.id,'aprovada')}catch(e){$('listMsg').textContent='Não consegui alterar o status agora.';sel.value=r.status}});
     stw.appendChild(sel);
     const acts=document.createElement('div');acts.className='acts';
     const bOpen=document.createElement('button');bOpen.type='button';bOpen.textContent='Abrir';bOpen.addEventListener('click',()=>{setForm(r);setEditing(r.id);showTab('new')});
@@ -2382,7 +2382,7 @@ function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value
     const bAut=document.createElement('button');bAut.type='button';bAut.className='primary';bAut.textContent='Autorizar contrato';bAut.hidden=!(r.status==='Aguardando'&&!isCorr());
     bAut.addEventListener('click',async()=>{const d=collect(r),v=validate(d,false);if(v.E.length){$('listMsg').textContent='Antes de autorizar, abra e corrija: '+v.E[0];return}
       const oc=unitStatus(r.unidade),outro=RECS.some(x=>x.id!==r.id&&['Gerado','Assinado'].includes(x.status)&&normU(x.unidade)===normU(r.unidade));if(outro){$('listMsg').textContent='A unidade '+r.unidade+' já tem outro contrato gerado ou assinado. Abra e confira antes de autorizar.';return}
-      bAut.disabled=true;try{await dbh.doc('contracts/'+r.id).update({status:'Gerado',autorizadoPor:myId||null,autorizadoEm:new Date().toISOString(),updatedAt:new Date().toISOString()});$('listMsg').textContent='Contrato da unidade '+r.unidade+' autorizado. Já pode baixar o PDF.'}catch(e){$('listMsg').textContent='Não consegui autorizar agora ('+perrTxt(e)+').';bAut.disabled=false}});
+      bAut.disabled=true;try{await dbh.doc('contracts/'+r.id).update({status:'Gerado',autorizadoPor:myId||null,autorizadoEm:new Date().toISOString(),updatedAt:new Date().toISOString()});$('listMsg').textContent='Contrato da unidade '+r.unidade+' autorizado. Já pode baixar o PDF.';notifyVenda(r.id,'pendente')}catch(e){$('listMsg').textContent='Não consegui autorizar agora ('+perrTxt(e)+').';bAut.disabled=false}});
     const bDel=document.createElement('button');bDel.type='button';bDel.className='danger';bDel.textContent='Excluir';
     bDel.addEventListener('click',async()=>{if(delArm!==r.id){delArm=r.id;bDel.textContent='Confirmar exclusão';setTimeout(()=>{if(delArm===r.id){delArm=null;bDel.textContent='Excluir'}},5000);return}
       delArm=null;try{await dbh.doc('contracts/'+r.id).delete();if(editingId===r.id)setEditing(null)}catch(e){$('listMsg').textContent='Não consegui excluir agora.'}});
@@ -3802,9 +3802,29 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.8.0 (07/12/2026)';
+const APP_VER='2.9.0 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
+/* ===== notificações no celular (Web Push) ===== */
+const VAPID_PUB='BAG_LmuE0SUO_bQbaocU0Kf1anqzOUzNZilqHy0g0KqoxQJJ8RxIyI_XhGYkMcQfXsqd_6p1Ln3aAFsFaW_iSmU';
+const pushOK=()=>!!(window.cpHosted&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window);
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const u8=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushSub(){if(!pushOK())return null;try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}}
+async function pushId(sub){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint));return myId+'-'+[...new Uint8Array(h)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pushOn(){const perm=await Notification.requestPermission();if(perm!=='granted')return 'negado';const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});
+  await dbh.collection('push').doc(await pushId(sub)).set({uid:myId,sub:sub.toJSON(),ua:String(navigator.userAgent).slice(0,90),em:Date.now()});return 'ok'}
+async function pushOff(){const sub=await pushSub();if(!sub)return;try{await dbh.collection('push').doc(await pushId(sub)).delete()}catch(e){}try{await sub.unsubscribe()}catch(e){}}
+async function pushTest(){const sub=await pushSub();if(!sub)return false;const r=await fetch('/.netlify/functions/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await window.cpToken()},body:JSON.stringify({teste:true,sub:sub.toJSON()})});return r.ok}
+/* som de venda: toca quando a notificação chega e o app está aberto (com o app fechado, o celular usa o som padrão dele) */
+let SOM=null;const somMk=()=>{if(!SOM){try{SOM=new Audio('img/venda.mp3');SOM.preload='auto'}catch(e){}}return SOM};
+function somVenda(){try{const a=somMk();if(!a)return;a.muted=false;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+addEventListener('pointerdown',()=>{try{const a=somMk();if(!a)return;a.muted=true;const p=a.play();const fim=()=>{a.pause();a.currentTime=0;a.muted=false};if(p&&p.then)p.then(fim).catch(()=>{a.muted=false});else fim()}catch(e){}},{once:true,capture:true});
+try{if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tipo==='venda')somVenda()})}catch(e){}
+/* avisa os vendedores do contrato (o banco impede repetir o mesmo aviso e confere se o status bate) */
+function notifyVenda(id,evento){try{if(!id||!window.cpHosted||!window.cpToken)return;Promise.resolve(window.cpToken()).then(tk=>{if(!tk)return;fetch('/.netlify/functions/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({id:String(id),evento})}).catch(()=>{})}).catch(()=>{})}catch(e){}}
 const PIX_DEF={banco:'C6 Bank',titular:'Capital Prime',tipo:'CNPJ',chave:'69.900.183/0001-06',agencia:'0001',conta:'45020403-0'};
 const pixData=()=>({...PIX_DEF,...(PIXC||{})});
 const BANCOS=[['Nubank','NU','#820AD1','#fff'],['Itaú','Itaú','#EC7000','#fff'],['Bradesco','Brad','#CC092F','#fff'],['Banco do Brasil','BB','#FFE600','#003DA5'],['Caixa','CAIXA','#005CA9','#fff'],['Santander','Sant','#EC0000','#fff'],['Inter','inter','#FF7A00','#fff'],['C6 Bank','C6','#242424','#fff'],['PicPay','Pic','#21C25E','#fff'],['Mercado Pago','MP','#009EE3','#fff'],['BTG Pactual','BTG','#001E62','#fff'],['Sicoob','Sicoob','#003641','#fff'],['Sicredi','Sicredi','#3FA110','#fff'],['Neon','neon','#00D5E4','#003'],['Next','next','#00D26A','#003'],['Outro banco','Banco','#667085','#fff']];
@@ -3934,6 +3954,18 @@ function openProfile(){
   const [lpx,iPix]=fld('Chave Pix',pg.pix,'Digite a chave',80,'text','off');
   sTp.addEventListener('change',()=>{if(sTp.value==='cpf'&&!iPix.value)iPix.value=iCpf.value});
   pgBox.append(lc,lbk,lt,ltp,lpx);
+  // notificações
+  const ntBox=document.createElement('div');ntBox.appendChild(sec('Notificações no celular'));
+  {const p=document.createElement('p');p.className='hint';p.style.margin='0 0 8px';p.textContent='Receba um aviso quando uma venda sua ficar pendente e quando for aprovada, com o valor da comissão.';ntBox.appendChild(p);
+   const st=document.createElement('p');st.className='hint';st.style.cssText='margin:0 0 8px;min-height:1.2em';const bo=document.createElement('button');bo.type='button';const bt2=document.createElement('button');bt2.type='button';bt2.textContent='Enviar aviso de teste';bt2.hidden=true;
+   const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;flex-wrap:wrap';rw.append(bo,bt2);ntBox.append(rw,st);
+   const paint=async()=>{if(!pushOK()){bo.hidden=true;st.textContent='Este aparelho não permite notificações por aqui.';return}
+     if(isIOS()&&!isStandalone()){bo.hidden=true;st.textContent='No iPhone: toque em Compartilhar > "Adicionar à Tela de Início", abra o Capital Prime por esse ícone e volte aqui para ativar.';return}
+     if(Notification.permission==='denied'){bo.hidden=true;st.textContent='As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador ou do aplicativo.';return}
+     const sub=await pushSub();bo.hidden=false;bo.className=sub?'':'primary';bo.textContent=sub?'Desativar neste aparelho':'Ativar notificações neste aparelho';bt2.hidden=!sub;st.textContent=sub?'Ativadas neste aparelho.':''};
+   bo.addEventListener('click',async()=>{bo.disabled=true;st.textContent='Aguarde…';try{if(await pushSub()){await pushOff()}else{const r=await pushOn();if(r==='negado')st.textContent='Você não permitiu as notificações.'}}catch(e){st.textContent='Não consegui ativar agora. Tente de novo.'}bo.disabled=false;const m=st.textContent;await paint();if(m&&/Não|não permitiu/.test(m))st.textContent=m});
+   bt2.addEventListener('click',async()=>{bt2.disabled=true;st.textContent='Enviando…';try{st.textContent=(await pushTest())?'Aviso enviado. Deve chegar em instantes.':'Não consegui enviar o teste agora.'}catch(e){st.textContent='Não consegui enviar o teste agora.'}bt2.disabled=false});
+   paint()}
   // acesso
   let iU=null,iP0=null,iP1=null,iP2=null;const acc=document.createElement('div');
   if(CRED&&CRED.usuario){acc.appendChild(sec('Acesso (usuário e senha)'));
@@ -3990,7 +4022,7 @@ function openProfile(){
       say('Salvo.');s.disabled=false;setTimeout(done,500)
     }catch(e){say('Não consegui salvar agora. Tente de novo.',1);s.disabled=false}});
   const lo=document.createElement('button');lo.type='button';lo.textContent='Sair';lo.style.marginRight='auto';lo.addEventListener('click',()=>{done();logout()});
-  row.append(lo,c,s);bx.append(h,top,l1,l2,l4,l3,pf,pgBox,acc,ap,vs,row,msg);ov.appendChild(bx);ov.addEventListener('click',e=>{if(e.target===ov)done()});document.addEventListener('keydown',kd,true);document.body.appendChild(ov);iN.focus()}
+  row.append(lo,c,s);bx.append(h,top,l1,l2,l4,l3,pf,pgBox,ntBox,acc,ap,vs,row,msg);ov.appendChild(bx);ov.addEventListener('click',e=>{if(e.target===ov)done()});document.addEventListener('keydown',kd,true);document.body.appendChild(ov);iN.focus()}
 
 
 /* ===== relógio, tempo (Open-Meteo, sem chave) e ocultar valores ===== */
