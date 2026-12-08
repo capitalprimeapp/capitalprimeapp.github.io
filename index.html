@@ -1490,6 +1490,75 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
   .dcard{padding:14px 15px}
   #dRec .att,#dAtt .att{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}#dRec .att span+span,#dAtt .att span+span{font-size:12.5px;color:var(--muted);font-weight:400;text-align:left}
 }
+
+/* ===== v3.4 celular enxuto: botões menores, menos ruído, apresentação limpa ===== */
+@media (max-width:700px){
+ body{font-size:14px}
+ body{padding-block:10px 84px}
+ /* topo */
+ header.top{padding-bottom:7px;gap:6px}
+ header.top::after{background:var(--line)}
+ header.top select{min-height:32px!important;height:32px;font-size:13px!important;padding:2px 26px 2px 10px}
+ header.top button{min-height:32px!important;height:32px;min-width:32px;width:32px;padding:0!important;font-size:12px}
+ header.top .avatar,header.top #uAv{width:32px!important;height:32px!important}
+ /* títulos: sem sublinhado dourado, menores */
+ .title{margin:4px 0 8px}
+ .title h1{font-size:18px!important;padding-bottom:0!important;background:none!important;margin-bottom:4px!important;font-weight:600}
+ .title .sub,.title p{font-size:12.5px!important;line-height:1.4}
+ h2{font-size:11px;margin-bottom:8px;border-left-width:2px;padding-left:7px}
+ /* botões e campos menores */
+ button:not(.chip):not(.msitem):not(.mnew):not(.wxt){min-height:34px!important;padding:5px 12px!important;font-size:13px!important;border-radius:9px;font-weight:600}
+ button.primary:not(.lockbtn),.simact button.primary{min-height:40px!important;font-size:14px!important}
+ .chip{min-height:30px!important;padding:4px 11px!important;font-size:12.5px!important}
+ input,select,textarea{min-height:38px!important;padding:5px 10px!important;border-radius:9px}
+ label{font-size:12px}
+ .rec .acts button,.acts button{min-height:32px!important;font-size:12.5px!important;padding:4px 10px!important}
+ /* cartões mais leves */
+ .card,.dcard,.rec,.sec,.panel{box-shadow:none!important;border-radius:14px}
+ .dcard{padding:12px 14px}
+ /* painel: tira os enfeites */
+ .kpi::before,.kpi::after{display:none!important}
+ .kpis{gap:8px}.kpi{padding:10px 8px!important;border-radius:12px}.kpi .l{font-size:10px!important}.kpi .n{font-size:20px!important}.kpi .s{font-size:11px!important}
+ #dVgv.vgv{background:var(--surface)!important;border-left:0!important;border:1px solid var(--line);box-shadow:none!important;padding:14px!important;border-radius:14px}
+ #dVgv.vgv::before,#dVgv.vgv::after{display:none!important}
+ .vgv .vh h3{font-size:11px}.vgv .vsub{font-size:11px}
+ .vgv .vring{width:88px;height:88px}.vgv .vring .rc b{font-size:24px}.vgv .vbig .vn{font-size:24px}
+ .vgv .vrow{padding:7px 10px}.vgv .vrow .v{font-size:13.5px}
+ #dHero.dhero{background:var(--surface)!important;box-shadow:none!important;border:1px solid var(--line);padding:12px 14px!important}
+ #dHero .dh-l h2{font-size:20px!important}
+ #dQa button{min-height:34px!important}
+ /* barra de baixo */
+ #mnav:not([hidden]){padding:3px 4px calc(3px + env(safe-area-inset-bottom));box-shadow:none}
+ #mnav button{min-height:44px!important;font-size:10px!important;padding:3px 2px!important}
+ #mnav svg{width:21px;height:21px}
+ #mnav .mnew{margin-top:-10px}#mnav .mnew span.fab{width:40px;height:40px}#mnav .mnew svg{width:22px;height:22px}
+ .msitem{min-height:46px!important;font-size:15px}
+ /* mapa: legenda numa linha rolável */
+ #mapLegend,#slopeLegend{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
+ #mapLegend::-webkit-scrollbar,#slopeLegend::-webkit-scrollbar{display:none}
+ #mapLegend>*,#slopeLegend>span{flex:none;white-space:nowrap;padding:3px 10px 3px 8px;font-size:11.5px}
+ #viewList>h2,#viewMap>h2,#viewAg>h2,#viewHist>h2,#viewDoc>h2,#viewPix>h2,#viewEq>h2,#viewComm>h2,#empBox>div>h2,.finhead h2,.simhd h2,.rolhd h2{font-size:18px!important;font-weight:600!important;padding-bottom:0!important;background:none!important;margin:2px 0 6px!important;gap:2px 8px!important}
+ #viewList>p,#viewAg>p,#viewHist>p,#viewDoc>p,#viewPix>p,#viewEq>p,#viewComm>p{font-size:12.5px!important;line-height:1.4;margin:0 0 10px}
+ #dQa{gap:6px!important}#dQa button{padding:5px 8px!important;font-size:12.5px!important;min-width:0}
+ #mapQ{padding-left:34px!important}
+ /* apresentação 3D */
+ #m3d.pres .lmRound{width:34px!important;height:34px!important;font-size:15px!important}
+ #m3d.pres #lmX{right:8px;top:8px}#m3d.pres #lmMenu{right:8px;top:48px}
+ #m3d.pres .lmMB{padding:2px 6px}#m3d.pres .lmMB select{font-size:12.5px!important;min-height:30px!important;padding:0 4px!important}
+ #m3d.pres .lmMB button{min-height:30px!important;width:30px;padding:0!important}
+ #m3d.pres #lmSun{top:58px!important}
+ #m3d.pres #lmSun:not(.open){padding:2px 8px;font-size:12px}
+ #m3d.pres #lmSunHd{padding:3px 8px}#m3d.pres #lmSunHd b{font-size:13px}
+ #m3d.pres #lmCat{padding:3px 4px!important;border-radius:12px}
+ #m3d.pres #lmCat h5{display:none}
+ #m3d.pres #lmSq{gap:3px;flex-wrap:nowrap}
+ #m3d.pres #lmSq button{flex:1 1 0;width:auto;min-width:0;height:36px!important;min-height:0!important;padding:2px 1px!important;font-size:10px!important;border-radius:7px}
+ #m3d.pres #lmSq button b,#m3d.pres #lmSq button strong{font-size:12px}
+ #m3d.pres .lmP{padding:6px 8px;border-radius:12px}
+ #m3d.pres #lmR .g3card{padding:10px 12px;font-size:13px}
+ #m3d.pres #lmR .g3card button{min-height:34px!important;font-size:13px!important}
+ .g3ctl .chip,.g3seg button{min-height:30px!important;font-size:12px!important;padding:3px 10px!important}
+}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -4652,7 +4721,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
 {const t=document.getElementById('dWxT');if(t)t.addEventListener('click',()=>{const w=document.getElementById('dWx'),o=!w.classList.contains('open');w.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.textContent=o?'Esconder previsão':'Ver previsão completa'})}
-const APP_VER='3.3.0 (08/12/2026)';
+const APP_VER='3.4.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
