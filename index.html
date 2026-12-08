@@ -393,7 +393,8 @@ button.danger{color:var(--err);border-color:var(--err)}
 .g3wrap{position:relative;height:min(74vh,720px);min-height:420px}#m3d{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#cfdbe9}#g3,#g3L{position:absolute;inset:0;width:100%;height:100%}#g3{touch-action:none;cursor:grab}#g3L{pointer-events:none}
 .g3ctl{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.g3ctl .chip{background:var(--surface)}.g3rl{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px}.g3rl input{width:90px}
 .g3pr{font-weight:700}.g3only{display:none}.g3seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden}.g3seg button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;background:none;border:0;cursor:pointer;color:inherit}.g3seg button.on{background:#a8741a;color:#fff}.g3sun input{width:150px;accent-color:#e0a21a}.g3sun span{min-width:38px;font-variant-numeric:tabular-nums;font-weight:600}@media (max-width:700px){.g3sun input{width:92px}.g3seg button{padding:6px 9px}}
-#m3d.pres{position:fixed;inset:0;z-index:400;border-radius:0;border:0;background:#0f1a24}#m3d.pres .g3wrap{height:100vh;height:100dvh;min-height:0}
+body.pres-on #mnav,body.pres-on #mapLegend,body.pres-on #slopeLegend,body.pres-on header.top,body.pres-on #tabs,body.pres-on #asFab,body.pres-on #asBox{display:none!important}
+#m3d.pres{position:fixed;inset:0;z-index:9500;width:100vw;height:100vh;height:100dvh;border-radius:0;border:0;background:#0f1a24}#m3d.pres .g3wrap{height:100vh;height:100dvh;min-height:0}
 .g3pan{position:absolute;left:8px;top:58px;width:250px;max-height:calc(100% - 270px);min-height:200px;overflow:auto;background:rgba(18,26,34,.86);color:#f2efe8;border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px)}
 .g3pan h4{margin:8px 0 6px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#d9b36a}.g3pan h4:first-child{margin-top:0}
 .g3f{display:block;font-size:12.5px;margin:6px 0}.g3f b{float:right;font-weight:600}.g3f input[type=range]{width:100%;margin-top:4px}.g3chk{display:flex;align-items:center;gap:8px}.g3chk input{width:16px!important;height:16px;margin:0;flex:none}.g3chk{float:none}#g3Cats button{padding:4px 8px;font-size:11.5px}
@@ -4191,7 +4192,10 @@ void main(){vec3 d=normalize(F+R*q.x*k.x*k.y+U*q.y*k.x);float h=d.y;
     svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);stopSunPlay();mv2(e)});svg.addEventListener('pointermove',e=>{if(drag)mv2(e)});svg.addEventListener('pointerup',()=>{drag=false});svg.addEventListener('pointercancel',()=>{drag=false})}
   $('g3Sun').addEventListener('input',()=>sunRender(+$('g3Sun').value));
   if(matchMedia('(max-width:700px)').matches)sunEl.classList.remove('open');
-  function setPres(on){if(on===pres)return;if(!on)stopSunPlay();else if(G3.ready){if(!svg.firstChild)sunSetup();sunRender(G3.sunMin)}if(!on&&G3.walking){walkUI(false);G3.walkStop()}pres=on;m3.classList.toggle('pres',on);document.body.style.overflow=on?'hidden':'';$('g3Pr').textContent=on?'✕ Sair':'⛶ Apresentar';dock(on);$('g3Pan').hidden=true;$('g3Mini').hidden=!on||innerWidth<=700;$('g3PanBtn').hidden=true;card.hidden=true;$('lmOpt').hidden=true;rot=false;G3.setPres(on);
+  function setPres(on){if(on===pres)return;if(!on)stopSunPlay();else if(G3.ready){if(!svg.firstChild)sunSetup();sunRender(G3.sunMin)}if(!on&&G3.walking){walkUI(false);G3.walkStop()}pres=on;
+    /* a apresentação vai para o <body> para cobrir a página inteira (iPhone não faz tela cheia real) */
+    if(on){if(!m3._home){m3._home=document.createComment('m3d');m3.parentNode.insertBefore(m3._home,m3)}document.body.appendChild(m3)}else if(m3._home&&m3._home.parentNode){m3._home.parentNode.insertBefore(m3,m3._home);m3._home.remove();m3._home=null}
+    document.body.classList.toggle('pres-on',on);m3.classList.toggle('pres',on);document.body.style.overflow=on?'hidden':'';$('g3Pr').textContent=on?'✕ Sair':'⛶ Apresentar';dock(on);$('g3Pan').hidden=true;$('g3Mini').hidden=!on||innerWidth<=700;$('g3PanBtn').hidden=true;card.hidden=true;$('lmOpt').hidden=true;rot=false;G3.setPres(on);
     if(on){setPois();{const pb=document.querySelector('#g3Seg button[data-m="proj"]');if(pb&&!pb.classList.contains('on'))pb.click()}try{m3.requestFullscreen&&m3.requestFullscreen().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
     G3.need();setTimeout(()=>G3.need(),120)}
   $('g3Pr').addEventListener('click',()=>setPres(!pres));
@@ -4721,7 +4725,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
 {const t=document.getElementById('dWxT');if(t)t.addEventListener('click',()=>{const w=document.getElementById('dWx'),o=!w.classList.contains('open');w.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.textContent=o?'Esconder previsão':'Ver previsão completa'})}
-const APP_VER='3.4.0 (08/12/2026)';
+const APP_VER='3.4.1 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
