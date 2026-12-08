@@ -1,9 +1,11 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141311"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Capital Prime"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:type" content="website"><meta property="og:site_name" content="Capital Prime"><meta property="og:title" content="Capital Prime"><meta property="og:description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:url" content="https://capitalprimeapp.github.io/"><meta property="og:image" content="https://capitalprimeapp.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Capital Prime"><meta name="twitter:image" content="https://capitalprimeapp.github.io/og.png"><meta name="robots" content="noindex,nofollow"><script>/* Capital Prime · conexão com o Supabase (login, dados em tempo real, arquivos). */
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141311"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Capital Prime"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:type" content="website"><meta property="og:site_name" content="Capital Prime"><meta property="og:title" content="Capital Prime"><meta property="og:description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:url" content="https://capitalprimeapp.github.io/"><meta property="og:image" content="https://capitalprimeapp.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Capital Prime"><meta name="twitter:image" content="https://capitalprimeapp.github.io/og.png"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://vabnfbiclklbbsgekuyb.supabase.co wss://vabnfbiclklbbsgekuyb.supabase.co https://viacep.com.br https://brasilapi.com.br https://api.open-meteo.com https://cdnjs.cloudflare.com blob: data:; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><script>/* Capital Prime · conexão com o Supabase (login, dados em tempo real, arquivos). */
 (function(){
 if(window.claude)return;
 window.cpHosted=true;
 var CFG=window.CP_CONFIG||{url:'https://vabnfbiclklbbsgekuyb.supabase.co',key:'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU',bucket:'arquivos'};
-var LIBS=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'];
+function senhaFraca(p){return String(p||'').length<8||!/[A-Za-z]/.test(p)||!/\d/.test(p)}
+var SENHA_MSG='Use pelo menos 8 caracteres, com letras e números.';
+var LIBS=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js'],LIBSRI='sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5';
 var sb=null,session=null,ownerCache=null,loggingOut=false,recovering=false;
 var readyRes,readyP=new Promise(function(r){readyRes=r});
 var clone=function(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o))};
@@ -61,7 +63,7 @@ function showLogin(mode){
       if(!pw.value){msgBox(box,'Digite sua senha.',1);go.disabled=false;return}
       if(mode==='novo'){
         var nm=nome.value.trim();if(!nm){msgBox(box,'Digite seu nome.',1);go.disabled=false;return}
-        if(pw.value.length<6){msgBox(box,'A senha precisa ter pelo menos 6 caracteres.',1);go.disabled=false;return}
+        if(senhaFraca(pw.value)){msgBox(box,SENHA_MSG,1);go.disabled=false;return}
         var s=await sb.auth.signUp({email:e,password:pw.value,options:{data:{nome:nm}}});if(s.error)throw s.error;
         if(s.data&&s.data.session){try{localStorage.setItem('cp-last-email',e)}catch(x){}entrou(s.data.session);return}
         msgBox(box,'Conta criada. Abra o link que enviamos para o seu e-mail e depois entre aqui.');go.disabled=false;return}
@@ -72,9 +74,9 @@ function showLogin(mode){
 function showNewPassword(){
   var o=overlay();o.textContent='';var card=css(document.createElement('div'),'width:100%;max-width:400px;box-sizing:border-box;padding:34px 30px 22px;border-radius:22px;border:1px solid #2d2619;background:rgba(28,23,16,.62);box-shadow:0 30px 70px -30px rgba(0,0,0,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)');card.className='cpc';
   card.appendChild(mk('h1','Nova senha','font:600 22px/1.2 system-ui,sans-serif;text-align:center;margin:0 0 14px'));
-  var p1=inp('password','Nova senha (mínimo 6 caracteres)','new-password'),p2=inp('password','Repita a nova senha','new-password'),box=mk('div','','display:none;margin:0 0 10px;font-size:14px'),go=btn('Salvar nova senha',true);
+  var p1=inp('password','Nova senha (mínimo 8, com letras e números)','new-password'),p2=inp('password','Repita a nova senha','new-password'),box=mk('div','','display:none;margin:0 0 10px;font-size:14px'),go=btn('Salvar nova senha',true);
   card.append(p1,p2,box,go);o.appendChild(card);
-  go.onclick=async function(){if(p1.value.length<6){msgBox(box,'A senha precisa ter pelo menos 6 caracteres.',1);return}if(p1.value!==p2.value){msgBox(box,'As senhas não conferem.',1);return}
+  go.onclick=async function(){if(senhaFraca(p1.value)){msgBox(box,SENHA_MSG,1);return}if(p1.value!==p2.value){msgBox(box,'As senhas não conferem.',1);return}
     go.disabled=true;var r=await sb.auth.updateUser({password:p1.value});if(r.error){msgBox(box,traduz(r.error),1);go.disabled=false;return}
     try{history.replaceState(null,'',location.pathname)}catch(e){}ov.remove();ov=null}}
 function fatal(t){var o=overlay();o.textContent='';var c=css(document.createElement('div'),'max-width:380px;text-align:center');c.appendChild(mk('h1','Capital Prime','font:600 22px sans-serif;margin:0 0 10px'));c.appendChild(mk('p',t,'color:#ff9d8f'));var b=btn('Tentar de novo',true);b.onclick=function(){location.reload()};c.appendChild(b);o.appendChild(c)}
@@ -133,6 +135,13 @@ var user={
 /* ---------- arquivos ---------- */
 function blobUrl(id){return CFG.url+'/storage/v1/object/public/'+CFG.bucket+'/'+encodeURIComponent(id)}
 window.cpBlobUrl=blobUrl;
+window.cpBlobSigned=async function(id){await readyP;var r=await sb.storage.from(CFG.bucket).createSignedUrl(id,120);if(r.error)throw r.error;return r.data.signedUrl};
+window.senhaFraca=senhaFraca;
+window.cpSignOutOthers=async function(){await readyP;var r=await sb.auth.signOut({scope:'others'});if(r.error)throw r.error};
+window.cpBackup=async function(){await readyP;var out=[],from=0,step=1000;for(;;){var r=await sb.from('docs').select('path,col,id,data,updated_at').order('path').range(from,from+step-1);if(r.error)throw r.error;out=out.concat(r.data||[]);if(!r.data||r.data.length<step)break;from+=step}
+  var fl=await sb.storage.from(CFG.bucket).list('',{limit:1000});return {geradoEm:new Date().toISOString(),docs:out,arquivos:(fl.data||[]).map(function(f){return f.name})}};
+window.cpAudit=async function(n){await readyP;var r=await sb.from('cp_audit').select('em,uid,perfil,op,col,path,antes,depois').order('em',{ascending:false}).limit(n||100);if(r.error)throw r.error;return r.data||[]};
+window.cpBlobGet=async function(id){await readyP;var r=await sb.storage.from(CFG.bucket).download(id);if(r.error)throw r.error;return r.data};
 window.cpUploadAs=async function(id,b,type){var r=await sb.storage.from(CFG.bucket).upload(id,b,{contentType:type||b.type||'application/octet-stream',upsert:true});if(r.error)throw r.error};
 var assets={
   upload:async function(b){var id=uuid(),type=b.type||'application/octet-stream';var r=await sb.storage.from(CFG.bucket).upload(id,b,{contentType:type,upsert:false});if(r.error)throw r.error;return{id:id,url:blobUrl(id),sizeBytes:b.size,contentType:type}},
@@ -161,7 +170,7 @@ window.claude={use:async function(name){
   return null}};
 
 async function boot(){
-  try{await new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var i=0;(function next(){if(i>=LIBS.length)return rej(new Error('lib'));var s=document.createElement('script');s.src=LIBS[i++];s.onload=function(){window.supabase&&window.supabase.createClient?res():next()};s.onerror=next;document.head.appendChild(s)})()})}
+  try{await new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var i=0;(function next(){if(i>=LIBS.length)return rej(new Error('lib'));var s=document.createElement('script');s.src=LIBS[i++];if(location.protocol==='https:'){s.integrity=LIBSRI;s.crossOrigin='anonymous'}s.onload=function(){window.supabase&&window.supabase.createClient?res():next()};s.onerror=next;document.head.appendChild(s)})()})}
   catch(e){fatal('Não consegui carregar o sistema. Verifique a internet e tente de novo.');return}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -1730,7 +1739,7 @@ button.ddrop{padding:20px 14px}
     <div id="histTl"></div>
   </div>
   <div id="viewComm" hidden style="position:relative">
-    <div id="commLock"><form class="lockbox" id="commForm" autocomplete="off"><span class="lk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/></svg></span><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a senha para ver as comissões.</p><input id="commPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Senha de acesso às comissões" placeholder="Senha"><button type="submit" class="primary" style="margin-top:10px;width:100%">Entrar</button><p id="commErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
+    <div id="commLock"><form class="lockbox" id="commForm" autocomplete="off"><span class="lk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/></svg></span><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a senha da sua conta para ver as comissões.</p><input id="commPin" type="password" autocomplete="current-password" aria-label="Senha da sua conta" placeholder="Sua senha"><button type="submit" class="primary" style="margin-top:10px;width:100%">Entrar</button><p id="commErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
     <h2>Comissões <small style="text-transform:none;letter-spacing:0;font-weight:400">· visível só para você</small></h2>
     <div class="tools">
       <label style="display:flex;gap:6px;align-items:center">Mês <input type="month" id="cMes" style="width:auto"></label>
@@ -1757,7 +1766,7 @@ button.ddrop{padding:20px 14px}
   </div>
 </div>
 
-<script>window.needXlsx=function(){if(typeof XLSX!=="undefined")return Promise.resolve();return new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(function(){})}</script>
+<script>window.needXlsx=function(){if(typeof XLSX!=="undefined")return Promise.resolve();return new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";if(location.protocol==="https:"){s.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";s.crossOrigin="anonymous"}s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(function(){})}</script>
 <script>
 /* ===== dados embutidos ===== */
 const WR=[278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 750, 556, 0, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 0, 611, 0, 0, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 0, 500, 667, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 0, 737, 552, 400, 549, 333, 333, 333, 576, 537, 333, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 549, 611, 556, 556, 556, 556, 500, 556, 500], WB=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 750, 556, 0, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 0, 611, 0, 0, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 0, 500, 667, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 0, 737, 552, 400, 549, 333, 333, 333, 576, 556, 333, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 549, 611, 611, 611, 611, 611, 556, 611, 556];
@@ -2428,7 +2437,9 @@ function empForm(e){const novo=!e,cur=e||{status:'Em breve'};
 let commUnlocked=false;
 function applyCommLock(){const L=!commUnlocked,v=$('viewComm');v.classList.toggle('locked',L);$('commLock').hidden=!L;[...v.children].forEach(c=>{if(c.id!=='commLock')c.inert=L});
   const cc=$('dComCard');if(cc){cc.classList.toggle('locked',L);$('dComUnlock').hidden=!L;$('dCom').inert=L}}
-$('commForm').addEventListener('submit',e=>{e.preventDefault();const p=$('commPin').value.trim();if(p==='1234'){commUnlocked=true;$('commPin').value='';$('commErr').textContent='';applyCommLock();renderComm();renderDash()}else{$('commErr').textContent='Senha incorreta.';$('commPin').select();const b=$('commForm');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}});
+$('commForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('commPin').value,er=$('commErr');if(!p){er.textContent='Digite sua senha.';return}
+  let ok=false,off=false;try{ok=await window.cpVerifyPassword(p)}catch(x){off=true}
+  if(ok){commUnlocked=true;$('commPin').value='';er.textContent='';applyCommLock();renderComm();renderDash()}else{er.textContent=off?'Não consegui conferir agora. Veja a internet e tente de novo.':'Senha incorreta.';$('commPin').select();const b=$('commForm');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}});
 $('commRelock').addEventListener('click',()=>{commUnlocked=false;applyCommLock();renderDash()});
 $('dComUnlock').addEventListener('click',()=>{showTab('comm')});
 applyCommLock();
@@ -2786,7 +2797,12 @@ function simPdfFrom(jpg,w,h){const enc=s=>new TextEncoder().encode(s),parts=[],o
   $('simPng').addEventListener('click',()=>run('png'));$('simPdf').addEventListener('click',()=>run('pdf'))})();
 
 $('tabList').addEventListener('click',()=>showTab('list'));
-const blobUrl=id=>window.cpBlobUrl?window.cpBlobUrl(id):'/_blob/'+id;
+/* arquivos ficam num bucket privado: o link é gerado na hora do clique e vale 2 minutos */
+const blobUrl=id=>window.cpBlobSigned?'#blob:'+id:'/_blob/'+id;
+async function blobGet(id){if(window.cpBlobGet)return window.cpBlobGet(id);const r=await fetch('/_blob/'+id);if(!r.ok)throw new Error('arquivo');return r.blob()}
+document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.closest('a[href^="#blob:"]');if(!a)return;e.preventDefault();
+  const id=a.getAttribute('href').slice(6),w=window.open('','_blank');
+  try{const u=await window.cpBlobSigned(id);if(w){w.opener=null;w.location.href=u}else location.href=u}catch(x){if(w)w.close();const m=$('listMsg');if(m)m.textContent='Não consegui abrir o arquivo agora. Tente de novo.'}});
 const names={};
 async function loadNames(ids){const miss=ids.filter(i=>i&&!(i in names));if(!miss.length)return;
   try{const u=await claude.use('user');if(!u)return;const ps=await u.profiles(miss);for(const i of miss)names[i]=(ps[i]&&ps[i].name)||''}catch(e){}}
@@ -3058,8 +3074,12 @@ function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value
       bAut.disabled=true;try{await dbh.doc('contracts/'+r.id).update({status:'Gerado',autorizadoPor:myId||null,autorizadoEm:new Date().toISOString(),updatedAt:new Date().toISOString()});$('listMsg').textContent='Contrato da unidade '+r.unidade+' autorizado. Já pode baixar o PDF.';notifyVenda(r.id,'pendente')}catch(e){$('listMsg').textContent='Não consegui autorizar agora ('+perrTxt(e)+').';bAut.disabled=false}});
     const bDel=document.createElement('button');bDel.type='button';bDel.className='danger';bDel.textContent='Excluir';
     bDel.addEventListener('click',async()=>{if(delArm!==r.id){delArm=r.id;bDel.textContent='Confirmar exclusão';setTimeout(()=>{if(delArm===r.id){delArm=null;bDel.textContent='Excluir'}},5000);return}
-      delArm=null;try{await dbh.doc('contracts/'+r.id).delete();if(editingId===r.id)setEditing(null)}catch(e){$('listMsg').textContent='Não consegui excluir agora.'}});
-    if(isCorr()&&!corrEdit(r)){bDel.hidden=true;bOpen.textContent='Ver'}acts.append(bAut,bOpen,bPdf,bDel);el.append(un,mid,pay,stw,acts,signBox(r),compBox(r));box.appendChild(el)}
+      delArm=null;if(r.status==='Assinado'&&!await okDlg('Este contrato está ASSINADO. Ao excluir, os comprovantes e o contrato assinado anexados também serão apagados e não dá para desfazer. Continuar?','Excluir de vez'))return;
+      try{await dbh.doc('contracts/'+r.id).delete();if(editingId===r.id)setEditing(null);
+        try{const A=await claude.use('assets');if(A){const ids=[];for(const k of Object.keys(r.comprov||{}))for(const f of (r.comprov[k]||[]))if(f&&f.id)ids.push(f.id);if(r.assinado&&r.assinado.id)ids.push(r.assinado.id);for(const q of (r.pagos||[]))if(q&&q.arq&&q.arq.id)ids.push(q.arq.id);for(const id of ids){try{await A.delete(id)}catch(e){}}}}catch(e){}}
+      catch(e){$('listMsg').textContent=r.status==='Assinado'?'Só o advisor pode excluir contrato assinado.':'Não consegui excluir agora.'}});
+    const bExp=document.createElement('button');bExp.type='button';bExp.textContent='Exportar dados';bExp.title='Baixa todos os dados deste cliente e contrato (LGPD)';bExp.addEventListener('click',async()=>{try{const blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'});const D=await claude.use('downloads');if(D)await D.save({filename:'dados-cliente-un'+(r.unidade||'')+'.json',data:blob});$('listMsg').textContent='Dados do cliente baixados. Guarde em local seguro.'}catch(e){$('listMsg').textContent='Não consegui exportar agora.'}});
+    if(isCorr()&&!corrEdit(r)){bDel.hidden=true;bOpen.textContent='Ver'}if(isOwnerV||PERF==='admin')acts.append(bAut,bOpen,bPdf,bExp,bDel);else acts.append(bAut,bOpen,bPdf,bDel);el.append(un,mid,pay,stw,acts,signBox(r),compBox(r));box.appendChild(el)}
   loadNames([...new Set(rows.map(r=>r.createdBy).filter(Boolean))]).then(()=>{if(rows.some(r=>r.createdBy&&names[r.createdBy]&&!box.textContent.includes('por '+names[r.createdBy])))renderList()})}
 $('q').addEventListener('input',renderList);$('fSt').addEventListener('change',renderList);
 async function dlRec(r){const m=$('listMsg');const d=collect(r);const v=validate(d,false);
@@ -4350,7 +4370,7 @@ async function saveDoc(){const m=$('dMsg'),nome=$('dNome').value.trim(),files=[.
     ['dNome','dObs','dVal','dFiles','dLink'].forEach(k=>$(k).value='');m.textContent='Documento salvo.'}
   catch(e){m.textContent='Não consegui salvar agora. Tente de novo.'}
   $('dSave').disabled=false}
-async function baixarDoc(f){const m=$('dMsg');try{const r=await fetch(blobUrl(f.id));if(!r.ok)throw 0;const buf=new Uint8Array(await r.arrayBuffer());const D=await claude.use('downloads');if(D){await D.save({filename:f.nome||'documento',data:buf});return}
+async function baixarDoc(f){const m=$('dMsg');try{const buf=new Uint8Array(await (await blobGet(f.id)).arrayBuffer());const D=await claude.use('downloads');if(D){await D.save({filename:f.nome||'documento',data:buf});return}
     const u=URL.createObjectURL(new Blob([buf],{type:f.tipo||'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=f.nome||'documento';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){$('dMsg').textContent='Não consegui baixar "'+(f.nome||'arquivo')+'" agora.';alert('Não consegui baixar o arquivo agora. Tente de novo em instantes.')}}
 async function removeDoc(d){if(!await okDlg('Remover "'+d.nome+'"?'))return;
   try{await dbh.collection('documentos').doc(d.id).delete();try{const A=await claude.use('assets');if(A)for(const f of (d.arquivos||[]))await A.delete(f.id)}catch(e){}}catch(e){$('dMsg').textContent='Não consegui remover agora.'}}
@@ -4360,25 +4380,25 @@ const cleanName=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s+/g,
 const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
 function dropDocs(fs){const dt=new DataTransfer();for(const f of fs)dt.items.add(f);$('dFiles').files=dt.files;$('docForm').open=true;if(!$('dNome').value)$('dNome').value=cleanName(fs[0].name);$('dMsg').textContent=fs.length+' arquivo'+(fs.length>1?'s':'')+' pronto'+(fs.length>1?'s':'')+'. Escolha a categoria e salve.';$('dCat').focus();$('docForm').scrollIntoView({behavior:'smooth',block:'center'})}
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let pdfP=null,docTok=0;
-function loadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfP)return pdfP;pdfP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS;s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;ok(pdfjsLib)}catch(e){no(e)}};s.onerror=()=>{pdfP=null;no(new Error('pdfjs'))};document.head.appendChild(s)});return pdfP}
+function loadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfP)return pdfP;pdfP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS;if(location.protocol==='https:'){s.integrity='sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';s.crossOrigin='anonymous'}s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;ok(pdfjsLib)}catch(e){no(e)}};s.onerror=()=>{pdfP=null;no(new Error('pdfjs'))};document.head.appendChild(s)});return pdfP}
 function dmMsg(B,txt,f){B.textContent='';const w=elx('div',null);w.style.cssText='color:#fff;text-align:center;padding:24px;max-width:420px;line-height:1.5';w.appendChild(elx('p',null,txt));if(f){const b=elx('button','primary','Baixar arquivo');b.type='button';b.addEventListener('click',()=>baixarDoc(f));w.appendChild(b)}B.appendChild(w)}
 async function openDoc(d,idx){const fl=d.arquivos||[],f=fl[idx||0];if(!f){if(d.link)window.open(d.link,'_blank','noopener');return}
   const url=blobUrl(f.id),B=$('dmBody'),tok=++docTok;B.textContent='';$('dmTitle').textContent=d.nome;$('dmOpen').hidden=true;
   const F=$('dmFiles');F.textContent='';if(fl.length>1)fl.forEach((x,k)=>{const b=elx('button',null,(k+1)+'. '+(x.nome||'arquivo').slice(0,24));b.type='button';b.addEventListener('click',()=>openDoc(d,k));F.appendChild(b)});
   const dl=elx('button',null,'Baixar');dl.type='button';dl.addEventListener('click',()=>baixarDoc(f));F.appendChild(dl);
   $('docModal').hidden=false;$('dmClose').focus();const ty=f.tipo||'';
-  if(/^image\//.test(ty)){const im=document.createElement('img');im.src=url;im.alt=d.nome;im.onerror=()=>dmMsg(B,'Não consegui mostrar esta imagem aqui.',f);B.appendChild(im);return}
+  if(/^image\//.test(ty)){const im=document.createElement('img');blobGet(f.id).then(b=>{im.src=URL.createObjectURL(b)}).catch(()=>dmMsg(B,'Não consegui mostrar esta imagem aqui.',f));im.alt=d.nome;im.onerror=()=>dmMsg(B,'Não consegui mostrar esta imagem aqui.',f);B.appendChild(im);return}
   B.style.alignItems='flex-start';
   try{
     if(ty==='application/pdf'){
-      dmMsg(B,'Carregando documento…');const lib=await loadPdfjs();const r=await fetch(url);if(!r.ok)throw new Error('fetch');const data=new Uint8Array(await r.arrayBuffer());if(tok!==docTok)return;
+      dmMsg(B,'Carregando documento…');const lib=await loadPdfjs();const data=new Uint8Array(await (await blobGet(f.id)).arrayBuffer());if(tok!==docTok)return;
       const pdf=await lib.getDocument({data}).promise;if(tok!==docTok)return;B.textContent='';
       const wrap=elx('div',null);wrap.style.cssText='width:100%;height:100%;overflow:auto;padding:10px;box-sizing:border-box';B.appendChild(wrap);
       const cw=Math.max(300,Math.min(wrap.clientWidth-20,1000)),dpr=Math.min(2,window.devicePixelRatio||1);
       for(let n=1;n<=pdf.numPages;n++){if(tok!==docTok)return;const pg=await pdf.getPage(n),v0=pg.getViewport({scale:1}),sc=cw/v0.width,v=pg.getViewport({scale:sc*dpr});
         const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;cv.style.cssText='display:block;margin:0 auto 10px;width:'+cw+'px;height:'+(v.height/dpr)+'px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)';cv.setAttribute('role','img');cv.setAttribute('aria-label','Página '+n+' de '+pdf.numPages);wrap.appendChild(cv);
         await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise}
-    }else if(/^text\//.test(ty)||ty==='application/json'){const r=await fetch(url);if(!r.ok)throw new Error('fetch');const pre=elx('pre',null,await r.text());pre.style.cssText='margin:0;padding:16px;width:100%;height:100%;overflow:auto;color:#eee;white-space:pre-wrap;box-sizing:border-box';B.textContent='';B.appendChild(pre)}
+    }else if(/^text\//.test(ty)||ty==='application/json'){const pre=elx('pre',null,await (await blobGet(f.id)).text());pre.style.cssText='margin:0;padding:16px;width:100%;height:100%;overflow:auto;color:#eee;white-space:pre-wrap;box-sizing:border-box';B.textContent='';B.appendChild(pre)}
     else dmMsg(B,'Este tipo de arquivo não tem visualização aqui.',f)
   }catch(e){if(tok===docTok)dmMsg(B,'Não consegui mostrar este arquivo aqui. Use o botão para baixar.',f)}}
 function closeDoc(){docTok++;$('docModal').hidden=true;$('dmBody').textContent='';$('dmBody').style.alignItems=''}
@@ -4401,7 +4421,7 @@ function renderDoc(){const L=$('docList');if(!L)return;L.textContent='';const q=
     const G=elx('div','xdgrid');L.appendChild(G);let k=0;
     for(const d of lst){const card=elx('div','xdcard');card.style.setProperty('--cc',s[0]);card.style.animationDelay=(k++*40)+'ms';
       const f0=(d.arquivos||[])[0],th=elx('div','dthumb');th.style.setProperty('--cc',s[0]);th.tabIndex=0;th.setAttribute('role','button');th.setAttribute('aria-label','Visualizar '+d.nome);
-      if(f0&&/^image\//.test(f0.tipo||'')){const im=document.createElement('img');im.loading='lazy';im.alt='';im.src=blobUrl(f0.id);th.appendChild(im)}
+      if(f0&&/^image\//.test(f0.tipo||'')){const im=document.createElement('img');im.alt='';blobGet(f0.id).then(b=>{im.src=URL.createObjectURL(b)}).catch(()=>{});th.appendChild(im)}
       else th.appendChild(elx('span','ft',f0?(f0.tipo==='application/pdf'?'PDF':/^image\//.test(f0.tipo||'')?'IMG':(/\.(\w{2,4})$/.exec(f0.nome||'')||[0,'ARQ'])[1].toUpperCase()):'LINK'));
       if((d.arquivos||[]).length>1)th.appendChild(elx('span','fn',d.arquivos.length+' arquivos'));else if(f0&&f0.size)th.appendChild(elx('span','fn',fmtSize(f0.size)));
       if(d.validade){const v=elx('span','badge vb',(d.validade<hoje?'Vencido em ':'Validade ')+dmyS(d.validade));v.style.background=d.validade<hoje?'#d0312d':d.validade<=em60?'#c77a12':'#3d7a54';th.appendChild(v)}
@@ -4454,7 +4474,7 @@ function showGate(){hideApp();const G=$('gate');const key=(credErr?'e':CRED===un
   sub.textContent=first?(mode==='reset'?'O dono liberou a redefinição. Escolha uma nova senha.':(nm?nm+', crie seu usuário e sua senha para entrar no sistema.':'Crie seu usuário e sua senha para entrar no sistema.')):(nm?'Olá, '+nm+'. Digite seu usuário e sua senha.':'Digite seu usuário e sua senha.');
   const f=document.createElement('form');
   const fld=(lb,type,ac)=>{const l=document.createElement('label');l.textContent=lb;const i=document.createElement('input');i.type=type;i.autocomplete=ac;i.required=true;i.maxLength=60;l.appendChild(i);f.appendChild(l);return i};
-  const iU=fld('Usuário','text','username');const iP=fld(first?'Nova senha (mínimo 6 caracteres)':'Senha','password',first?'new-password':'current-password');const iP2=first?fld('Repita a senha','password','new-password'):null;
+  const iU=fld('Usuário','text','username');const iP=fld(first?'Nova senha (mínimo 8, com letras e números)':'Senha','password',first?'new-password':'current-password');const iP2=first?fld('Repita a senha','password','new-password'):null;
   if(CRED&&CRED.usuario&&mode==='reset')iU.value=CRED.usuario;
   const bt=document.createElement('button');bt.type='submit';bt.className='primary gb';bt.textContent=first?'Criar acesso e entrar':'Entrar';f.appendChild(bt);
   f.addEventListener('submit',async e=>{e.preventDefault();msg.style.color='var(--err)';const us=iU.value.trim().toLowerCase();
@@ -4476,7 +4496,10 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Cada pessoa entra pela própria conta','Cada pessoa cria a própria conta na tela de entrada (nome, e-mail e senha) e aparece aqui para você liberar. Defina o que ela pode ver e fazer. Enquanto não for liberada, ela vê só uma tela de acesso pendente.');
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.14.3 (08/12/2026)';
+/* sai sozinho depois de 60 minutos sem uso */
+{let _t=Date.now();['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{_t=Date.now()},{passive:true,capture:true}));
+ const chk=()=>{if(window.cpHosted&&window.cpLogout&&typeof myId!=='undefined'&&myId&&Date.now()-_t>60*60*1000){_t=Date.now();window.cpLogout()}};setInterval(chk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
+const APP_VER='3.0.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -4604,6 +4627,17 @@ function migSection(acc,sec){if(!isOwnerV)return;const say=(t,bad)=>{mm.textCont
     const f1=document.createElement('input');f1.type='file';f1.accept='.json,application/json';f1.hidden=true;f1.addEventListener('change',async()=>{const f=f1.files[0];f1.value='';if(f)await migImportDados(f,say)});
     const f2=document.createElement('input');f2.type='file';f2.multiple=true;f2.hidden=true;f2.addEventListener('change',async()=>{const fs=[...f2.files];f2.value='';if(fs.length)await migImportArquivos(fs,say)});
     acc.append(mkb('1. Enviar dados (.json)',()=>f1.click()),mkb('2. Enviar arquivos',()=>f2.click()),f1,f2,mm)}}
+function segSection(acc,sec){if(!window.cpHosted)return;acc.appendChild(sec('Segurança'));
+  const msg=document.createElement('p');msg.className='hint';msg.style.margin='8px 0 0';
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+  const b1=document.createElement('button');b1.type='button';b1.textContent='Sair dos outros aparelhos';b1.addEventListener('click',async()=>{if(!await okDlg('Encerrar o acesso em todos os outros aparelhos? Neste você continua conectado.','Encerrar'))return;b1.disabled=true;try{await window.cpSignOutOthers();msg.textContent='Os outros aparelhos foram desconectados.'}catch(e){msg.textContent='Não consegui agora. Tente de novo.'}b1.disabled=false});row.appendChild(b1);
+  if(isOwnerV){
+    const b2=document.createElement('button');b2.type='button';b2.textContent='Baixar backup dos dados';b2.addEventListener('click',async()=>{b2.disabled=true;msg.textContent='Preparando o backup…';try{const j=await window.cpBackup();const blob=new Blob([JSON.stringify(j)],{type:'application/json'});const nome='backup-capital-prime-'+new Date().toISOString().slice(0,10)+'.json';const D=await claude.use('downloads');if(D)await D.save({filename:nome,data:blob});msg.textContent='Backup baixado ('+j.docs.length+' registros, '+j.arquivos.length+' arquivos listados). Guarde em local seguro: ele tem dados de clientes.'}catch(e){msg.textContent='Não consegui gerar o backup agora.'}b2.disabled=false});row.appendChild(b2);
+    const b3=document.createElement('button');b3.type='button';b3.textContent='Ver registro de ações';const out=document.createElement('div');out.style.cssText='margin-top:10px;max-height:320px;overflow:auto;font-size:12.5px';
+    b3.addEventListener('click',async()=>{b3.disabled=true;out.textContent='Carregando…';try{const L=await window.cpAudit(100);out.textContent='';if(!L.length){out.textContent='Nenhuma ação registrada ainda. O registro começa depois da atualização de segurança do banco.'}
+      const OPN={INSERT:'criou',UPDATE:'alterou',DELETE:'apagou'};for(const x of L){const d=document.createElement('div');d.style.cssText='padding:6px 0;border-bottom:1px solid var(--line)';const who=(PERFIS[x.uid]&&PERFIS[x.uid].nome)||(x.uid?String(x.uid).slice(0,8):'sistema');const ch=Object.keys(x.depois||x.antes||{}).slice(0,6).join(', ');
+        d.textContent=new Date(x.em).toLocaleString('pt-BR')+' · '+who+' '+(OPN[x.op]||x.op)+' '+x.path+(ch?' ('+ch+')':'');out.appendChild(d)}}catch(e){out.textContent='Não consegui carregar o registro. Ele só existe depois da atualização de segurança do banco.'}b3.disabled=false});row.appendChild(b3);acc.append(row,msg,out);return}
+  acc.append(row,msg)}
 function iaSection(acc,sec){if(!isOwnerV||!window.cpHosted||!window.cpRpc)return;acc.appendChild(sec('Assistente (Gemini)'));
   const h=document.createElement('p');h.className='hint';h.style.margin='0 0 8px';h.textContent='Cole aqui a chave gratuita do Gemini (aistudio.google.com/apikey). Ela fica guardada com segurança no servidor e ninguém consegue ler de volta.';acc.appendChild(h);
   const i=document.createElement('input');i.type='password';i.autocomplete='off';i.placeholder='Cole a chave aqui';i.style.cssText='display:block;width:100%;margin:0 0 8px';
@@ -4668,15 +4702,16 @@ function openProfile(){
     let x=fld('Nome de usuário',CRED.usuario,'',60,'text','username');acc.appendChild(x[0]);iU=x[1];
     const hp=document.createElement('p');hp.className='hint';hp.style.margin='0 0 8px';hp.textContent='Para mudar o usuário ou a senha, digite sua senha atual. Deixe a nova senha em branco para manter a atual.';acc.appendChild(hp);
     x=fld('Senha atual','','',60,'password','current-password');acc.appendChild(x[0]);iP0=x[1];
-    x=fld('Nova senha (mínimo 6 caracteres)','','',60,'password','new-password');acc.appendChild(x[0]);iP1=x[1];
+    x=fld('Nova senha (mínimo 8, com letras e números)','','',60,'password','new-password');acc.appendChild(x[0]);iP1=x[1];
     x=fld('Repita a nova senha','','',60,'password','new-password');acc.appendChild(x[0]);iP2=x[1]}
   if(window.cpHosted&&window.cpChangePassword){acc.appendChild(sec('Senha de acesso'));
-    const a1=fld('Nova senha (mínimo 6 caracteres)','','',60,'password','new-password');acc.appendChild(a1[0]);
+    const a1=fld('Nova senha (mínimo 8, com letras e números)','','',60,'password','new-password');acc.appendChild(a1[0]);
     const a2=fld('Repita a nova senha','','',60,'password','new-password');acc.appendChild(a2[0]);
     const bp=document.createElement('button');bp.type='button';bp.textContent='Alterar senha';const mp=document.createElement('p');mp.className='hint';mp.style.margin='6px 0 0';
-    bp.addEventListener('click',async()=>{if(a1[1].value.length<6){mp.textContent='A senha precisa ter pelo menos 6 caracteres.';return}if(a1[1].value!==a2[1].value){mp.textContent='As senhas não conferem.';return}
+    bp.addEventListener('click',async()=>{if(window.senhaFraca&&window.senhaFraca(a1[1].value)){mp.textContent='Use pelo menos 8 caracteres, com letras e números.';return}if(a1[1].value!==a2[1].value){mp.textContent='As senhas não conferem.';return}
       bp.disabled=true;try{await window.cpChangePassword(a1[1].value);mp.textContent='Senha alterada.';a1[1].value='';a2[1].value=''}catch(e){mp.textContent='Não consegui alterar a senha agora.'}bp.disabled=false});
     acc.append(bp,mp)}
+  segSection(acc,sec);
   iaSection(acc,sec);
   migSection(acc,sec);
   // aparência
@@ -4702,7 +4737,7 @@ function openProfile(){
       if(iU&&CRED){const us=iU.value.trim().toLowerCase(),np=iP1.value;const chgU=us!==CRED.usuario,chgP=!!np;
         if(chgU||chgP){
           if(us.length<3){say('O usuário precisa ter pelo menos 3 caracteres.',1);s.disabled=false;return}
-          if(chgP&&np.length<6){say('A nova senha precisa ter pelo menos 6 caracteres.',1);s.disabled=false;return}
+          if(chgP&&window.senhaFraca&&window.senhaFraca(np)){say('Use pelo menos 8 caracteres, com letras e números.',1);s.disabled=false;return}
           if(chgP&&np!==iP2.value){say('As senhas novas não conferem.',1);s.disabled=false;return}
           if(!iP0.value){say('Digite sua senha atual para mudar o usuário ou a senha.',1);s.disabled=false;return}
           let ok=false;try{ok=(await pbk(iP0.value,unb64(CRED.salt)))===CRED.hash}catch(e){say('Este navegador não permite verificar a senha com segurança.',1);s.disabled=false;return}

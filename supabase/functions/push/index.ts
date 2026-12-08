@@ -7,7 +7,7 @@
 const ENV = k => (typeof Deno !== 'undefined' ? Deno.env.get(k) : process.env[k]);
 const SB_URL = ENV('SUPABASE_URL') || 'https://vabnfbiclklbbsgekuyb.supabase.co';
 const SB_KEY = 'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU';
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, GET, OPTIONS' };
+const CORS = { 'access-control-allow-origin': 'https://capitalprimeapp.github.io', 'vary': 'origin', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, GET, OPTIONS' };
 const H = { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const out = (code, o) => ({ statusCode: code, headers: H, body: JSON.stringify(o) });
 const enc = new TextEncoder();
@@ -50,7 +50,11 @@ export async function vapidJwt(endpoint, privD, pub, subj) {
   return h + '.' + c + '.' + b64u(sig);
 }
 
+/* só serviços de push conhecidos: ninguém faz o servidor chamar um endereço qualquer */
+let PUSH_OK = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com)\//i;
+export const _soTeste = re => { PUSH_OK = re }; // usado apenas nos testes
 export async function enviar(sub, payload, amb) {
+  if (!sub || !PUSH_OK.test(String(sub.endpoint || ''))) return 400;
   const { corpo } = await cifrar(JSON.stringify(payload), sub.keys.p256dh, sub.keys.auth);
   const jwt = await vapidJwt(sub.endpoint, amb.priv, amb.pub, amb.subj);
   const r = await fetch(sub.endpoint, { method: 'POST', body: corpo, headers: { authorization: 'vapid t=' + jwt + ', k=' + amb.pub, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '86400', urgency: 'high' } });

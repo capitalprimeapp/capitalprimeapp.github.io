@@ -7,7 +7,7 @@ const ENV = k => (typeof Deno !== 'undefined' ? Deno.env.get(k) : process.env[k]
 const SB_URL = ENV('SUPABASE_URL') || 'https://vabnfbiclklbbsgekuyb.supabase.co';
 const SB_KEY = 'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU';
 const MODELS = (ENV('GEMINI_MODEL') ? [ENV('GEMINI_MODEL')] : []).concat(['gemini-3.7-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite']);
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
+const CORS = { 'access-control-allow-origin': 'https://capitalprimeapp.github.io', 'vary': 'origin', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
 const H = { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const out = (code, o) => ({ statusCode: code, headers: H, body: JSON.stringify(o) });
 const uso = new Map(); // limite simples por pessoa (por instância)
