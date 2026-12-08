@@ -2387,9 +2387,23 @@ async function simCanvas(){const p=SIM.last;if(!p)return null;const c=p.c,W=1080
   x.fillStyle='#1e1b16';x.font=F('700',32);x.textAlign='left';x.fillText('Total',90,y);x.fillStyle='#9c6414';x.font=F('700',38);x.textAlign='right';x.fillText(money(p.total),W-90,y);
   // comparação de prazos
   y+=84;x.textAlign='left';x.fillStyle='#6b6458';x.font=F('700',22);x.fillText('OUTROS PRAZOS PARA ESTA UNIDADE',70,y);y+=26;
-  const cols=[70,330,640,W-70];x.font=F('700',20);x.fillStyle='#9c6414';x.fillText('Prazo',90,y+30);x.textAlign='center';x.fillText('Terreno',(cols[1]+cols[2])/2,y+30);x.fillText('Entrada',(cols[2]+cols[3])/2-60,y+30);x.textAlign='right';x.fillText('Parcela',W-90,y+30);y+=40;
-  for(const [ff,k,l] of [['avista',0,'À vista'],['avista_parcelado',15,'À vista em 15x']].concat([12,24,36,48].map(k=>['parcelado',k,k+'x']))){const pp=simPlan(ff,k,null,SIM.entN);x.fillStyle='#fffdf8';x.fillRect(70,y,W-140,44);x.strokeStyle='#e3d8c0';x.lineWidth=1.5;x.strokeRect(70,y,W-140,44);
-    x.font=F('600',23);x.fillStyle='#1e1b16';x.textAlign='left';x.fillText(l,90,y+30);x.textAlign='center';x.fillText(money(pp.total).replace(',00',''),(cols[1]+cols[2])/2,y+30);x.fillText(ff==='avista'?'—':money(pp.ent).replace(',00',''),(cols[2]+cols[3])/2-60,y+30);x.textAlign='right';x.fillText(ff==='avista'?'—':money(pp.parc),W-90,y+30);y+=50}
+  const fit=(t,max,w,sz)=>{let n=sz;x.font=F(w,n);while(x.measureText(t).width>max&&n>12){n--;x.font=F(w,n)}};
+  const pv=simPlan('avista',0,null,SIM.entN),selAv=p.f==='avista';
+  // à vista: faixa dourada, é o menor valor
+  const cw=W-140,c1=y;const gg=x.createLinearGradient(70,0,W-70,0);gg.addColorStop(0,'#cf9a3c');gg.addColorStop(1,'#8f5d14');x.fillStyle=gg;rr(70,c1,cw,104,20);x.fill();
+  if(selAv){x.strokeStyle='#1e1b16';x.lineWidth=3;rr(70,c1,cw,104,20);x.stroke()}
+  x.textAlign='left';x.fillStyle='#fff';x.font=F('700',30);x.fillText('À vista',100,c1+46);x.font=F('500',20);x.fillStyle='rgba(255,255,255,.88)';x.fillText('pagamento único · menor valor',100,c1+78);
+  x.textAlign='right';x.fillStyle='#fff';fit(money(pv.total).replace(',00',''),420,'700',56);x.fillText(money(pv.total).replace(',00',''),W-100,c1+70);
+  // parcelados: um cartão por prazo; o da simulação atual fica em destaque
+  const gap=16,w4=(cw-gap*3)/4,r2=c1+104+18;
+  [12,24,36,48].forEach((k,i)=>{const pp=simPlan('parcelado',k,null,SIM.entN),X=70+i*(w4+gap),sel=(p.f==='parcelado'||p.f==='entrada_parcelada')&&p.n===k;
+    x.fillStyle=sel?'#fbf0d9':'#fffdf8';rr(X,r2,w4,196,18);x.fill();x.strokeStyle=sel?'#c48a2e':'#e3d8c0';x.lineWidth=sel?4:2;rr(X,r2,w4,196,18);x.stroke();
+    x.textAlign='left';x.fillStyle='#9c6414';x.font=F('700',28);x.fillText(k+'x',X+22,r2+44);
+    x.fillStyle='#1e1b16';fit(money(pp.parc),w4-44,'700',30);x.fillText(money(pp.parc),X+22,r2+92);
+    x.fillStyle='#6b6458';x.font=F('500',18);x.fillText('por mês',X+22,r2+118);
+    x.strokeStyle='#e3d8c0';x.lineWidth=1.5;x.beginPath();x.moveTo(X+22,r2+134);x.lineTo(X+w4-22,r2+134);x.stroke();
+    const ln=(lb,vl,yy)=>{x.textAlign='left';x.fillStyle='#6b6458';x.font=F('500',17);x.fillText(lb,X+22,yy);x.textAlign='right';x.fillStyle='#1e1b16';x.font=F('700',19);x.fillText(vl,X+w4-22,yy)};
+    ln('Entrada',money(pp.ent).replace(',00',''),r2+160);ln('Total',money(pp.total).replace(',00',''),r2+184)});
   // rodapé
   x.fillStyle=g;x.fillRect(0,H-104,W,104);x.fillStyle='#fff';x.textAlign='left';x.font=F('600',24);const nm=(typeof effName==='function'&&effName())||'';x.fillText(nm?'Atendimento: '+nm:'Capital Prime Incorporadora',70,H-58);
   x.font=F('500',20);x.fillText('Proposta de '+new Date().toLocaleDateString('pt-BR')+' · valores sujeitos a confirmação.',70,H-28);
