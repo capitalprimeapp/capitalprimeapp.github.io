@@ -1132,6 +1132,53 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
 .pixedit{max-width:460px;margin:18px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
 @media (prefers-reduced-motion:reduce){.pixcard{transform:none!important;transition:none}.po-qw{animation:none}}
 @media (max-width:480px){.pixcard{padding:18px 18px 16px;gap:12px}.pc-bk b{font-size:17px}.pc-k{font-size:16px!important}.pixopen{padding:16px 14px 18px}}
+/* ===== Planta (v2.12.2): indicadores, barra de ferramentas, mapa e painel da unidade ===== */
+.mapsub{margin:0 0 14px;max-width:78ch}
+.mapkpi{display:grid;grid-template-columns:auto auto minmax(220px,1fr);gap:12px;margin:0 0 14px}
+.mk{display:flex;flex-direction:column;gap:1px;min-width:132px;padding:12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;position:relative;overflow:hidden}
+.mk::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--accent-soft)}
+.mk b{font-family:'Montserrat',var(--font);font-size:30px;font-weight:500;line-height:1.1;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.mk span{font-size:13px;color:var(--muted);position:relative;z-index:1}
+.mk:first-child b{color:#d0312d}.mk:nth-child(2) b{color:var(--accent)}
+.mkbar{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:12px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.mkbar-t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}.mkbar-t b{font-size:15px;color:var(--fg)}
+.mkbar-b{height:10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.mkbar-b i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#e2b25a,var(--gold) 55%,#9a6418);transition:width .9s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 12px -2px color-mix(in srgb,var(--gold) 70%,transparent)}
+#mapTools{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 12px;gap:8px 8px;margin-bottom:14px}
+#mapTools input[type=search]{width:200px;min-height:38px;border-radius:999px;padding-left:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239c6414' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px 50%}
+#mapTools .chip,#lotBar .chip{min-height:36px;padding:6px 14px;font-weight:600;background:var(--bg);border-color:var(--line)}
+#mapTools .chip:hover:not(.on),#lotBar .chip:hover:not(.on){border-color:var(--gold);background:var(--accent-soft)}
+.chip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent));border-color:var(--accent);box-shadow:0 6px 14px -8px color-mix(in srgb,var(--gold) 80%,transparent)}
+.seg{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg .chip,.seg .chip:first-child,.seg .chip:last-child{border:0!important;border-radius:999px!important;margin:0!important;background:transparent;box-shadow:none;min-height:32px;padding:4px 14px}
+.seg .chip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent))!important;color:var(--accent-fg)}
+#mapTools .chip.on,#lotBar .chip.on{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),var(--accent));color:var(--accent-fg);border-color:var(--accent)}
+#mapInfo td,#mapInfo th{white-space:nowrap;padding:5px 8px}
+@media (min-width:1100px){.maplay{grid-template-columns:minmax(0,1fr) 350px}}
+#lotBar{padding:0 2px;margin-bottom:12px}
+#mapScroll,#m3d{border-radius:22px;border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line));box-shadow:0 20px 44px -28px color-mix(in srgb,var(--gold) 55%,#000)}
+#mapInfo{border-radius:20px;padding:18px 18px 16px;position:sticky;top:14px;box-shadow:0 16px 36px -28px color-mix(in srgb,var(--gold) 55%,#000)}
+#mapInfo::before{content:"";position:absolute;left:20px;right:20px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold),transparent 70%)}
+#mapInfo h3{font-family:'Montserrat',var(--font);font-weight:500;font-size:24px;letter-spacing:-.005em;margin:0 0 6px}
+#mapInfo table{border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden}
+#mapInfo th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg);font-weight:650}
+#mapInfo tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 94%,var(--gold))}
+#mapInfo tr:last-child td{border-bottom:0}
+#mapInfo.has{animation:miIn .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes miIn{from{opacity:0;transform:translateX(10px)}}
+.mi-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 10px}
+.mi-empty b{font-size:15.5px}.mi-empty>span:last-child{font-size:13px;color:var(--muted);max-width:30ch}
+.mi-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);margin-bottom:6px;animation:miBob 3.2s ease-in-out infinite}
+@keyframes miBob{50%{transform:translateY(-4px)}}
+#mapLegend,#slopeLegend{gap:8px;margin-top:14px}
+#mapLegend>*,#slopeLegend>span{display:inline-flex;align-items:center;gap:0;padding:5px 12px 5px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px}
+#mapLegend i,#slopeLegend i{width:10px;height:10px;margin-right:7px}
+@keyframes vFade{from{opacity:0}}
+#viewMap:not([hidden]) .mapkpi{animation:vIn .45s .05s cubic-bezier(.2,.7,.2,1) both}
+#viewMap:not([hidden]) #mapTools{animation:vIn .45s .12s cubic-bezier(.2,.7,.2,1) both}
+#viewMap:not([hidden]) .maplay{animation:vFade .6s .2s both}
+@media (prefers-reduced-motion:reduce){#viewMap:not([hidden]) .mapkpi,#viewMap:not([hidden]) #mapTools,#viewMap:not([hidden]) .maplay,.mi-ic,#mapInfo.has{animation:none}.mkbar-b i{transition:none}}
+@media (max-width:700px){.mapkpi{grid-template-columns:1fr 1fr}.mkbar{grid-column:1/-1}.mk{min-width:0;padding:10px 14px}.mk b{font-size:26px}#mapInfo{position:static}#mapTools input[type=search]{width:100%}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1310,9 +1357,14 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
   </div>
   <div id="viewMap" hidden>
     <h2>Planta do empreendimento</h2>
-    <p class="stat" id="mapStat"></p>
-    <p class="hint">Toque (ou passe o mouse) em um lote para ver metragem, classificação, inclinação e valores.</p>
-    <div class="mapbar">
+    <p class="stat" id="mapStat" hidden></p>
+    <p class="hint mapsub">Toque (ou passe o mouse) em um lote para ver metragem, classificação, inclinação e valores.</p>
+    <div class="mapkpi" id="mapKpi" aria-label="Resumo de vendas do loteamento">
+      <div class="mk"><b id="mkV">0</b><span>vendidas</span></div>
+      <div class="mk"><b id="mkD">100</b><span>disponíveis</span></div>
+      <div class="mkbar"><div class="mkbar-t"><span>Loteamento vendido</span><b id="mkPct">0%</b></div><div class="mkbar-b" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="mkPb"><i id="mkFill"></i></div></div>
+    </div>
+    <div class="mapbar" id="mapTools">
       <input id="mapQ" type="search" inputmode="numeric" placeholder="Unidade (1–100)">
       <span id="catChips" style="display:contents"><button type="button" class="chip on" data-f="">Todas</button></span>
       <span style="flex:1"></span><span class="seg" role="group" aria-label="Tipo de vista"><button type="button" class="chip on" id="vLotes">Lotes</button><button type="button" class="chip" id="vPlanta">Planta</button><button type="button" class="chip" id="vSat">Satélite</button><button type="button" class="chip" id="vTres">3D</button></span><button type="button" class="chip" id="meBtn" aria-pressed="false" title="Mostra no mapa onde você está, em tempo real (GPS)">📍 Minha localização</button><button type="button" class="chip" id="mapMinus" aria-label="Diminuir zoom">−</button><button type="button" class="chip" id="mapPlus" aria-label="Aumentar zoom">+</button><button type="button" class="chip" id="mapReset">Ajustar</button>
@@ -1354,7 +1406,7 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
         <div class="g3msg" id="g3HelpT" hidden>Arraste para girar · Shift+arraste (ou dois dedos) para mover · roda do mouse ou pinça para aproximar · toque em um lote para chegar perto dele · W A S D movem a câmera (Shift acelera) · R alinha ao norte.</div>
         
         <div class="g3msg" id="g3Err" hidden>Este navegador não conseguiu abrir o 3D. Use as visões Lotes, Planta ou Satélite.</div></div></div>
-      <aside id="mapInfo"><p class="hint">Selecione uma unidade na planta.</p></aside>
+      <aside id="mapInfo"><div class="mi-empty"><span class="mi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><b>Selecione uma unidade na planta.</b><span>Toque em um lote para ver metragem, valores, prazos e inclinação.</span></div></aside>
     </div>
     <div class="legend" id="mapLegend"></div>
     <div class="legend" id="slopeLegend" hidden><span><i style="background:#3d9a5a"></i>até 15% · leve</span><span><i style="background:#e6c935"></i>15–20% · moderada</span><span><i style="background:#d9503f"></i>20–30% · forte</span><span><i style="background:#8e2a3a"></i>acima de 30% · muito forte</span><span class="hint" style="width:100%;margin:2px 0 0">Classificação preliminar, estimada pelas curvas de nível; confirmar com levantamento topográfico.</span><span><i style="background:#9aa0a6"></i>sem dado</span></div>
@@ -2797,7 +2849,7 @@ function infoHTML(n){const u=unitInfo(n),st=unitStatus(n),col=catColorOf(n);
   else h+=`<div class="hint" style="margin-top:8px">${u.c.label}.</div>`;
   {const L=LOTES.u[n],s=L&&L.s;h+=s?`<div style="margin-top:10px"><span class="badge" style="background:${SLOPE_COL(s[0])}">Inclinação ~${String(s[0]).replace('.',',')}% · ${slopeTxt(s[0])}</span><div class="hint" style="margin-top:4px">Cota de ${String(s[1]).replace('.',',')} a ${String(s[2]).replace('.',',')} m · terreno desce para ${s[3]}.${s[4]?' Estimativa com poucos pontos de referência.':''} Valores estimados pelas curvas de nível; confirme com o topógrafo.</div></div>`:`<div class="hint" style="margin-top:10px">Sem dados de relevo para este lote.</div>`}
   h+=`<div class="row" style="margin-top:12px"><button type="button" class="primary" id="mapUse">Novo contrato com esta unidade</button></div>`;return h}
-function resetInfo(){const m=$('mapInfo');m.classList.remove('has');m.innerHTML='<p class="hint">Selecione uma unidade na planta.</p>'}
+function resetInfo(){const m=$('mapInfo');m.classList.remove('has');m.innerHTML='<div class="mi-empty"><span class="mi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><b>Selecione uma unidade na planta.</b><span>Toque em um lote para ver metragem, valores, prazos e inclinação.</span></div>'}
 function closeInfo(){mapSel=null;resetInfo();paintMap()}
 function regHTML(n){if(!(fullOK()||PERF==='gerente')||!dbh)return '';
   if(RECS.some(r=>String(parseInt(r.unidade,10))===String(n)&&(r.status==='Assinado'||r.status==='Gerado')))return '';
@@ -2898,7 +2950,7 @@ const GATE_XZ=[43.4,488.6];
 function setZoom(z){const sc=$('mapScroll'),st=$('mapStage');const fx=(sc.scrollLeft+sc.clientWidth/2)/st.clientWidth,fy=(sc.scrollTop+sc.clientHeight/2)/st.clientHeight;mapZoom=Math.max(1,Math.min(5,z));st.style.width=(mapZoom*100)+'%';sc.scrollLeft=fx*st.clientWidth-sc.clientWidth/2;sc.scrollTop=fy*st.clientHeight-sc.clientHeight/2}
 function selectUnit(n,zoom){if(mapView==='3d'){mapSel=n;showInfo(n);G3.repaint();if(zoom)G3.goLot(n);if(innerWidth<=700)$('m3d').scrollIntoView({block:'start'});return}mapSel=n;document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('sel',p.dataset.n===String(n)));paintLots();showInfo(n);
   if(zoom){if(mapZoom<2.5)setZoom(2.5);const sc=$('mapScroll'),st=$('mapStage');const [x,y]=posOf(n),V=VIEWS[mapView];sc.scrollLeft=x/V.w*st.clientWidth-sc.clientWidth/2;sc.scrollTop=y/V.h*st.clientHeight-sc.clientHeight/2}}
-function paintMap(){let vend=0;for(let n=1;n<=100;n++)if(unitStatus(n))vend++;const st=$('mapStat');if(st)st.textContent=`${vend} vendida${vend===1?'':'s'} · ${100-vend} disponíve${100-vend===1?'l':'is'}`;document.querySelectorAll('.pin').forEach(p=>{const n=+p.dataset.n,loc=locOf(n),st=unitStatus(n);
+function paintMap(){let vend=0;for(let n=1;n<=100;n++)if(unitStatus(n))vend++;{const a=$('mkV');if(a){a.textContent=vend;$('mkD').textContent=100-vend;$('mkPct').textContent=vend+'%';$('mkFill').style.width=vend+'%';$('mkPb').setAttribute('aria-valuenow',vend)}}const st=$('mapStat');if(st)st.textContent=`${vend} vendida${vend===1?'':'s'} · ${100-vend} disponíve${100-vend===1?'l':'is'}`;document.querySelectorAll('.pin').forEach(p=>{const n=+p.dataset.n,loc=locOf(n),st=unitStatus(n);
   p.style.setProperty('--cc',catColorOf(n));p.setAttribute('class','pin '+(st==='Assinado'?'s':st==='Gerado'?'g':st==='Reservada'?'r':'a')+((mapFilter&&mapFilter!==catKeyOf(n))?' dim':'')+(mapSel===n?' sel':''))});paintLots()}
 
 /* ===== Vista 3D (WebGL próprio, sem bibliotecas) ===== */
@@ -4178,7 +4230,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.12.1 (08/12/2026)';
+const APP_VER='2.12.2 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
