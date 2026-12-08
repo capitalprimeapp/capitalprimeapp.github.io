@@ -533,3 +533,17 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.cp_cfg_has(text) from public, anon;
 grant execute on function public.cp_cfg_has(text) to authenticated;
+-- v2.9.2 · advisor envia um aviso de teste (com som) ao aparelho de uma pessoa da equipe
+create or replace function public.cp_push_ping(p_uid text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare subs jsonb;
+begin
+  if auth.uid() is null or not (public.cp_is_owner() or public.cp_perfil() in ('dono','admin')) then
+    return jsonb_build_object('erro','sem_permissao');
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'sub', data->'sub')), '[]'::jsonb) into subs
+    from public.docs where col = 'push' and data->>'uid' = p_uid;
+  return jsonb_build_object('subs', subs);
+end $$;
+revoke execute on function public.cp_push_ping(text) from public, anon;
+grant execute on function public.cp_push_ping(text) to authenticated;

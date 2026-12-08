@@ -3803,7 +3803,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.9.1 (07/12/2026)';
+const APP_VER='2.9.2 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -3969,7 +3969,8 @@ function openProfile(){
   const ntBox=document.createElement('div');ntBox.appendChild(sec('Notificações no celular'));
   {const p=document.createElement('p');p.className='hint';p.style.margin='0 0 8px';p.textContent='Receba um aviso quando uma venda sua ficar pendente e quando for aprovada, com o valor da comissão.';ntBox.appendChild(p);
    const st=document.createElement('p');st.className='hint';st.style.cssText='margin:0 0 8px;min-height:1.2em';const bo=document.createElement('button');bo.type='button';const bt2=document.createElement('button');bt2.type='button';bt2.textContent='Enviar aviso de teste';bt2.hidden=true;
-   const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;flex-wrap:wrap';rw.append(bo,bt2);ntBox.append(rw,st);
+   const bs=document.createElement('button');bs.type='button';bs.id='btnTestSom';bs.textContent='🔊 Testar som';bs.title='Toca o som de venda neste aparelho';bs.addEventListener('click',()=>somVenda());
+   const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;flex-wrap:wrap';rw.append(bs,bo,bt2);ntBox.append(rw,st);
    const paint=async()=>{if(!pushOK()){bo.hidden=true;st.textContent='Este aparelho não permite notificações por aqui.';return}
      if(isIOS()&&!isStandalone()){bo.hidden=true;st.textContent='No iPhone: toque em Compartilhar > "Adicionar à Tela de Início", abra o Capital Prime por esse ícone e volte aqui para ativar.';return}
      if(Notification.permission==='denied'){bo.hidden=true;st.textContent='As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador ou do aplicativo.';return}
@@ -4168,7 +4169,9 @@ async function renderEq(){
     s.addEventListener('change',()=>eqSave(u.id,{perfil:s.value}));
     const lb=document.createElement('label');lb.style.cssText='display:flex;gap:6px;align-items:center';const cb=document.createElement('input');cb.type='checkbox';cb.checked=u.ativo!==false;cb.addEventListener('change',()=>eqSave(u.id,{ativo:cb.checked}));lb.append(cb,document.createTextNode('Acesso ativo'));
     const rm=elx('button',null,'Remover');rm.type='button';rm.addEventListener('click',async()=>{if(!await okDlg('Remover o acesso de '+nm.textContent+'?'))return;try{await dbh.collection('usuarios').doc(u.id).delete()}catch(e){$('eqMsg').textContent='Não consegui remover agora.'}});
-    const rs=elx('button',null,'Redefinir senha');rs.type='button';rs.addEventListener('click',async()=>{if(!await okDlg('Liberar '+nm.textContent+' para criar uma nova senha no próximo acesso?','Liberar'))return;await eqSave(u.id,{resetEm:Date.now()});$('eqMsg').textContent='Redefinição liberada para '+nm.textContent+'.'});row.append(nw,s,lb,rs,rm);L.appendChild(row)}}
+    const rs=elx('button',null,'Redefinir senha');rs.type='button';rs.addEventListener('click',async()=>{if(!await okDlg('Liberar '+nm.textContent+' para criar uma nova senha no próximo acesso?','Liberar'))return;await eqSave(u.id,{resetEm:Date.now()});$('eqMsg').textContent='Redefinição liberada para '+nm.textContent+'.'});const sn=elx('button',null,'🔊');sn.type='button';sn.className='btnPing';sn.title='Enviar um aviso com som para '+nm.textContent;sn.setAttribute('aria-label','Enviar aviso com som para '+nm.textContent);sn.addEventListener('click',async()=>{sn.disabled=true;const mg=$('eqMsg');mg.textContent='Enviando aviso…';try{const tk=await window.cpToken();const r=await fnCall('push',{ping:u.id},tk);const j=await r.json().catch(()=>({}));
+        if(!r.ok)mg.textContent='Não consegui enviar agora.';else if(!j.aparelhos)mg.textContent=nm.textContent+' ainda não ativou as notificações no celular.';else if(!j.enviados)mg.textContent='O aviso não chegou ao aparelho de '+nm.textContent+'. Peça para ela reativar as notificações.';else mg.textContent='Aviso enviado para '+nm.textContent+'. Com o app aberto, toca o som.'}catch(e){mg.textContent='Não consegui enviar agora.'}sn.disabled=false});
+    row.append(nw,sn,s,lb,rs,rm);L.appendChild(row)}}
 async function eqSave(id,patch){const u=USERS.find(x=>x.id===id)||{};const {id:_i,...rest}=u;try{await dbh.collection('usuarios').doc(id).set({...rest,...patch})}catch(e){$('eqMsg').textContent='Não consegui salvar agora.'}}
 function initEq(){if(eqInit)return;eqInit=true;
   dbh.collection('usuarios').onSnapshot(snap=>{USERS=snap.docs.map(x=>({id:x.id,...x.data()}));if(!$('viewEq').hidden)renderEq()},()=>{});

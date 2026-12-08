@@ -116,6 +116,18 @@ export async function handler(ev) {
       const st = await enviar(s, { titulo: 'Notificações ativadas!', corpo: 'Você vai receber aqui as vendas pendentes e aprovadas.', url: './' }, amb);
       return out(st >= 200 && st < 300 ? 200 : 502, { ok: st >= 200 && st < 300, status: st });
     }
+    if (b.ping) { // advisor chama a atenção de uma pessoa: aviso de teste a todos os aparelhos dela
+      const rp = await sb('/rest/v1/rpc/cp_push_ping', tk, { p_uid: String(b.ping).slice(0, 64) });
+      if (!rp.ok) return out(502, { erro: 'banco', status: rp.status });
+      const ap = await rp.json();
+      if (!ap || ap.erro) return out(403, { erro: (ap && ap.erro) || 'vazio' });
+      let ok2 = 0; const mortos2 = [];
+      await Promise.all((ap.subs || []).map(async s => {
+        try { const st = await enviar(s.sub, { titulo: 'Capital Prime', corpo: 'Teste de aviso: seu celular está recebendo as notificações.', url: './', tag: 'ping-' + Date.now() }, amb); if (st >= 200 && st < 300) ok2++; else if (st === 404 || st === 410) mortos2.push(s.id) } catch (e) { }
+      }));
+      if (mortos2.length) await sb('/rest/v1/rpc/cp_push_drop', tk, { p_ids: mortos2 }).catch(() => { });
+      return out(200, { enviados: ok2, aparelhos: (ap.subs || []).length });
+    }
     const evento = b.evento === 'aprovada' ? 'aprovada' : b.evento === 'pendente' ? 'pendente' : null;
     if (!evento || !b.id) return out(400, { erro: 'parametros' });
     const r = await sb('/rest/v1/rpc/cp_push_alvos', tk, { p_id: String(b.id), p_evento: evento });
