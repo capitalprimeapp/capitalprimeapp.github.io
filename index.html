@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141311"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Capital Prime"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:type" content="website"><meta property="og:site_name" content="Capital Prime"><meta property="og:title" content="Capital Prime"><meta property="og:description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:url" content="https://capital-prime-incorporadora.netlify.app/"><meta property="og:image" content="https://capital-prime-incorporadora.netlify.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Capital Prime"><meta name="twitter:image" content="https://capital-prime-incorporadora.netlify.app/og.png"><meta name="robots" content="noindex,nofollow"><script>/* Capital Prime · conexão com o Supabase (login, dados em tempo real, arquivos). */
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#141311"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Capital Prime"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:type" content="website"><meta property="og:site_name" content="Capital Prime"><meta property="og:title" content="Capital Prime"><meta property="og:description" content="Capital Prime Incorporadora · Village Acapulco, Ibiúna/SP"><meta property="og:url" content="https://oleonardoandre.github.io/Capital-Prime/"><meta property="og:image" content="https://oleonardoandre.github.io/Capital-Prime/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Capital Prime"><meta name="twitter:image" content="https://oleonardoandre.github.io/Capital-Prime/og.png"><meta name="robots" content="noindex,nofollow"><script>/* Capital Prime · conexão com o Supabase (login, dados em tempo real, arquivos). */
 (function(){
 if(window.claude)return;
 window.cpHosted=true;
@@ -142,6 +142,7 @@ var downloads={save:async function(o){var b=o.data instanceof Blob?o.data:new Bl
 
 /* ---------- sair e aviso de conexão ---------- */
 window.cpLogout=async function(){loggingOut=true;try{await cacheClear()}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
+window.cpRpc=async function(n,a){var r=await sb.rpc(n,a||{});if(r.error)throw r.error;return r.data};
 window.cpChangePassword=async function(pw){var r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error};
 var barEl=null;
 function bar(){
@@ -2059,7 +2060,7 @@ async function aiSend(txt){txt=(txt||'').trim();if(!txt||AI.busy)return;
   const sg=$('asSug');if(sg)sg.remove();aiAdd('u',txt);$('asTx').value='';$('asTx').style.height='auto';
   AI.busy=true;$('asGo').disabled=true;const w=aiAdd('a dots','Digitando…');
   try{const tk=window.cpToken?await window.cpToken():null;if(!tk)throw new Error('login');
-    const r=await fetch('/.netlify/functions/ia',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({mensagem:txt,historico:AI.hist.slice(-10)})});
+    const r=await fnCall('ia',{mensagem:txt,historico:AI.hist.slice(-10)},tk);
     let j=null;try{j=await r.json()}catch(_){}
     if(!j||(!j.resposta&&!r.ok))throw new Error('http'+r.status);
     w.remove();AI.hist.push({r:'u',t:txt});
@@ -3802,11 +3803,12 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.9.0 (07/12/2026)';
+const APP_VER='2.9.1 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
-const VAPID_PUB='BAG_LmuE0SUO_bQbaocU0Kf1anqzOUzNZilqHy0g0KqoxQJJ8RxIyI_XhGYkMcQfXsqd_6p1Ln3aAFsFaW_iSmU';
+const FN_URL='https://vabnfbiclklbbsgekuyb.supabase.co/functions/v1/',FN_KEY='sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU';
+const fnCall=async(nome,corpo,tk)=>fetch(FN_URL+nome,{method:corpo===undefined?'GET':'POST',headers:{'content-type':'application/json',apikey:FN_KEY,authorization:'Bearer '+tk},body:corpo===undefined?undefined:JSON.stringify(corpo)});
 const pushOK=()=>!!(window.cpHosted&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window);
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -3814,17 +3816,17 @@ const u8=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').repl
 async function pushSub(){if(!pushOK())return null;try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}}
 async function pushId(sub){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint));return myId+'-'+[...new Uint8Array(h)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function pushOn(){const perm=await Notification.requestPermission();if(perm!=='granted')return 'negado';const reg=await navigator.serviceWorker.ready;
-  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});
+  let sub=await reg.pushManager.getSubscription();if(!sub){const rk=await fnCall('push',undefined,await window.cpToken());if(!rk.ok)throw new Error('chave');const pk=(await rk.json()).pub;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(pk)})}
   await dbh.collection('push').doc(await pushId(sub)).set({uid:myId,sub:sub.toJSON(),ua:String(navigator.userAgent).slice(0,90),em:Date.now()});return 'ok'}
 async function pushOff(){const sub=await pushSub();if(!sub)return;try{await dbh.collection('push').doc(await pushId(sub)).delete()}catch(e){}try{await sub.unsubscribe()}catch(e){}}
-async function pushTest(){const sub=await pushSub();if(!sub)return false;const r=await fetch('/.netlify/functions/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await window.cpToken()},body:JSON.stringify({teste:true,sub:sub.toJSON()})});return r.ok}
+async function pushTest(){const sub=await pushSub();if(!sub)return false;const r=await fnCall('push',{teste:true,sub:sub.toJSON()},await window.cpToken());return r.ok}
 /* som de venda: toca quando a notificação chega e o app está aberto (com o app fechado, o celular usa o som padrão dele) */
 let SOM=null;const somMk=()=>{if(!SOM){try{SOM=new Audio('img/venda.mp3');SOM.preload='auto'}catch(e){}}return SOM};
 function somVenda(){try{const a=somMk();if(!a)return;a.muted=false;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 addEventListener('pointerdown',()=>{try{const a=somMk();if(!a)return;a.muted=true;const p=a.play();const fim=()=>{a.pause();a.currentTime=0;a.muted=false};if(p&&p.then)p.then(fim).catch(()=>{a.muted=false});else fim()}catch(e){}},{once:true,capture:true});
 try{if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tipo==='venda')somVenda()})}catch(e){}
 /* avisa os vendedores do contrato (o banco impede repetir o mesmo aviso e confere se o status bate) */
-function notifyVenda(id,evento){try{if(!id||!window.cpHosted||!window.cpToken)return;Promise.resolve(window.cpToken()).then(tk=>{if(!tk)return;fetch('/.netlify/functions/push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({id:String(id),evento})}).catch(()=>{})}).catch(()=>{})}catch(e){}}
+function notifyVenda(id,evento){try{if(!id||!window.cpHosted||!window.cpToken)return;Promise.resolve(window.cpToken()).then(tk=>{if(!tk)return;fnCall('push',{id:String(id),evento},tk).catch(()=>{})}).catch(()=>{})}catch(e){}}
 const PIX_DEF={banco:'C6 Bank',titular:'Capital Prime',tipo:'CNPJ',chave:'69.900.183/0001-06',agencia:'0001',conta:'45020403-0'};
 const pixData=()=>({...PIX_DEF,...(PIXC||{})});
 const BANCOS=[['Nubank','NU','#820AD1','#fff'],['Itaú','Itaú','#EC7000','#fff'],['Bradesco','Brad','#CC092F','#fff'],['Banco do Brasil','BB','#FFE600','#003DA5'],['Caixa','CAIXA','#005CA9','#fff'],['Santander','Sant','#EC0000','#fff'],['Inter','inter','#FF7A00','#fff'],['C6 Bank','C6','#242424','#fff'],['PicPay','Pic','#21C25E','#fff'],['Mercado Pago','MP','#009EE3','#fff'],['BTG Pactual','BTG','#001E62','#fff'],['Sicoob','Sicoob','#003641','#fff'],['Sicredi','Sicredi','#3FA110','#fff'],['Neon','neon','#00D5E4','#003'],['Next','next','#00D26A','#003'],['Outro banco','Banco','#667085','#fff']];
@@ -3918,6 +3920,15 @@ function migSection(acc,sec){if(!isOwnerV)return;const say=(t,bad)=>{mm.textCont
     const f1=document.createElement('input');f1.type='file';f1.accept='.json,application/json';f1.hidden=true;f1.addEventListener('change',async()=>{const f=f1.files[0];f1.value='';if(f)await migImportDados(f,say)});
     const f2=document.createElement('input');f2.type='file';f2.multiple=true;f2.hidden=true;f2.addEventListener('change',async()=>{const fs=[...f2.files];f2.value='';if(fs.length)await migImportArquivos(fs,say)});
     acc.append(mkb('1. Enviar dados (.json)',()=>f1.click()),mkb('2. Enviar arquivos',()=>f2.click()),f1,f2,mm)}}
+function iaSection(acc,sec){if(!isOwnerV||!window.cpHosted||!window.cpRpc)return;acc.appendChild(sec('Assistente (Gemini)'));
+  const h=document.createElement('p');h.className='hint';h.style.margin='0 0 8px';h.textContent='Cole aqui a chave gratuita do Gemini (aistudio.google.com/apikey). Ela fica guardada com segurança no servidor e ninguém consegue ler de volta.';acc.appendChild(h);
+  const i=document.createElement('input');i.type='password';i.autocomplete='off';i.placeholder='Cole a chave aqui';i.style.cssText='display:block;width:100%;margin:0 0 8px';
+  const st=document.createElement('p');st.className='hint';st.style.margin='6px 0 0';const say=(t,bad)=>{st.textContent=t;st.style.color=bad?'var(--bad,#b3261e)':''};
+  const b=document.createElement('button');b.type='button';b.textContent='Guardar chave';const r=document.createElement('button');r.type='button';r.textContent='Remover chave';r.style.marginLeft='8px';r.hidden=true;
+  const paint=async()=>{try{const has=await window.cpRpc('cp_cfg_has',{p_k:'gemini_key'});r.hidden=!has;say(has?'Chave cadastrada. O assistente está ativo.':'Assistente ainda não ativado.')}catch(e){say('')}};
+  b.addEventListener('click',async()=>{const v=i.value.trim();if(v.length<20){say('Essa chave parece curta demais.',1);return}b.disabled=true;try{await window.cpRpc('cp_cfg_set',{p_k:'gemini_key',p_v:v});i.value='';await paint()}catch(e){say('Não consegui guardar agora.',1)}b.disabled=false});
+  r.addEventListener('click',async()=>{r.disabled=true;try{await window.cpRpc('cp_cfg_set',{p_k:'gemini_key',p_v:''});await paint()}catch(e){say('Não consegui remover agora.',1)}r.disabled=false});
+  acc.append(i,b,r,st);paint()}
 function openProfile(){
   if(!myId||!PERF){return}
   const cur=PERFIS[myId]||{};let foto=okFoto(cur.foto)?cur.foto:'';
@@ -3981,6 +3992,7 @@ function openProfile(){
     bp.addEventListener('click',async()=>{if(a1[1].value.length<6){mp.textContent='A senha precisa ter pelo menos 6 caracteres.';return}if(a1[1].value!==a2[1].value){mp.textContent='As senhas não conferem.';return}
       bp.disabled=true;try{await window.cpChangePassword(a1[1].value);mp.textContent='Senha alterada.';a1[1].value='';a2[1].value=''}catch(e){mp.textContent='Não consegui alterar a senha agora.'}bp.disabled=false});
     acc.append(bp,mp)}
+  iaSection(acc,sec);
   migSection(acc,sec);
   // aparência
   const ap=document.createElement('div');ap.appendChild(sec('Aparência'));
