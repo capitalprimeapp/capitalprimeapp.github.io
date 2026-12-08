@@ -456,7 +456,7 @@ button.danger{color:var(--err);border-color:var(--err)}
 .pjrow .tr{height:8px;border-radius:99px;background:var(--line)}.pjrow .tr i{display:block;height:100%;border-radius:99px;background:var(--gold)}.pjrow .num{font-variant-numeric:tabular-nums}
 .pjbox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:700px){.vgv{padding:16px 16px 14px 20px}.vgv .vr{grid-template-columns:1fr;gap:6px}.vgv .vr .sep{display:none}.vgv .vr .vn{font-size:27px}.vtiles{grid-template-columns:1fr}.vcrow{grid-template-columns:minmax(0,1.6fr) .5fr 1fr 1fr}.vcrow>:nth-child(3){display:none}.pjbox{grid-template-columns:1fr}}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .kpi .l{font-size:11.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 .kpi .n{white-space:nowrap;font:500 28px/1.1 'Montserrat',var(--font);margin:8px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -957,6 +957,34 @@ button:not(:disabled):active{transform:translateY(1px)}
 .aiin textarea{flex:1;resize:none;min-height:42px;height:42px;max-height:110px;margin:0;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:12px;padding:9px 11px;font:15px var(--font);background:var(--bg);color:var(--fg);outline:none}
 .aiin textarea:focus{border-color:var(--accent)}.aiin button{height:42px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font:600 14px var(--font);padding:0 15px;cursor:pointer}.aiin button:disabled{opacity:.5}
 @media (max-width:700px){#asFab{bottom:calc(78px + env(safe-area-inset-bottom));right:12px;padding:12px}#asFab span{display:none}#asBox{right:0;left:0;bottom:0;width:100%;height:78vh;height:78dvh;border-radius:18px 18px 0 0}.aiin textarea{font-size:16px}}
+
+/* ===== Navegação em grupos (v2.10) ===== */
+.tab svg.ti{display:none}
+@media (min-width:701px) and (max-width:1099px){
+  .tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%)}
+  .tabs::-webkit-scrollbar{display:none}.tab{flex:none;white-space:nowrap}
+}
+@media (min-width:1100px){
+  .wrap{max-width:1500px;display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:32px;align-items:start}
+  .wrap>*{grid-column:2;min-width:0}
+  .wrap>header.top{grid-column:1/-1;margin-bottom:22px}
+  .wrap>#tabs:not([hidden]){grid-column:1;grid-row:2/span 60;position:sticky;top:18px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;margin:0;padding:10px 8px 14px;max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:thin;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 40px -28px rgba(0,0,0,.55)}
+  .tabs .tab{display:flex;align-items:center;gap:11px;text-align:left;margin:0;padding:10px 12px;border:0;border-radius:12px;font-size:14px;position:relative;transition:background-color .2s ease,color .2s ease,transform .2s ease}
+  .tabs .tab svg.ti{display:block;width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  .tabs .tab:hover{background:var(--accent-soft);transform:translateX(2px)}
+  .tabs .tab.on{background:var(--accent-soft);color:var(--accent);border:0}
+  .tabs .tab.on::before{content:"";position:absolute;left:-5px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--gold);animation:tabBar .35s cubic-bezier(.2,.7,.2,1)}
+  .tabs .tab .cnt{margin-left:auto}
+  .tabs .tsep{display:block;width:auto;height:auto;background:none;align-self:stretch;margin:16px 0 4px;padding:0 12px;font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--muted)}
+  .tabs .tsep::before{content:attr(data-g)}
+  .tabs .tsep[hidden]{display:none}
+  .tabs:not([hidden]) .tab:not([hidden]){animation:tabIn .5s cubic-bezier(.2,.7,.2,1) backwards}
+  .tabs .tab:nth-of-type(1){animation-delay:32ms}.tabs .tab:nth-of-type(2){animation-delay:64ms}.tabs .tab:nth-of-type(3){animation-delay:96ms}.tabs .tab:nth-of-type(4){animation-delay:128ms}.tabs .tab:nth-of-type(5){animation-delay:160ms}.tabs .tab:nth-of-type(6){animation-delay:192ms}.tabs .tab:nth-of-type(7){animation-delay:224ms}.tabs .tab:nth-of-type(8){animation-delay:256ms}.tabs .tab:nth-of-type(9){animation-delay:288ms}.tabs .tab:nth-of-type(10){animation-delay:320ms}.tabs .tab:nth-of-type(11){animation-delay:352ms}.tabs .tab:nth-of-type(12){animation-delay:384ms}.tabs .tab:nth-of-type(13){animation-delay:416ms}.tabs .tab:nth-of-type(14){animation-delay:448ms}
+}
+@keyframes tabIn{from{opacity:0;transform:translateX(-10px)}}
+@keyframes tabBar{from{transform:scaleY(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tabs .tab,.tabs .tab.on::before{animation:none!important;transition:none!important}}
+button:active:not(:disabled){transform:scale(.98)}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -976,7 +1004,7 @@ button:not(:disabled):active{transform:translateY(1px)}
     <p class="sub">Preencha os dados do cliente (ou cole tudo de uma vez), confira e baixe o contrato em PDF no papel timbrado da Capital Prime.</p>
   </div>
 
-  <nav class="tabs" id="tabs" hidden><button type="button" class="tab on" id="tabDash">Painel</button><span class="tsep" aria-hidden="true"></span><button type="button" class="tab" id="tabNew">Novo contrato</button><button type="button" class="tab" id="tabSim">Simulação</button><button type="button" class="tab" id="tabList">Contratos<span class="cnt" id="cnt">0</span></button><button type="button" class="tab" id="tabMap">Planta</button><button type="button" class="tab" id="tabEmp" hidden>Empreendimentos</button><button type="button" class="tab" id="tabPix" hidden>Pix</button><span class="tsep" aria-hidden="true"></span><button type="button" class="tab" id="tabFin" hidden>Financeiro</button><button type="button" class="tab" id="tabComm" hidden>Comissões</button><span class="tsep" aria-hidden="true"></span><button type="button" class="tab" id="tabAg" hidden>Agendamentos</button><button type="button" class="tab" id="tabRol" hidden>Roleta</button><button type="button" class="tab" id="tabHist" hidden>Histórico</button><button type="button" class="tab" id="tabDoc" hidden>Documentação</button><button type="button" class="tab" id="tabEq" hidden>Equipe</button></nav>
+  <nav class="tabs" id="tabs" hidden aria-label="Navegação principal"><button type="button" class="tab on" id="tabDash">Painel</button><span class="tsep" data-g="Vendas" aria-hidden="true"></span><button type="button" class="tab" id="tabNew">Novo contrato</button><button type="button" class="tab" id="tabSim">Simulação</button><button type="button" class="tab" id="tabList">Contratos<span class="cnt" id="cnt">0</span></button><button type="button" class="tab" id="tabMap">Planta</button><button type="button" class="tab" id="tabEmp" hidden>Empreendimentos</button><span class="tsep" data-g="Financeiro" aria-hidden="true"></span><button type="button" class="tab" id="tabFin" hidden>Financeiro</button><button type="button" class="tab" id="tabComm" hidden>Comissões</button><button type="button" class="tab" id="tabPix" hidden>Pix</button><span class="tsep" data-g="Operação" aria-hidden="true"></span><button type="button" class="tab" id="tabAg" hidden>Agendamentos</button><button type="button" class="tab" id="tabRol" hidden>Roleta</button><button type="button" class="tab" id="tabHist" hidden>Histórico</button><button type="button" class="tab" id="tabDoc" hidden>Documentação</button><span class="tsep" data-g="Gestão" aria-hidden="true"></span><button type="button" class="tab" id="tabEq" hidden>Equipe</button></nav>
   <nav id="mnav" aria-label="Navegação principal" hidden></nav>
   <div id="msheet" hidden><div class="msback" id="msback"></div><div class="mscard" role="dialog" aria-label="Mais opções"><div id="msitems"></div></div></div>
   <div id="viewDash" hidden>
@@ -1792,6 +1820,7 @@ let AG=[],HIST=[];
 const MN_IC={emp:'M4 21V4l9-2v6l7 2v11zM8 8h1M8 12h1M8 16h1M14 14h2M14 17h2',pix:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z',dash:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',list:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',new:'M12 5v14M5 12h14',sim:'M6 3h12v18H6zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01',rol:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4',ag:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',more:'M5 12h.01M12 12h.01M19 12h.01',fin:'M4 20V10M10 20V4M16 20v-7M22 20H2',comm:'M12 3v18M16 7.5c-.8-1-2-1.5-4-1.5s-4 1-4 3 2 2.7 4 3 4 1 4 3-2 3-4 3-3.2-.5-4-1.5',eq:'M16 11a3 3 0 1 0-2.2-5M3 20v-1a5 5 0 0 1 10 0v1M13 20v-1a5 5 0 0 1 8 0v1M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',hist:'M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4',doc:'M3 7h7l2 2h9v10H3z'};
 const MN_LB={emp:'Empreendimentos',dash:'Painel',list:'Contratos',new:'Novo contrato',sim:'Simulação',ag:'Agendamentos',rol:'Roleta',map:'Planta',comm:'Comissões',fin:'Financeiro',hist:'Histórico',doc:'Documentação',eq:'Equipe',pix:'Pix'};
 const mnIcon=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',MN_IC[k]);if(k==='more')p.setAttribute('stroke-width','3.2');s.appendChild(p);return s};
+(function(){const m={Dash:'dash',New:'new',Sim:'sim',List:'list',Map:'map',Emp:'emp',Fin:'fin',Comm:'comm',Pix:'pix',Ag:'ag',Rol:'rol',Hist:'hist',Doc:'doc',Eq:'eq'};for(const [k,v] of Object.entries(m)){const b=document.getElementById('tab'+k);if(b&&!b.querySelector('svg.ti')){const ic=mnIcon(v);ic.classList.add('ti');b.prepend(ic)}}})();
 let curTab='dash';
 const tabVis=k=>{const b=$('tab'+k.charAt(0).toUpperCase()+k.slice(1));return b&&!b.hidden};
 function buildNav(){const nav=$('mnav');if(!nav)return;const on=!$('tabs').hidden;nav.hidden=!on;if(!on)return;nav.textContent='';
@@ -3978,7 +4007,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.9.7 (07/12/2026)';
+const APP_VER='2.10.0 (07/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
