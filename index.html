@@ -1348,6 +1348,32 @@ button.ddrop{padding:20px 14px}
 .signbox .sg-up,.signbox .sg-b,.signbox button{display:inline-flex;align-items:center;min-height:34px;padding:5px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
 .signbox .sg-up{background:var(--accent);color:var(--accent-fg);border:0;position:relative;overflow:hidden}.signbox .sg-up:hover{filter:brightness(1.08)}.signbox .sg-up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;font-size:0}
 .signbox .sg-b{border:1px solid var(--line-strong);color:var(--fg);background:var(--surface)}
+/* Equipe e acessos (v2.14.2) */
+#eqList{display:grid;gap:10px;margin-top:14px}
+.eqadd{display:block!important;padding:16px 18px;border-radius:16px}.eqadd>b{font:600 15px Montserrat,var(--font)}
+.eqaddrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.eqaddrow #eqQ{flex:1;min-width:200px}.eqaddrow #eqP{width:auto;min-width:130px}
+.eqrow{display:flex!important;gap:14px 18px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:16px;transition:opacity .25s,border-color .22s,box-shadow .22s,transform .22s}
+.eqrow:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));box-shadow:0 8px 24px -14px rgba(120,80,20,.35)}
+.eqrow.off{opacity:.62}
+.eq-id{flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:12px}.eq-id b{font-size:15px}
+.eq-av{width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px color-mix(in srgb,var(--gold) 65%,transparent);flex:none}
+.eq-ac{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.eq-perf{width:auto;min-height:36px;padding:4px 30px 4px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--accent);background-color:var(--accent-soft);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.eq-sw{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:0 4px;user-select:none}
+.eq-sw input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.eq-tr{width:38px;height:22px;border-radius:999px;background:var(--line-strong);position:relative;transition:background-color .25s;flex:none}
+.eq-tr::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.eq-sw input:checked+.eq-tr{background:linear-gradient(135deg,var(--gold),var(--accent))}.eq-sw input:checked+.eq-tr::after{transform:translateX(16px)}
+.eq-sw input:checked~.eq-tl{color:var(--fg)}.eq-sw input:focus-visible+.eq-tr{outline:2px solid var(--accent);outline-offset:2px}
+.eq-ac .btnPing{min-height:36px;width:36px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent)}
+.eq-g{min-height:36px;padding:5px 14px;font-size:13px;font-weight:600;border-radius:999px;background:transparent}
+.eq-danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,var(--line))}.eq-danger:hover{background:color-mix(in srgb,var(--err) 9%,transparent)}
+.eqleg{display:block!important;margin-top:14px;padding:16px 18px;border-radius:16px}.eqleg>b{font:600 15px Montserrat,var(--font)}
+#eqLeg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.eqlg{display:flex;flex-direction:column;gap:4px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 35%,transparent)}
+.eqlg b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}.eqlg span{font-size:12.5px;color:var(--muted);line-height:1.4}
+@media (max-width:700px){.eqrow{padding:12px}.eq-ac{justify-content:flex-start;width:100%}.eq-id{flex-basis:100%}.eqaddrow{gap:8px}.eqaddrow #eqAdd{flex:1}}
+@media (prefers-reduced-motion:reduce){.eq-tr,.eq-tr::after,.eqrow{transition:none}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1664,8 +1690,8 @@ button.ddrop{padding:20px 14px}
   <div id="viewEq" hidden>
     <h2 style="margin:0 0 6px">Equipe e acessos</h2>
     <p class="hint" style="margin:0 0 12px">Cada pessoa entra pela própria conta do Claude. Aqui você define o que ela pode ver e fazer. Quem abrir o link sem estar cadastrado vê só uma tela de acesso pendente.</p>
-    <div class="rec" style="display:block"><b>Adicionar pessoa</b>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+    <div class="rec eqadd"><b>Adicionar pessoa</b>
+      <div class="eqaddrow">
         <input id="eqQ" type="text" placeholder="Digite o nome da pessoa" autocomplete="off" style="flex:1;min-width:200px">
         <select id="eqP" style="width:auto"></select>
         <button type="button" class="primary" id="eqAdd" disabled>Adicionar</button>
@@ -1674,7 +1700,7 @@ button.ddrop{padding:20px 14px}
       <p class="hint" id="eqMsg" style="margin:8px 0 0"></p>
     </div>
     <div id="eqList" style="margin-top:14px"></div>
-    <div class="rec" style="display:block;margin-top:14px"><b>O que cada perfil acessa</b><div id="eqLeg" class="meta" style="margin-top:6px"></div>
+    <div class="rec eqleg"><b>O que cada perfil acessa</b><div id="eqLeg"></div>
       <p class="hint" style="margin:10px 0 0">Para a pessoa conseguir abrir e salvar, compartilhe também o link pelo menu Compartilhar do Claude, com permissão de colaborador. O perfil só libera ou esconde as telas.</p></div>
   </div>
   <div id="noAccess" hidden style="max-width:460px;margin:60px auto;text-align:center;padding:24px"><h2 style="margin:0 0 8px">Acesso pendente</h2><p id="noAccTxt" class="hint">Sua conta ainda não foi liberada neste sistema. Peça ao dono para cadastrar você na aba Equipe.</p><button type="button" id="noAccOut" hidden style="margin-top:10px">Sair</button></div>
@@ -4387,7 +4413,7 @@ function renderDoc(){const L=$('docList');if(!L)return;L.textContent='';const q=
       const rm=elx('button',null,'Remover');rm.type='button';rm.addEventListener('click',()=>removeDoc(d));ac.appendChild(rm);bd.appendChild(ac);card.append(th,bd);G.appendChild(card)}}
   if(!shown&&DOCS.length)L.appendChild(elx('p','hint','Nenhum documento encontrado.'))}
 
-const PERFS={dono:{lb:'Advisor',d:'Advisor com controle do sistema: tudo, incluindo Comissões, Agendamentos, Histórico, Documentação e Equipe.'},gerente:{lb:'Gerente',tabs:['Dash','New','List','Map','Emp','Sim','Fin','Rol','Pix'],d:'Painel, contratos, novo contrato, simulação, financeiro, roleta e planta (pode marcar unidade vendida).'},corretor:{lb:'Corretor',tabs:['Dash','New','List','Map','Emp','Sim','Pix'],d:'Painel, contratos, novo contrato, simulação e planta (não marca unidade vendida).'},financeiro:{lb:'Financeiro',tabs:['Dash','List','Fin','Map','Emp','Sim','Pix'],d:'Painel, contratos, financeiro, simulação e planta (somente consulta).'},admin:{lb:'Advisor',tabs:['Dash','New','List','Map','Emp','Sim','Fin','Ag','Rol','Comm','Hist','Doc','Pix'],d:'Advisor: vê tudo (incluindo Financeiro, Comissões, Agendamentos, Roleta, Histórico e Documentação), menos a aba Equipe.'},planta:{lb:'Planta 3D',tabs:['Map'],d:'Somente a planta e o projeto em 3D, para consulta.'},atendimento:{lb:'Atendimento',tabs:['Dash','New','List','Map','Emp','Sim','Ag','Rol','Pix'],d:'Painel, novo contrato, contratos, simulação, agendamentos dos plantões, roleta e planta.'}};
+const PERFS={dono:{lb:'Advisor',d:'Advisor com controle do sistema: tudo, incluindo Comissões, Agendamentos, Histórico, Documentação e Equipe.'},gerente:{lb:'Gerente',tabs:['Dash','New','List','Map','Emp','Sim','Fin','Rol','Pix'],d:'Painel, contratos, novo contrato, simulação, financeiro, roleta e planta (pode marcar unidade vendida).'},corretor:{lb:'Corretor',tabs:['Dash','New','List','Map','Emp','Sim','Pix'],d:'Painel, contratos, novo contrato, simulação e planta (não marca unidade vendida).'},financeiro:{lb:'Financeiro',tabs:['Dash','List','Fin','Map','Emp','Sim','Pix'],d:'Painel, contratos, financeiro, simulação e planta (somente consulta).'},admin:{lb:'Advisor',tabs:['Dash','New','List','Map','Emp','Sim','Fin','Ag','Rol','Comm','Hist','Doc','Pix'],d:'Vê tudo (incluindo Financeiro, Comissões, Agendamentos, Roleta, Histórico e Documentação), menos a aba Equipe.'},planta:{lb:'Planta 3D',tabs:['Map'],d:'Somente a planta e o projeto em 3D, para consulta.'},atendimento:{lb:'Atendimento',tabs:['Dash','New','List','Map','Emp','Sim','Ag','Rol','Pix'],d:'Painel, novo contrato, contratos, simulação, agendamentos dos plantões, roleta e planta.'}};
 let PERF=null,USERS=[],UNS=null,appOn=false,eqSel=null,eqInit=false;
 let agOnly=false;const agOK=()=>fullOK()||!!(PERF&&PERFS[PERF]&&PERFS[PERF].tabs&&PERFS[PERF].tabs.includes('Ag'));
 function initAgOnly(){if(agOnly||isOwnerV||!dbh)return;agOnly=true;initAg();dbh.collection('agendamentos').onSnapshot(snap=>{AG=snap.docs.map(x=>({id:x.id,...x.data()}));renderAg()},()=>{$('agMsg').textContent='Não consegui carregar os agendamentos agora.'})}
@@ -4450,7 +4476,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Cada pessoa entra pela própria conta','Cada pessoa cria a própria conta na tela de entrada (nome, e-mail e senha) e aparece aqui para você liberar. Defina o que ela pode ver e fazer. Enquanto não for liberada, ela vê só uma tela de acesso pendente.');
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.14.1 (08/12/2026)';
+const APP_VER='2.14.2 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -4816,21 +4842,21 @@ function applyPerf(){
 async function renderEq(){
   if(!isOwnerV||!$('viewEq'))return;
   const sel=$('eqP');if(!sel.options.length){for(const k of Object.keys(PERFS).filter(x=>x!=='dono')){const o=document.createElement('option');o.value=k;o.textContent=PERFS[k].lb;sel.appendChild(o)}}
-  const lg=$('eqLeg');lg.textContent='';for(const k of Object.keys(PERFS)){const d=document.createElement('div');const b=document.createElement('b');b.textContent=PERFS[k].lb+': ';d.append(b,document.createTextNode(PERFS[k].d));lg.appendChild(d)}
+  const lg=$('eqLeg');lg.textContent='';for(const k of Object.keys(PERFS)){const d=document.createElement('div');d.className='eqlg p-'+k;const b=document.createElement('b');b.textContent=k==='dono'?'Advisor titular':k==='admin'?'Advisor (sem Equipe)':PERFS[k].lb;const t=document.createElement('span');t.textContent=PERFS[k].d;d.append(b,t);lg.appendChild(d)}
   const L=$('eqList');const ids=USERS.map(x=>x.id);let ps={};try{if(UNS&&ids.length)ps=await UNS.profiles(ids)}catch(e){}
   L.textContent='';if(!USERS.length){L.appendChild(elx('p','hint','Ninguém cadastrado ainda. Você, como advisor, já tem acesso a tudo.'));return}
   for(const u of USERS.slice().sort((a,b)=>String((ps[a.id]||{}).name||'').localeCompare(String((ps[b.id]||{}).name||'')))){
-    const row=elx('div','rec');row.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-    const pr=PERFIS[u.id]||{};const nm=elx('b',null,pr.nome||(ps[u.id]&&ps[u.id].name)||'Pessoa sem nome visível');const nw=elx('div');nw.style.cssText='flex:1;min-width:160px;display:flex;align-items:center;gap:10px';{const im=document.createElement('img');im.alt='';im.src=okFoto(pr.foto)?pr.foto:avInit(pr.nome||(ps[u.id]&&ps[u.id].name)||'A');im.style.cssText='width:32px;height:32px;border-radius:50%;object-fit:cover';nw.appendChild(im)}const tx=elx('div');tx.appendChild(nm);if(pr.cargo||pr.tel){tx.appendChild(elx('div','meta',[pr.cargo,pr.tel].filter(Boolean).join(' · ')))}
+    const row=elx('div','rec eqrow');
+    const pr=PERFIS[u.id]||{};const nm=elx('b',null,pr.nome||(ps[u.id]&&ps[u.id].name)||'Pessoa sem nome visível');const nw=elx('div');nw.className='eq-id';{const im=document.createElement('img');im.alt='';im.src=okFoto(pr.foto)?pr.foto:avInit(pr.nome||(ps[u.id]&&ps[u.id].name)||'A');im.className='eq-av';nw.appendChild(im)}const tx=elx('div');tx.appendChild(nm);if(pr.cargo||pr.tel){tx.appendChild(elx('div','meta',[pr.cargo,pr.tel].filter(Boolean).join(' · ')))}
     {const pg=PAG[u.id];if(pg&&(pg.cpf||pg.pix||pg.banco)){const pl=elx('div','meta');pl.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:3px';if(pg.banco)pl.appendChild(bancoBadge(pg.banco,20));pl.appendChild(document.createTextNode([pg.cpf&&'CPF '+pg.cpf,pg.pix&&'Pix '+pg.pix+(pg.tipo?' ('+({cpf:'CPF',celular:'celular',email:'e-mail',aleatoria:'aleatória'}[pg.tipo]||pg.tipo)+')':''),pg.titular&&'Titular '+pg.titular].filter(Boolean).join(' · ')));tx.appendChild(pl)}}
     nw.appendChild(tx);
-    const s=document.createElement('select');s.style.width='auto';s.setAttribute('aria-label','Perfil de '+nm.textContent);for(const k of Object.keys(PERFS).filter(x=>x!=='dono')){const o=document.createElement('option');o.value=k;o.textContent=PERFS[k].lb;s.appendChild(o)}s.value=PERFS[u.perfil]&&u.perfil!=='dono'?u.perfil:'corretor';
+    const s=document.createElement('select');s.className='eq-perf';s.setAttribute('aria-label','Perfil de '+nm.textContent);for(const k of Object.keys(PERFS).filter(x=>x!=='dono')){const o=document.createElement('option');o.value=k;o.textContent=PERFS[k].lb;s.appendChild(o)}s.value=PERFS[u.perfil]&&u.perfil!=='dono'?u.perfil:'corretor';
     s.addEventListener('change',()=>eqSave(u.id,{perfil:s.value}));
-    const lb=document.createElement('label');lb.style.cssText='display:flex;gap:6px;align-items:center';const cb=document.createElement('input');cb.type='checkbox';cb.checked=u.ativo!==false;cb.addEventListener('change',()=>eqSave(u.id,{ativo:cb.checked}));lb.append(cb,document.createTextNode('Acesso ativo'));
-    const rm=elx('button',null,'Remover');rm.type='button';rm.addEventListener('click',async()=>{if(!await okDlg('Remover o acesso de '+nm.textContent+'?'))return;try{await dbh.collection('usuarios').doc(u.id).delete()}catch(e){$('eqMsg').textContent='Não consegui remover agora.'}});
-    const rs=elx('button',null,'Redefinir senha');rs.type='button';rs.addEventListener('click',async()=>{if(!await okDlg('Liberar '+nm.textContent+' para criar uma nova senha no próximo acesso?','Liberar'))return;await eqSave(u.id,{resetEm:Date.now()});$('eqMsg').textContent='Redefinição liberada para '+nm.textContent+'.'});const sn=elx('button',null,'🔊');sn.type='button';sn.className='btnPing';sn.title='Enviar um aviso com som para '+nm.textContent;sn.setAttribute('aria-label','Enviar aviso com som para '+nm.textContent);sn.addEventListener('click',async()=>{sn.disabled=true;const mg=$('eqMsg');mg.textContent='Enviando aviso…';try{const tk=await window.cpToken();const r=await fnCall('push',{ping:u.id},tk);const j=await r.json().catch(()=>({}));
+    const lb=document.createElement('label');lb.className='eq-sw';const cb=document.createElement('input');cb.type='checkbox';cb.checked=u.ativo!==false;const tr=document.createElement('span');tr.className='eq-tr';tr.setAttribute('aria-hidden','true');const tl=document.createElement('span');tl.className='eq-tl';const paint=()=>{tl.textContent=cb.checked?'Acesso ativo':'Acesso pausado';row.classList.toggle('off',!cb.checked)};cb.addEventListener('change',()=>{paint();eqSave(u.id,{ativo:cb.checked})});paint();lb.append(cb,tr,tl);
+    const rm=elx('button','eq-g eq-danger','Remover');rm.type='button';rm.addEventListener('click',async()=>{if(!await okDlg('Remover o acesso de '+nm.textContent+'?'))return;try{await dbh.collection('usuarios').doc(u.id).delete()}catch(e){$('eqMsg').textContent='Não consegui remover agora.'}});
+    const rs=elx('button','eq-g','Redefinir senha');rs.type='button';rs.addEventListener('click',async()=>{if(!await okDlg('Liberar '+nm.textContent+' para criar uma nova senha no próximo acesso?','Liberar'))return;await eqSave(u.id,{resetEm:Date.now()});$('eqMsg').textContent='Redefinição liberada para '+nm.textContent+'.'});const sn=elx('button',null,'');sn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 6a9 9 0 010 12"/></svg>';sn.type='button';sn.className='btnPing';sn.title='Enviar um aviso com som para '+nm.textContent;sn.setAttribute('aria-label','Enviar aviso com som para '+nm.textContent);sn.addEventListener('click',async()=>{sn.disabled=true;const mg=$('eqMsg');mg.textContent='Enviando aviso…';try{const tk=await window.cpToken();const r=await fnCall('push',{ping:u.id},tk);const j=await r.json().catch(()=>({}));
         if(!r.ok)mg.textContent='Não consegui enviar agora.';else if(!j.aparelhos)mg.textContent=nm.textContent+' ainda não ativou as notificações no celular.';else if(!j.enviados)mg.textContent='O aviso não chegou ao aparelho de '+nm.textContent+'. Peça para ela reativar as notificações.';else mg.textContent='Aviso enviado para '+nm.textContent+'. Com o app aberto, toca o som.'}catch(e){mg.textContent='Não consegui enviar agora.'}sn.disabled=false});
-    row.append(nw,sn,s,lb,rs,rm);L.appendChild(row)}}
+    const ac=elx('div','eq-ac');ac.append(s,lb,sn,rs,rm);row.append(nw,ac);L.appendChild(row)}}
 async function eqSave(id,patch){const u=USERS.find(x=>x.id===id)||{};const {id:_i,...rest}=u;try{await dbh.collection('usuarios').doc(id).set({...rest,...patch})}catch(e){$('eqMsg').textContent='Não consegui salvar agora.'}}
 function initEq(){if(eqInit)return;eqInit=true;
   dbh.collection('usuarios').onSnapshot(snap=>{USERS=snap.docs.map(x=>({id:x.id,...x.data()}));if(!$('viewEq').hidden)renderEq()},()=>{});
