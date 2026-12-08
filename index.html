@@ -1578,6 +1578,19 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 #lmSun .sBtn .e{font-size:18px;line-height:1}
 #lmSun .sBtn button.on{background:rgba(196,138,46,.32)!important;border-color:#c48a2e!important}
 @media (max-width:700px){#lmSun .sBtn{gap:5px;padding:8px 8px 10px!important}#lmSun .sBtn button{padding:6px 1px!important;font-size:10px!important}}
+
+/* Financeiro: real x pendente */
+.fpm{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(4,minmax(0,1fr));gap:0;font-size:13.5px}
+.fpm>span{padding:9px 8px;border-bottom:1px solid var(--line);min-width:0}
+.fpm .r{text-align:right;font-variant-numeric:tabular-nums}.fpm .fh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fpm .fl{font-weight:600}.fpm .pen{color:var(--warn,#9a6a12)}.fpm .tot{font-weight:700;border-bottom:0;background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.fpl{margin-top:12px}.fpl h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fpr{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.fpr span:last-child{color:var(--muted)}
+@media (max-width:700px){.fpm{grid-template-columns:1fr 1fr;font-size:13px}.fpm>span.fh{display:none!important}
+ .fpm>span.fl{grid-column:1/-1;border-bottom:0;padding-bottom:0;margin-top:8px}
+ .fpm>span.r{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:0;text-align:left}
+ .fpm>span.r:nth-child(5n+2)::before{content:'Contratos';color:var(--muted)}.fpm>span.r:nth-child(5n+3)::before{content:'Valor';color:var(--muted)}.fpm>span.r:nth-child(5n+4)::before{content:'Entrada a receber';color:var(--muted)}.fpm>span.r:nth-child(5n+5)::before{content:'Carteira';color:var(--muted)}
+ .fpm>span.r{flex-direction:column;align-items:flex-start;gap:1px}.fpm>span.r::before{font-size:10.5px}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1860,8 +1873,9 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
     <div id="finLock"><form class="lockbox" id="finForm2" autocomplete="off"><span class="lk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/></svg></span><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a sua senha de acesso ao sistema para ver o financeiro.</p><input id="finPw" type="password" autocomplete="current-password" aria-label="Sua senha de acesso" placeholder="Sua senha"><button type="submit" class="primary" id="finPwGo" style="margin-top:10px;width:100%">Entrar</button><p id="finPwErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
     <div class="finhead"><h2>Financeiro <small style="text-transform:none;letter-spacing:0;font-weight:400">· visível só para você</small></h2>
       <button type="button" class="primary" id="finRepBtn">📄 Relatório</button>
-      <label class="finsel">Contratos <select id="finSel"><option value="all">Gerados e assinados</option><option value="sig">Só assinados</option></select></label></div>
+      <select id="finSel" hidden aria-hidden="true"><option value="sig" selected>Só assinados</option></select></div>
     <div class="kpis" id="finKpis"></div>
+    <div class="dcard" id="finPendCard" style="margin-top:14px"><h3>Real × pendente de assinatura</h3><div id="finPend"></div></div>
     <div id="finSmartSlot"></div>
     <details class="rec" id="finForm" style="display:block;margin:0 0 14px"><summary style="cursor:pointer;font-weight:600">+ Registrar recebimento</summary>
       <form id="finF" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;align-items:end">
@@ -2472,17 +2486,26 @@ function finModel(r){
     infra:pv(r.infra),infraForma:r.infraForma||'parcelado'}
 }
 function renderFin(){if(!finOK()||$('viewFin').hidden||!finUnlocked)return;finFill();if(!$('finV').value)finSug();if(!$('finD').value){const t=new Date();$('finD').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
-  const only=$('finSel').value==='sig';
-  const rs=RECS.filter(r=>only?r.status==='Assinado':(r.status==='Assinado'||r.status==='Gerado'));
+  const rs=RECS.filter(r=>r.status==='Assinado');/* o financeiro só conta contrato assinado */
   const M=rs.map(finModel).sort((a,b)=>(parseInt(a.r.unidade,10)||0)-(parseInt(b.r.unidade,10)||0));
   const S=k=>M.reduce((a,m)=>a+m[k],0),R2=x=>Math.round(x*100)/100;
   const tot=S('preco'),prev=S('entPrev'),rec=S('rec'),aRec=S('aRec'),cart=S('cartAR'),parcRec=S('parcRec'),emP=S('emolPrev'),emR=S('emolRec');
   const kp=(l,n,s,bar)=>{const d=elx('div','kpi');d.append(elx('div','l',l),elx('div','n',n),elx('div','s',s));if(bar!=null){const b=elx('div','pbar'),i=elx('i');i.style.width=Math.min(100,bar)+'%';b.appendChild(i);d.appendChild(b)}return d};
   const K=$('finKpis');K.textContent='';
-  K.append(kp('Vendido (terreno)',nf.format(tot),`${M.length} contrato${M.length===1?'':'s'}`),
+  K.append(kp('Vendido (assinado)',nf.format(tot),`${M.length} contrato${M.length===1?'':'s'} assinado${M.length===1?'':'s'}`),
     kp('Entrada recebida',nf.format(rec),prev?`${Math.round(rec/prev*100)}% da entrada prevista`:'—',prev?rec/prev*100:0),
     kp('Entrada a receber',nf.format(aRec),'previsto menos comprovantes'),
-    kp('Carteira a receber',nf.format(cart),parcRec?`parcelas recebidas: ${money(parcRec)}`:'saldo parcelado'));
+    kp('Carteira real a receber',nf.format(cart),parcRec?`parcelas recebidas: ${money(parcRec)}`:'saldo parcelado dos assinados'));
+  // real x pendente de assinatura
+  {const PM=RECS.filter(r=>r.status==='Gerado').map(finModel).sort((x,y)=>(parseInt(x.r.unidade,10)||0)-(parseInt(y.r.unidade,10)||0));
+   const sp=k=>PM.reduce((x,m)=>x+m[k],0),PV=$('finPend');PV.textContent='';
+   const real={n:M.length,v:tot,e:aRec,c:cart},pen={n:PM.length,v:sp('preco'),e:sp('entPrev'),c:sp('cart')},tt={n:real.n+pen.n,v:R2(real.v+pen.v),e:R2(real.e+pen.e),c:R2(real.c+pen.c)};
+   const g=elx('div','fpm');const cell=(t,c)=>g.appendChild(elx('span',c||null,t));
+   ['','Contratos','Valor vendido','Entrada a receber','Carteira (parcelas)'].forEach((t,i)=>cell(t,'fh'+(i?' r':'')));
+   for(const [lb,o,k] of [['Real · assinados',real,'real'],['Pendente · aguardando assinatura',pen,'pen'],['Total (real + pendente)',tt,'tot']]){cell(lb,'fl '+k);cell(String(o.n),'r '+k);cell(nf.format(o.v),'r '+k);cell(nf.format(o.e),'r '+k);cell(nf.format(o.c),'r '+k)}
+   PV.appendChild(g);
+   PV.appendChild(elx('p','hint','Só o contrato assinado entra nos números reais do Financeiro. O pendente é o que já foi gerado e ainda espera a assinatura: entrada pendente = entrada prevista; saldo pendente = parcelas do contrato.'));
+   if(PM.length){const l=elx('div','fpl');l.appendChild(elx('h4',null,'Aguardando assinatura'));for(const m of PM){const d=elx('div','fpr');d.append(elx('span',null,'Un. '+(m.r.unidade||'—')+' · '+(m.r.nome||'—')),elx('span',null,money(m.preco)+' · entrada '+money(m.entPrev)+' · saldo '+money(m.cart)));l.appendChild(d)}PV.appendChild(l)}}
   // balanço
   const B=$('finBal');B.textContent='';
   const col=(t,lines)=>{const c=elx('div','fcol');c.append(elx('h3',null,t));for(const [l,v,k] of lines){const d=elx('div','fln'+(k?' '+k:''));d.append(elx('span',null,l),elx('span',null,v));c.appendChild(d)}return c};
@@ -2512,7 +2535,7 @@ function renderFin(){if(!finOK()||$('viewFin').hidden||!finUnlocked)return;finFi
   if(!M.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Nenhum contrato ainda.';tr.appendChild(td);tb.appendChild(tr)}
   else{tf=document.createElement('tfoot');const tr=document.createElement('tr');tr.className='rt-foot';const cells=['','Total',money(tot),money(prev),money(rec),money(aRec),money(cart),''];const labs=['','','Valor','Entrada prevista','Entrada recebida','Entrada a receber','Carteira',''];cells.forEach((t,i)=>{const td=document.createElement('td');td.dataset.label=labs[i];td.textContent=t;if(i>=2&&i<=6)td.className='r';tr.appendChild(td)});tf.appendChild(tr);$('finTab').appendChild(tf)}
   const infra=M.reduce((a,m)=>a+m.infra,0);
-  $('finNote').textContent='Entrada recebida = comprovantes anexados em Contratos + recebimentos registrados aqui. Carteira a receber = parcelas do contrato menos as parcelas registradas como recebidas.'+(infra?` Infraestrutura contratada (fora deste balanço): ${money(infra)}.`:'');
+  $('finNote').textContent='Os números acima contam só contratos assinados. Entrada recebida = comprovantes anexados em Contratos + recebimentos registrados aqui. Carteira a receber = parcelas do contrato menos as parcelas registradas como recebidas.'+(infra?` Infraestrutura contratada (fora deste balanço): ${money(infra)}.`:'');
 }
 $('finSel').addEventListener('change',renderFin);
 /* ===== Relatório financeiro detalhado ===== */
@@ -2533,8 +2556,8 @@ function repEntries(M){const out=[],ld=iso=>{const t=new Date(iso);return isNaN(
     for(const f of (r.comprov&&r.comprov.emol)||[]){if(typeof f.valor!=='number'||isNaN(f.valor))continue;const dt=String(f.data||'').slice(0,10)||ld(f.em);if(dt)out.push({dt,m,cat:'emol',v:f.valor,src:'Comprovante'})}}
   return out.sort((a,b)=>a.dt.localeCompare(b.dt)||(parseInt(a.m.r.unidade,10)||0)-(parseInt(b.m.r.unidade,10)||0))}
 let REPX=null;
-function renderRel(){const [a,b,lab]=repRange(),only=$('finSel').value==='sig';
-  const rs=RECS.filter(r=>only?r.status==='Assinado':(r.status==='Assinado'||r.status==='Gerado'));
+function renderRel(){const [a,b,lab]=repRange();
+  const rs=RECS.filter(r=>r.status==='Assinado');
   const M=rs.map(finModel).sort((x,y)=>(parseInt(x.r.unidade,10)||0)-(parseInt(y.r.unidade,10)||0));
   const R2=x=>Math.round(x*100)/100,all=repEntries(M),E=all.filter(e=>e.dt>=a&&e.dt<=b);
   const sum=c=>R2(E.filter(e=>e.cat===c).reduce((s,e)=>s+e.v,0)),cnt=c=>E.filter(e=>e.cat===c).length,tot=R2(E.reduce((s,e)=>s+e.v,0));
@@ -2544,7 +2567,7 @@ function renderRel(){const [a,b,lab]=repRange(),only=$('finSel').value==='sig';
     const tb=h('tbody');for(const r of rows){const q=h('tr');r.forEach((x,i)=>q.appendChild(h('td',(rcols||[]).includes(i)?'r':'',x)));tb.appendChild(q)}t.appendChild(tb);
     if(foot){const tf=h('tfoot'),q=h('tr');foot.forEach((x,i)=>q.appendChild(h('td',(rcols||[]).includes(i)?'r':'',x)));tf.appendChild(q);t.appendChild(tf)}return t};
   const who=m=>'Un. '+(m.r.unidade||'—'),nm=m=>m.r.nome||'—';
-  body.append(h('h1','rph1','Relatório financeiro · Village Acapulco'),h('p','rpsub',lab+' · '+(only?'só contratos assinados':'contratos gerados e assinados')+' · emitido em '+new Date().toLocaleString('pt-BR')));
+  body.append(h('h1','rph1','Relatório financeiro · Village Acapulco'),h('p','rpsub',lab+' · '+'só contratos assinados'+' · emitido em '+new Date().toLocaleString('pt-BR')));
   // resumo
   body.appendChild(h('h2','rph','Resumo do período'));
   const kp=h('div','rpk');for(const [l,v,s] of [['Total recebido',money(tot),E.length+' lançamento'+(E.length===1?'':'s')],['Taxa de emolumentos',money(sum('emol')),cnt('emol')+' recebimento(s)'],['Entradas',money(sum('entrada')),cnt('entrada')+' recebimento(s)'],['Pagamentos à vista',money(sum('avista')),cnt('avista')+' recebimento(s)'],['Parcelas',money(sum('parcela')),cnt('parcela')+' recebimento(s)']]){const d=h('div');d.append(h('small',null,l),h('b',null,v),h('small',null,s));kp.appendChild(d)}body.appendChild(kp);
@@ -4760,9 +4783,9 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
  function banner(){const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9400;background:#241a08;color:#f3efe6;border:1px solid #c48a2e;border-radius:12px;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)';
   const t=document.createElement('span');t.style.flex='1';t.textContent='Nova versão disponível.';const b=document.createElement('button');b.type='button';b.textContent='Atualizar';b.style.cssText='background:#c48a2e;color:#241a08;border:0;border-radius:9px;padding:6px 14px;font:700 13px system-ui;min-height:32px';b.addEventListener('click',()=>location.reload());
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
- async function chk(){if(shown)return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
+ async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.4.4 (08/12/2026)';
+const APP_VER='3.5.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
