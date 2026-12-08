@@ -1096,6 +1096,42 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
 #viewDash:not([hidden]),#viewNew:not([hidden]),#viewSim:not([hidden]),#viewList:not([hidden]),#viewMap:not([hidden]),#viewEmp:not([hidden]),#viewComm:not([hidden]),#viewFin:not([hidden]),#viewPix:not([hidden]),#viewAg:not([hidden]),#viewRol:not([hidden]),#viewEq:not([hidden]),#viewHist:not([hidden]),#viewDoc:not([hidden]){animation:vIn .32s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){[id^=view]:not([hidden]){animation:none!important}.empc,.dcat,button.ddrop{transition:none}}
 @media (max-width:600px){#viewList>h2,#viewMap>h2,#viewAg>h2,#viewHist>h2,#viewDoc>h2,#viewPix>h2,#viewEq>h2,#viewComm>h2,#empBox>div>h2,.finhead h2,.simhd h2,.rolhd h2{font-size:22px;margin-top:14px}.drop.sm{padding:12px 14px}}
+/* ===== Pix da empresa (v2.12.1): cartão do banco + janela do QR Code ===== */
+.pixcard{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;gap:18px;width:100%;max-width:460px;margin:8px auto 0;padding:24px 24px 20px;text-align:left;color:#f3ecdc;border:1px solid color-mix(in srgb,var(--gold) 55%,#000);border-radius:24px;overflow:hidden;cursor:pointer;font-weight:400;min-height:0;aspect-ratio:1.586/1;justify-content:space-between;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--gold) 34%,transparent),transparent 60%),linear-gradient(145deg,#26221b,#0f0e0c 70%);box-shadow:0 22px 40px -22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease,box-shadow .25s}
+.pixcard:hover{box-shadow:0 30px 50px -24px color-mix(in srgb,var(--gold) 55%,#000),inset 0 1px 0 rgba(255,255,255,.1);border-color:var(--gold)}
+.pixcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(220px circle at var(--mx) var(--my),rgba(255,235,190,.16),transparent 70%);opacity:0;transition:opacity .25s}
+.pixcard:hover::after{opacity:1}
+.pixcard::before{content:"";position:absolute;right:-46px;bottom:-60px;width:210px;height:210px;border-radius:50%;border:1px solid rgba(255,220,150,.16);box-shadow:0 0 0 26px rgba(255,220,150,.04),0 0 0 54px rgba(255,220,150,.03);pointer-events:none}
+.pc-top{display:flex;align-items:center;gap:14px}
+.pc-top>span:first-child{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 70%,transparent),0 8px 18px -6px rgba(0,0,0,.7)}
+.pc-bk{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}.pc-bk b{font-size:19px;letter-spacing:.2px}.pc-bk span{font-size:12.5px;color:#b9ad92}
+.pc-pix{font-family:'Montserrat',var(--font);font-weight:700;font-size:13px;letter-spacing:.28em;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);border-radius:999px;padding:4px 11px 4px 14px}
+.pc-f{display:flex;flex-direction:column;gap:2px}.pc-f b{font-size:17px;font-weight:600}.pc-k{font-variant-numeric:tabular-nums;letter-spacing:.04em;font-size:18px!important}
+.pc-l{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#a99d84}
+.pc-cta{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;font-weight:650;font-size:14px;color:#1b1407;background:linear-gradient(180deg,#e9bd6a,var(--gold));padding:9px 16px 9px 10px;border-radius:999px;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);transition:transform .2s}
+.pc-ci{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.35)}
+.pixcard:hover .pc-cta{transform:translateX(4px)}
+.pixhint{text-align:center;margin:14px 0 0}
+.pixopen{max-width:460px;margin:8px auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px 20px 20px;position:relative;box-shadow:0 18px 40px -26px color-mix(in srgb,var(--gold) 60%,#000)}
+.pixopen::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold),transparent 70%)}
+.po-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.po-who{display:flex;align-items:center;gap:10px;text-align:right}.po-who>div{display:flex;flex-direction:column;align-items:flex-end;gap:1px}.po-who>span:first-child{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 65%,transparent)}.po-who b{font-size:15px}.po-who span:not([aria-label]){font-size:12px;color:var(--muted)}
+.po-qr{display:flex;flex-direction:column;align-items:center;gap:10px;margin:2px 0 16px}.po-qr .hint{margin:0;text-align:center}
+.po-frame{position:relative;padding:16px;border-radius:22px;background:radial-gradient(120% 100% at 50% 0%,var(--accent-soft),transparent 75%)}
+.po-qw{background:#fff;padding:10px;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 26px -14px rgba(0,0,0,.4);animation:poIn .5s cubic-bezier(.2,.7,.2,1) both}
+.po-frame .cn{position:absolute;width:26px;height:26px;border:3px solid var(--gold);border-radius:8px;opacity:.9}
+.cn.tl{left:0;top:0;border-right:0;border-bottom:0}.cn.tr{right:0;top:0;border-left:0;border-bottom:0}.cn.bl{left:0;bottom:0;border-right:0;border-top:0}.cn.br{right:0;bottom:0;border-left:0;border-top:0}
+@keyframes poIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.po-rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.po-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;background:var(--surface)}.po-row+.po-row{border-top:1px solid var(--line)}.po-row:nth-child(even){background:color-mix(in srgb,var(--surface) 94%,var(--gold))}
+.po-t{display:flex;flex-direction:column;gap:1px;min-width:0}.po-t .pc-l{color:var(--muted)}.po-t b{font-size:15px;word-break:break-all}
+.po-cp{flex:none;min-height:34px!important;padding:5px 12px 5px 9px!important;font-size:13px;gap:6px;display:inline-flex;align-items:center;border-radius:999px!important;color:var(--accent)}
+.po-cp.ok{background:var(--accent-soft);border-color:var(--gold)}.po-ic{display:grid;place-items:center}
+.po-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.po-act button{flex:1 1 180px}
+.pixedit{max-width:460px;margin:18px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+@media (prefers-reduced-motion:reduce){.pixcard{transform:none!important;transition:none}.po-qw{animation:none}}
+@media (max-width:480px){.pixcard{padding:18px 18px 16px;gap:12px}.pc-bk b{font-size:17px}.pc-k{font-size:16px!important}.pixopen{padding:16px 14px 18px}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1398,7 +1434,7 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
   </div>
   <div id="viewPix" hidden>
     <h2 style="margin:0 0 6px">Pix da empresa</h2>
-    <p class="hint" style="margin:0 0 14px">Para a taxa de emolumentos e a taxa de reserva. Toque no banco para mostrar o QR Code.</p>
+    <p class="hint" style="margin:0 0 14px">Para a taxa de emolumentos e a taxa de reserva. Toque no cartão para mostrar o QR Code.</p>
     <div id="pixBox"></div>
   </div>
   <div id="viewEq" hidden>
@@ -4142,7 +4178,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.12.0 (07/12/2026)';
+const APP_VER='2.12.1 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -4177,17 +4213,28 @@ function pixQr(px,size){
 function pixTxt(px){return ['Favorecido: '+px.titular,'Banco: '+px.banco,'Agência: '+px.agencia,'Conta: '+px.conta,'Chave Pix ('+px.tipo+'): '+px.chave].join('\n')}
 async function pixCopy(txt,btn,ok){try{await navigator.clipboard.writeText(txt)}catch(_){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(__){}a.remove()}const o=btn.textContent;btn.textContent=ok||'Copiado!';setTimeout(()=>{btn.textContent=o},1400)}
 function renderPix(){const B=$('pixBox');if(!B)return;B.textContent='';const px=pixData();
-  if(!PIXOPEN){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Mostrar o QR Code do Pix, '+px.banco);b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:420px;margin:18px auto;padding:36px 20px;border:1px solid var(--line-strong);border-radius:20px;background:var(--surface);cursor:pointer;color:var(--fg)';
-    b.append(bancoBadge(px.banco,132),elx('b',null,px.banco),elx('span','hint','Toque para mostrar o QR Code'));b.firstChild.style.pointerEvents='none';b.addEventListener('click',()=>{PIXOPEN=true;renderPix();window.scrollTo({top:0})});B.appendChild(b)}
-  else{const card=document.createElement('div');card.style.cssText='max-width:460px;margin:8px auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:20px;padding:18px 18px 20px';
-    const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;gap:12px;margin-bottom:14px';const back=document.createElement('button');back.type='button';back.textContent='← Voltar';back.addEventListener('click',()=>{PIXOPEN=false;renderPix()});
-    const nm=elx('b',null,px.banco);nm.style.cssText='flex:1;text-align:right';top.append(back,bancoBadge(px.banco,34),nm);card.appendChild(top);
-    const q=pixQr(px,Math.min(320,Math.max(200,innerWidth-90)));const qb=document.createElement('div');qb.style.cssText='display:flex;justify-content:center;margin:0 0 14px';
-    if(q){const w=document.createElement('div');w.style.cssText='background:#fff;padding:8px;border-radius:14px;border:1px solid var(--line)';w.appendChild(q);qb.appendChild(w)}else{const m=elx('p','hint','QR Code ainda não cadastrado para esta chave. Use a chave Pix abaixo ou peça ao advisor para enviar o QR Code.');m.style.textAlign='center';qb.appendChild(m)}card.appendChild(qb);
-    const rows=[['Favorecido',px.titular],['Banco',px.banco],['Agência',px.agencia],['Conta',px.conta],['Chave Pix ('+px.tipo+')',px.chave]];
-    for(const [l,v] of rows){const r=document.createElement('div');r.style.cssText='display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)';const a=elx('span','hint',l),c=elx('b',null,v);c.style.cssText='text-align:right;word-break:break-all';r.append(a,c);card.appendChild(r)}
-    const act=document.createElement('div');act.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';const c1=elx('button','primary','Copiar chave Pix');c1.type='button';c1.addEventListener('click',()=>pixCopy(px.chave,c1));const c2=elx('button',null,'Copiar dados da conta');c2.type='button';c2.addEventListener('click',()=>pixCopy(pixTxt(px),c2));act.append(c1,c2);card.appendChild(act);B.appendChild(card)}
-  if(fullOK()){const dt=document.createElement('details');dt.style.cssText='max-width:460px;margin:18px auto 0';const sm=document.createElement('summary');sm.textContent='Alterar dados do Pix da empresa';sm.style.cssText='cursor:pointer;font-weight:600';dt.appendChild(sm);
+  const IQR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/></svg>',ICP='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>';
+  if(!PIXOPEN){const b=document.createElement('button');b.type='button';b.className='pixcard';b.setAttribute('aria-label','Mostrar o QR Code do Pix, '+px.banco);
+    const tp=elx('div','pc-top'),bk=elx('div','pc-bk');bk.append(elx('b',null,px.banco),elx('span',null,'Conta Pix da empresa'));tp.append(bancoBadge(px.banco,58),bk,elx('span','pc-pix','PIX'));
+    const f1=elx('div','pc-f');f1.append(elx('span','pc-l','Favorecido'),elx('b',null,px.titular));
+    const f2=elx('div','pc-f');f2.append(elx('span','pc-l','Chave Pix · '+px.tipo),elx('b','pc-k',px.chave));
+    const ct=elx('div','pc-cta');const ci=elx('span','pc-ci');ci.innerHTML=IQR;ct.append(ci,elx('span',null,'Mostrar QR Code'));
+    b.append(tp,f1,f2,ct);
+    const fin=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')};
+    b.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.setProperty('--ry',(x*7).toFixed(2)+'deg');b.style.setProperty('--rx',(-y*7).toFixed(2)+'deg');b.style.setProperty('--mx',((x+.5)*100).toFixed(0)+'%');b.style.setProperty('--my',((y+.5)*100).toFixed(0)+'%')});
+    b.addEventListener('pointerleave',fin);b.addEventListener('click',()=>{PIXOPEN=true;renderPix();window.scrollTo({top:0})});
+    const hh=elx('p','hint pixhint','Toque no cartão para mostrar o QR Code e copiar os dados.');B.append(b,hh)}
+  else{const card=elx('div','pixopen');
+    const top=elx('div','po-top');const back=elx('button',null,'← Voltar');back.type='button';back.addEventListener('click',()=>{PIXOPEN=false;renderPix()});
+    const who=elx('div','po-who');who.append(bancoBadge(px.banco,40),(()=>{const d=elx('div');d.append(elx('b',null,px.banco),elx('span',null,px.titular));return d})());top.append(back,who);card.appendChild(top);
+    const q=pixQr(px,Math.min(300,Math.max(200,innerWidth-110)));const qb=elx('div','po-qr');
+    if(q){const fr=elx('div','po-frame');['tl','tr','bl','br'].forEach(c=>fr.appendChild(elx('i','cn '+c)));const w=elx('div','po-qw');w.appendChild(q);fr.appendChild(w);qb.appendChild(fr);qb.appendChild(elx('p','hint','Aponte a câmera do app do banco para pagar')) }else{qb.appendChild(elx('p','hint','QR Code ainda não cadastrado para esta chave. Use a chave Pix abaixo ou peça ao advisor para enviar o QR Code.'))}
+    card.appendChild(qb);
+    const rows=[['Favorecido',px.titular],['Banco',px.banco],['Agência',px.agencia],['Conta',px.conta],['Chave Pix ('+px.tipo+')',px.chave]];const lst=elx('div','po-rows');
+    for(const [l,v] of rows){const r=elx('div','po-row');const t=elx('div','po-t');t.append(elx('span','pc-l',l),elx('b',null,v));const cb=elx('button','po-cp');cb.type='button';cb.setAttribute('aria-label','Copiar '+l);const lab=elx('span',null,'Copiar'),ic=elx('span','po-ic');ic.innerHTML=ICP;cb.append(ic,lab);cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(v)}catch(_){const x=document.createElement('textarea');x.value=v;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(__){}x.remove()}lab.textContent='Copiado!';cb.classList.add('ok');setTimeout(()=>{lab.textContent='Copiar';cb.classList.remove('ok')},1400)});r.append(t,cb);lst.appendChild(r)}
+    card.appendChild(lst);
+    const act=elx('div','po-act');const c1=elx('button','primary','Copiar chave Pix');c1.type='button';c1.addEventListener('click',()=>pixCopy(px.chave,c1));const c2=elx('button',null,'Copiar dados da conta');c2.type='button';c2.addEventListener('click',()=>pixCopy(pixTxt(px),c2));act.append(c1,c2);card.appendChild(act);B.appendChild(card)}
+  if(fullOK()){const dt=document.createElement('details');dt.className='pixedit';const sm=document.createElement('summary');sm.textContent='Alterar dados do Pix da empresa';sm.style.cssText='cursor:pointer;font-weight:600';dt.appendChild(sm);
     const fld=(lb,val,ph)=>{const l=document.createElement('label');l.style.cssText='display:block;margin:10px 0 0;font-weight:600';l.textContent=lb;const i=document.createElement('input');i.value=val||'';i.placeholder=ph||'';i.style.cssText='display:block;width:100%;margin-top:4px;font-weight:400';l.appendChild(i);dt.appendChild(l);return i};
     const lb=document.createElement('label');lb.style.cssText='display:block;margin:10px 0 0;font-weight:600';lb.textContent='Banco';const sb=document.createElement('select');sb.style.cssText='display:block;width:100%;margin-top:4px;font-weight:400';for(const b of BANCOS){const o=document.createElement('option');o.value=b[0];o.textContent=b[0];sb.appendChild(o)}sb.value=px.banco;lb.appendChild(sb);dt.appendChild(lb);
     const iT=fld('Favorecido (nome da empresa)',px.titular),iA=fld('Agência',px.agencia),iC=fld('Conta',px.conta);
