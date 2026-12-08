@@ -1179,6 +1179,45 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
 #viewMap:not([hidden]) .maplay{animation:vFade .6s .2s both}
 @media (prefers-reduced-motion:reduce){#viewMap:not([hidden]) .mapkpi,#viewMap:not([hidden]) #mapTools,#viewMap:not([hidden]) .maplay,.mi-ic,#mapInfo.has{animation:none}.mkbar-b i{transition:none}}
 @media (max-width:700px){.mapkpi{grid-template-columns:1fr 1fr}.mkbar{grid-column:1/-1}.mk{min-width:0;padding:10px 14px}.mk b{font-size:26px}#mapInfo{position:static}#mapTools input[type=search]{width:100%}}
+/* ===== Financeiro (v2.12.3): cabeçalho, indicadores, balanço, tabelas, bloqueio e relatório ===== */
+.finhead{align-items:flex-start;gap:12px;margin-bottom:12px}.finhead h2{flex:1 1 260px;margin:0}
+.finhead #finRepBtn{order:2;min-height:42px}.finhead .finsel{order:3;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px 4px 3px 14px}
+.finhead .finsel select{border:0;background:transparent;min-height:36px;font-weight:600;padding:4px 8px}.finhead .finsel select:focus{box-shadow:none}
+#finKpis .kpi{border-radius:18px;position:relative;overflow:hidden}
+#finKpis .kpi::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold),transparent 70%)}
+#finKpis .kpi:nth-child(2)::before{background:linear-gradient(90deg,var(--ok),transparent 70%)}
+#finKpis .kpi:nth-child(2) .n{color:var(--ok)}
+#finKpis .kpi:nth-child(3) .n{color:var(--accent)}
+.finbal{gap:14px}
+.finbal .fcol{border-radius:18px;padding:16px 20px 14px;position:relative;overflow:hidden}
+.finbal .fcol::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--ok),transparent)}
+.finbal .fcol:nth-child(2)::before{background:linear-gradient(90deg,var(--gold),transparent)}
+.finbal h3{display:flex;align-items:center;gap:8px;font-weight:650}
+.finbal h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+.finbal .fcol:nth-child(2) h3::before{background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent)}
+.fln.tot{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:12px;padding:10px 14px;margin:10px -4px 2px;font-size:15.5px}
+.dcard{border-radius:18px}
+.finh{display:flex;align-items:center;gap:9px;margin:22px 0 10px;font-size:12px;font-weight:650}
+.finh::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 10px 8px;overflow-x:auto}
+#finTab th,#finTab td{white-space:nowrap}#finTab td:nth-child(2){white-space:normal;min-width:130px}#finTab td:last-child{white-space:normal;min-width:150px}
+#finTab tbody tr{transition:background .15s}#finTab tbody tr:hover{background:var(--accent-soft)}
+.fmrow.cur{border-radius:10px;padding-inline:8px}
+#finNote{max-width:90ch}
+/* Bloqueio (Financeiro e Comissões) */
+.lockbox{display:flex;flex-direction:column;gap:2px;padding:24px 24px 22px;border-radius:22px;box-shadow:0 24px 54px -22px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.lockbox::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent 75%)}
+.lk-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);margin-bottom:8px}
+.lockbox .hint{margin:4px 0 12px!important}
+.lockbox button.primary{width:100%;margin-top:6px}
+/* Relatório financeiro (tela; a impressão não muda) */
+.repcard{border-radius:22px;padding:20px 24px 28px}
+.rpbar>b{flex:1 1 100%;font:500 22px/1.2 'Montserrat',var(--font)}
+.rpbar{gap:8px 10px;padding-bottom:14px}
+.rpbar button{min-height:38px;padding:6px 14px}.rpbar select,.rpbar input{min-height:38px;border-radius:10px}
+.rpbar label{display:flex;align-items:center;gap:8px;font-weight:600}
+#repClose{border-radius:999px}
+@media (max-width:600px){.finhead .finsel{order:3;width:100%}.finhead #finRepBtn{flex:1}.finbal{grid-template-columns:1fr}.lockbox{width:min(340px,92%)}.repcard{padding:14px 12px 22px}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1453,7 +1492,7 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
     <div id="agList"></div>
   </div>
   <div id="viewFin" hidden>
-    <div id="finLock"><form class="lockbox" id="finForm2" autocomplete="off"><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a sua senha de acesso ao sistema para ver o financeiro.</p><input id="finPw" type="password" autocomplete="current-password" aria-label="Sua senha de acesso" placeholder="Sua senha"><button type="submit" class="primary" id="finPwGo" style="margin-top:10px;width:100%">Entrar</button><p id="finPwErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
+    <div id="finLock"><form class="lockbox" id="finForm2" autocomplete="off"><span class="lk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/></svg></span><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a sua senha de acesso ao sistema para ver o financeiro.</p><input id="finPw" type="password" autocomplete="current-password" aria-label="Sua senha de acesso" placeholder="Sua senha"><button type="submit" class="primary" id="finPwGo" style="margin-top:10px;width:100%">Entrar</button><p id="finPwErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
     <div class="finhead"><h2>Financeiro <small style="text-transform:none;letter-spacing:0;font-weight:400">· visível só para você</small></h2>
       <button type="button" class="primary" id="finRepBtn">📄 Relatório</button>
       <label class="finsel">Contratos <select id="finSel"><option value="all">Gerados e assinados</option><option value="sig">Só assinados</option></select></label></div>
@@ -1470,7 +1509,7 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
     <div class="finbal" id="finBal"></div>
     <div class="dcard" style="margin-top:14px"><h3>Mês a mês</h3><div id="finMes"></div></div>
     <h3 class="finh">Por contrato</h3>
-    <div style="overflow-x:auto"><table class="rt" id="finTab"><thead><tr class="rh"><th>Un.</th><th>Cliente</th><th class="r">Valor</th><th class="r">Entrada prevista</th><th class="r">Entrada recebida</th><th class="r">Entrada a receber</th><th class="r">Carteira</th><th>Parcelas</th></tr></thead><tbody></tbody></table></div>
+    <div class="tcard"><table class="rt" id="finTab"><thead><tr class="rh"><th>Un.</th><th>Cliente</th><th class="r">Valor</th><th class="r">Entrada prevista</th><th class="r">Entrada recebida</th><th class="r">Entrada a receber</th><th class="r">Carteira</th><th>Parcelas</th></tr></thead><tbody></tbody></table></div>
     <p class="hint" id="finNote" style="margin-top:10px"></p>
   </div>
   <div id="repOv" hidden><div class="repcard">
@@ -1532,7 +1571,7 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
     <div id="histTl"></div>
   </div>
   <div id="viewComm" hidden style="position:relative">
-    <div id="commLock"><form class="lockbox" id="commForm" autocomplete="off"><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a senha para ver as comissões.</p><input id="commPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Senha de acesso às comissões" placeholder="Senha"><button type="submit" class="primary" style="margin-top:10px;width:100%">Entrar</button><p id="commErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
+    <div id="commLock"><form class="lockbox" id="commForm" autocomplete="off"><span class="lk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/></svg></span><b>Área protegida</b><p class="hint" style="margin:6px 0 10px">Digite a senha para ver as comissões.</p><input id="commPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Senha de acesso às comissões" placeholder="Senha"><button type="submit" class="primary" style="margin-top:10px;width:100%">Entrar</button><p id="commErr" class="hint" role="alert" style="color:#d0312d;min-height:1.4em;margin:8px 0 0"></p></form></div>
     <h2>Comissões <small style="text-transform:none;letter-spacing:0;font-weight:400">· visível só para você</small></h2>
     <div class="tools">
       <label style="display:flex;gap:6px;align-items:center">Mês <input type="month" id="cMes" style="width:auto"></label>
@@ -4230,7 +4269,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.12.2 (08/12/2026)';
+const APP_VER='2.12.3 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
