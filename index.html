@@ -1543,21 +1543,23 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
  #dQa{gap:6px!important}#dQa button{padding:5px 8px!important;font-size:12.5px!important;min-width:0}
  #mapQ{padding-left:34px!important}
  /* apresentação 3D */
- #m3d.pres #lmSun.open{width:min(250px,calc(100% - 16px))!important;max-width:250px!important}
- #m3d.pres #lmSunSvg,#m3d.pres #lmSunDir{display:none!important}
- #m3d.pres #lmSun .sBtn{padding:2px 6px 8px;gap:4px;justify-content:flex-start}
- #m3d.pres #lmSun .sBtn button{font-size:11.5px!important;padding:3px 8px!important;min-height:28px!important;border-radius:14px}
- #m3d.pres #lmSun.open #lmSunBd{max-height:none!important;overflow:visible!important}
  #m3d.pres #lmR .g3card{max-height:30vh!important;overflow:auto;padding:8px 12px!important;border-radius:14px}
  #m3d.pres #lmR .g3card h3,#m3d.pres #lmR .g3card h4,#m3d.pres #lmR .g3card .gt{font-size:15px!important;margin:0 0 3px!important}
  #m3d.pres #lmR .g3card p,#m3d.pres #lmR .g3card div{font-size:12.5px!important;line-height:1.35!important}
  #m3d.pres #lmR .g3card img{max-height:90px;object-fit:cover}
+ #m3d.pres .lmHd,#m3d.pres .lmRot,#m3d.pres .lmPh{display:none!important}
+ #m3d.pres .lmBd p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 4px}
+ #m3d.pres #lmR .g3card{max-height:none!important;overflow:visible;padding:8px 12px 10px!important}
+ #m3d.pres .lmFt{display:flex;gap:6px;margin:0}
+ #m3d.pres .lmFt button,#m3d.pres .lmBd .lmBack{flex:1;min-height:32px!important;margin-top:4px!important;font-size:12.5px!important;padding:3px 8px!important}
+ #m3d.pres #lmSun{left:8px!important;right:54px!important;top:72px;bottom:auto!important;width:auto!important;max-width:none!important;transform:none!important;border-radius:14px}
+ #m3d.pres #lmSunHd{padding:9px 14px;gap:10px}#m3d.pres #lmSunHd b{font-size:15px}#m3d.pres #lmSunPh{opacity:.8;flex:1}
+ #m3d.pres #lmSunSvg,#m3d.pres #lmSunDir{display:none!important}
+ #m3d.pres #lmSun.open #lmSunBd{max-height:none!important;overflow:visible!important;border-top:1px solid rgba(255,255,255,.08)}
  #m3d.pres .lmRound{width:34px!important;height:34px!important;font-size:15px!important}
  #m3d.pres #lmX{right:8px;top:8px}#m3d.pres #lmMenu{right:8px;top:48px}
  #m3d.pres .lmMB{padding:2px 6px}#m3d.pres .lmMB select{font-size:12.5px!important;min-height:30px!important;padding:0 4px!important}
  #m3d.pres .lmMB button{min-height:30px!important;width:30px;padding:0!important}
- #m3d.pres #lmSun{top:58px!important}
- #m3d.pres #lmSun:not(.open){padding:2px 8px;font-size:12px}
  #m3d.pres #lmSunHd{padding:3px 8px}#m3d.pres #lmSunHd b{font-size:13px}
  #m3d.pres #lmCat{padding:3px 4px!important;border-radius:12px}
  #m3d.pres #lmCat h5{display:none}
@@ -1569,6 +1571,13 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
  #m3d.pres #lmR .g3card button{min-height:34px!important;font-size:13px!important}
  .g3ctl .chip,.g3seg button{min-height:30px!important;font-size:12px!important;padding:3px 10px!important}
 }
+
+/* painel do sol: botões iguais, ícone em cima e nome embaixo */
+#lmSun .sBtn{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px 10px 10px!important}
+#lmSun .sBtn button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px!important;min-height:0!important;border-radius:11px!important;font-size:10.5px!important;line-height:1.15;text-align:center;white-space:normal;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.07)!important}
+#lmSun .sBtn .e{font-size:18px;line-height:1}
+#lmSun .sBtn button.on{background:rgba(196,138,46,.32)!important;border-color:#c48a2e!important}
+@media (max-width:700px){#lmSun .sBtn{gap:5px;padding:8px 8px 10px!important}#lmSun .sBtn button{padding:6px 1px!important;font-size:10px!important}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -1792,7 +1801,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
           <div class="lmP" id="lmBuy"><h5>Buscar Itens</h5><div class="lmSel"><button type="button" id="lmPrev" aria-label="Anterior">◀</button><span id="lmName">Selecionar Item</span><button type="button" id="lmNext" aria-label="Próximo">▶</button></div><div class="lmIco" id="lmIco"></div></div>
           <div class="lmP lmMap" id="lmMap"><canvas id="g3Mini" hidden></canvas><button type="button" id="lmSunB" class="lmRound" aria-label="Opções e sol">☀</button><div class="lmMB"><select id="lmLay" aria-label="Tipo de mapa"><option value="planta">Planta</option><option value="sat">Satélite</option><option value="proj">Projeto</option></select></div></div></div>
         <div id="lmR"><div class="lmP" id="lmCat"><h5>Selecione a categoria</h5><div id="lmSq"></div></div><div class="g3card" id="g3Card" hidden></div></div>
-        <div id="lmSun" class="open"><button type="button" id="lmSunHd" aria-label="Mostrar ou ocultar o sol"><span id="lmSunIc">☀</span><b id="lmSunT">10:00</b><span id="lmSunPh">Manhã</span><span class="sCaret">▾</span></button><div id="lmSunBd"><svg id="lmSunSvg" viewBox="0 0 320 118" role="img" aria-label="Trajetória do sol"></svg><div id="lmSunDir"></div><div class="sBtn"><button type="button" data-sp="a">🌅 Amanhecer</button><button type="button" data-sp="n">☀ Meio-dia</button><button type="button" data-sp="p">🌇 Pôr do sol</button><button type="button" data-sp="x">🌙 Noite</button><button type="button" id="lmSunPlay">▶ Dia</button></div></div></div>
+        <div id="lmSun" class="open"><button type="button" id="lmSunHd" aria-label="Mostrar ou ocultar o sol"><span id="lmSunIc">☀</span><b id="lmSunT">10:00</b><span id="lmSunPh">Manhã</span><span class="sCaret">▾</span></button><div id="lmSunBd"><svg id="lmSunSvg" viewBox="0 0 320 118" role="img" aria-label="Trajetória do sol"></svg><div id="lmSunDir"></div><div class="sBtn"><button type="button" data-sp="a"><span class="e">🌅</span><span>Amanhecer</span></button><button type="button" data-sp="n"><span class="e">☀️</span><span>Meio-dia</span></button><button type="button" data-sp="p"><span class="e">🌇</span><span>Pôr do sol</span></button><button type="button" data-sp="x"><span class="e">🌙</span><span>Noite</span></button><button type="button" id="lmSunPlay"><span class="e">▶</span><span>24 h</span></button></div></div></div>
         <div id="lmCart"><div class="roof"></div><i class="apl"></i><i class="apr"></i><i class="mir"></i><div class="dsh"><b>RENEGADE</b></div><svg id="lmWheel" viewBox="0 0 300 300" aria-hidden="true"><g id="lmWheelG"><circle cx="150" cy="150" r="118" fill="none" stroke="#14171b" stroke-width="22"/><circle cx="150" cy="150" r="118" fill="none" stroke="#3a4048" stroke-width="3"/><path d="M150 150 L150 32 M150 150 L40 190 M150 150 L260 190" stroke="#14171b" stroke-width="16" stroke-linecap="round"/><circle cx="150" cy="150" r="22" fill="#20252b"/></g></svg></div>
         <div id="lmDrive"><div class="dp"><button type="button" id="lmDL" aria-label="Esquerda">◀</button><button type="button" id="lmDR" aria-label="Direita">▶</button></div><div class="dc"><div><b id="lmKmh">0</b> km/h</div><div id="lmDLot">Use W A S D ou as setas · arraste para olhar</div><div class="dr2"><button type="button" id="lmDView">👁 Ver de fora (3ª pessoa)</button><button type="button" id="lmDExit">✕ Sair</button></div></div><div class="dp"><button type="button" id="lmDB" aria-label="Frear">▼</button><button type="button" id="lmDA" aria-label="Acelerar">▲</button></div></div>
         <div id="lmWalk"><button type="button" id="lmWPlay" aria-label="Pausar ou continuar">⏸</button><select id="lmWSp" aria-label="Velocidade"><option value="1">1×</option><option value="3" selected>3×</option><option value="6">6×</option></select><span>Arraste para olhar ao redor</span><button type="button" id="lmWExit">✕ Sair da caminhada</button></div>
@@ -3910,7 +3919,7 @@ const G3=(()=>{
   /* ===== sol, céu e sombras ===== */
   const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},mx3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
   const SUN={min:600,d:[.3,.8,-.5],zen:[.17,.42,.82],hor:[.7,.82,.94],amb:[.5,.54,.6],col:[.6,.58,.54],apr:[.2,.27,.17],day:1};
-  const SW=160,SH=224,EXx=(DEM3.nx-1)*DEM3.cell,EXz=(DEM3.ny-1)*DEM3.cell;let yg=null,ygEx=0,ymax=0;const shBuf=new Uint8Array(SW*SH).fill(255);
+  const SW=160,SH=224,EXx=(DEM3.nx-1)*DEM3.cell,EXz=(DEM3.ny-1)*DEM3.cell;let yg=null,ygEx=0,ymax=0;const shBuf=new Uint8Array(SW*SH).fill(255);let shSm=false,shPrev=null;
   function sunCalc(min){const now=new Date(),N=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5),dec=-23.44*Math.PI/180*Math.cos(2*Math.PI*(N+10)/365),lat=-23.7*Math.PI/180,Hh=(min/60-12)*Math.PI/12;
     const se=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(Hh),ce=Math.sqrt(Math.max(1e-6,1-se*se));let ca=(Math.sin(dec)-se*Math.sin(lat))/(ce*Math.cos(lat));ca=Math.max(-1,Math.min(1,ca));let az=Math.acos(ca);if(Hh>0)az=2*Math.PI-az;
     SUN.min=min;SUN.d=[Math.sin(az)*ce,se,-Math.cos(az)*ce];const day=sm(-.06,.3,se),tw=(1-sm(0,.35,se))*sm(-.1,.05,se);SUN.day=day;
@@ -3923,15 +3932,22 @@ const G3=(()=>{
         while(t<800){const fi=i+dx*t*gx,fj=j+dz*t*gz;if(fi<0||fj<0||fi>=SW-1||fj>=SH-1)break;const ry=y0+sl*t;if(ry>ymax)break;
           const a=fi|0,b=fj|0,u=fi-a,v=fj-b,o=b*SW+a,tr=yg[o]*(1-u)*(1-v)+yg[o+1]*u*(1-v)+yg[o+SW]*(1-u)*v+yg[o+SW+1]*u*v;
           const q=(ry-tr)/(1.6+.045*t);if(q<vis){vis=q;if(vis<=0)break}t+=Math.max(3,t*.05)}
-        shBuf[j*SW+i]=vis<=0?0:Math.round(255*sm(0,1,vis))}}
+        shBuf[j*SW+i]=vis<=0?0:Math.round(255*sm(0,1,vis))}
+      /* sol baixo: sombras entram aos poucos (sem salto entre dia e noite) */
+      const st=sm(.02,.18,sy);if(st<1)for(let k=0;k<shBuf.length;k++)shBuf[k]=Math.round(255-st*(255-shBuf[k]))}
+    /* durante o passar das horas: mistura com o quadro anterior para não piscar */
+    if(shSm&&shPrev)for(let k=0;k<shBuf.length;k++)shBuf[k]=(shBuf[k]+shPrev[k])>>1;
+    if(!shPrev)shPrev=new Uint8Array(shBuf.length);shPrev.set(shBuf);
     if(!gl)return;if(!shTex)shTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,SW,SH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,shBuf);
     for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.activeTexture(gl.TEXTURE0)}
   const fmtT=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   function sunPos(min){const now=new Date(),N=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5),dec=-23.44*Math.PI/180*Math.cos(2*Math.PI*(N+10)/365),lat=-23.7*Math.PI/180,Hh=(min/60-12)*Math.PI/12;
     const se=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(Hh),ce=Math.sqrt(Math.max(1e-6,1-se*se));let ca=(Math.sin(dec)-se*Math.sin(lat))/(ce*Math.cos(lat));ca=Math.max(-1,Math.min(1,ca));let az=Math.acos(ca);if(Hh>0)az=2*Math.PI-az;return {se,az}}
   let STM=null;const sunTimes=()=>{if(STM)return STM;let r=null,s=null;for(let m=0;m<1440;m+=5){const e=sunPos(m).se;if(e>0&&r===null)r=m;if(e<=0&&r!==null&&s===null)s=m}return STM={rise:r===null?360:r,set:s===null?1080:s}};
-  function drawSunMark(c,W,Hh,dpr){const d=SUN.d,R=4000;let p=proj(eye[0]+d[0]*R,eye[1]+d[1]*R,eye[2]+d[2]*R),behind=false;
-    if(!p){const q=proj(eye[0]-d[0]*R,eye[1]-d[1]*R,eye[2]-d[2]*R);if(!q)return;p=[W-q[0],Hh-q[1]];behind=true}
+  function sunScreen(W,Hh){const d=SUN.d,f=[cam.tx-eye[0],cam.ty-eye[1],cam.tz-eye[2]],fl=Math.hypot(f[0],f[1],f[2])||1,F=f.map(v=>v/fl);let R=[-F[2],0,F[0]];const rl=Math.hypot(R[0],R[1],R[2])||1;R=R.map(v=>v/rl);const U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];
+    const dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],xs=dt(d,R),ys=dt(d,U),zs=dt(d,F),th=Math.tan(Math.PI/8),as=W/Hh;
+    if(zs>.02)return [(xs/zs/(th*as)*.5+.5)*W,(.5-ys/zs/th*.5)*Hh];const n=Math.hypot(xs,ys)||1;return [W/2+xs/n*1e5,Hh/2-ys/n*1e5]}
+  function drawSunMark(c,W,Hh,dpr){const d=SUN.d,R=4000;let p=sunScreen(W,Hh),behind=false;
     const wide=W/dpr>700,x0=(wide?275:40)*dpr,x1=W-(wide?340:40)*dpr,y0=60*dpr,y1=Hh-(wide?200:150)*dpr;let x=p[0],y=p[1],edge=false;if(behind||x<x0||x>x1||y<y0||y>y1){edge=true;const cx=(x0+x1)/2,cy=(y0+y1)/2,dx=x-cx||.001,dy=(y-cy)||.001,k=Math.min((x1-x0)/2/Math.abs(dx),(y1-y0)/2/Math.abs(dy));if(k<1||behind){x=cx+dx*Math.min(k,1e6);y=cy+dy*Math.min(k,1e6)}else edge=false}
     const day=SUN.day>.3,r=(edge?17:23)*dpr,g=c.createRadialGradient(x,y,r*.2,x,y,r*2.1);g.addColorStop(0,day?'rgba(255,214,90,.9)':'rgba(190,205,255,.7)');g.addColorStop(1,'rgba(255,214,90,0)');
     c.save();c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.1,0,7);c.fill();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=day?'#ffb81f':'#8fa0cf';c.fill();c.lineWidth=3*dpr;c.strokeStyle='#fff';c.stroke();
@@ -4145,7 +4161,7 @@ void main(){vec3 d=normalize(F+R*q.x*k.x*k.y+U*q.y*k.x);float h=d.y;
       skyB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,skyB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
       geometry()}catch(e){$('g3Err').hidden=false;return}
     await Promise.all([loadImg('planta',planSrc()),loadImg('sat',SATIMG),loadImg('far',ENTFAR),loadImg('near',ENTNEAR),loadImg('mid',ENTMID)]);mkEnt();sunCalc(+$('g3Sun').value);$('g3SunV').textContent=fmtT(SUN.min);shadow();buildPoles();buildGate();buildHouse();buildTrees();upload();bind();built=true;ready=true;need()}
-  return {init,need,get cam(){return cam},setMe(x,z,a){ME3=x==null?null:{x,z,a:a||0};need()},fmt:fmtT,sunPos,sunTimes,setSunMin(m){setSun(m);try{$('g3Sun').value=m;$('g3Sun').dispatchEvent(new Event('input'))}catch(e){}},get sunMin(){return SUN.min},toggleGate(){GS.tgt=1-GS.tgt;GS.hold=0;need()},repaint(){if(ready){upload();need()}},goLot,overview,HOUSE,TRAIL,get PIT(){return PIT},get ready(){return ready},cam,pickDbg:pick,lotAt,resize(){need()},FLT,flyTo(x,y,o){fly({tx:x,tz:y,dist:o.d,pitch:o.p,yaw:o.yaw},o.ms||1100)},setHook(f){hook=f},setPres(v){PRES=v;if(!v){rot=false}need()},walkStart,sitStart,walkStop,driveStart,driveView(t){if(WK.drive){WK.drive.third=t;need()}},get driveThird(){return !!(WK.drive&&WK.drive.third)},driveKey(k,v){if(WK.drive&&k in WK.drive.keys){WK.drive.keys[k]=v;need()}},get driveKmh(){return WK.drive?Math.abs(WK.drive.v)*3.6:0},get driveSteer(){return WK.drive?WK.drive.st:0},get driveNear(){return WK.drive?WK.drive.near:null},get LAKEC(){return LAKEC},walkPlay(v){WK.play=v;WK.t=performance.now();need()},walkSpeed(m){WK.mul=m},get walking(){return WK.on},get walkPlaying(){return WK.play},setPois(a){POIS=a;need()},onPoi(f){onPoi=f},setRot(v){rot=v;rotT=performance.now();need()},snap(cb){snapReq=cb;need()},img:m=>imgs[m],toPl,fromPl(px,py){const a=A,dx=px-a[2][0],dy=py-a[2][1],det=a[0][0]*a[1][1]-a[0][1]*a[1][0];const x=(dx*a[1][1]-dy*a[1][0])/det,yy=(a[0][0]*dy-a[0][1]*dx)/det;return [x,DEM3.H-yy]},get view(){return {cx:cam.tx,cy:cam.tz,yaw:cam.yaw}},get eye(){return eye},setSun,get sun(){return SUN}}
+  return {init,need,get cam(){return cam},setMe(x,z,a){ME3=x==null?null:{x,z,a:a||0};need()},fmt:fmtT,sunPos,sunTimes,sunSmooth(on){shSm=!!on;if(!on)shPrev=null},setSunMin(m){setSun(m);try{$('g3Sun').value=m;$('g3Sun').dispatchEvent(new Event('input'))}catch(e){}},get sunMin(){return SUN.min},toggleGate(){GS.tgt=1-GS.tgt;GS.hold=0;need()},repaint(){if(ready){upload();need()}},goLot,overview,HOUSE,TRAIL,get PIT(){return PIT},get ready(){return ready},cam,pickDbg:pick,lotAt,resize(){need()},FLT,flyTo(x,y,o){fly({tx:x,tz:y,dist:o.d,pitch:o.p,yaw:o.yaw},o.ms||1100)},setHook(f){hook=f},setPres(v){PRES=v;if(!v){rot=false}need()},walkStart,sitStart,walkStop,driveStart,driveView(t){if(WK.drive){WK.drive.third=t;need()}},get driveThird(){return !!(WK.drive&&WK.drive.third)},driveKey(k,v){if(WK.drive&&k in WK.drive.keys){WK.drive.keys[k]=v;need()}},get driveKmh(){return WK.drive?Math.abs(WK.drive.v)*3.6:0},get driveSteer(){return WK.drive?WK.drive.st:0},get driveNear(){return WK.drive?WK.drive.near:null},get LAKEC(){return LAKEC},walkPlay(v){WK.play=v;WK.t=performance.now();need()},walkSpeed(m){WK.mul=m},get walking(){return WK.on},get walkPlaying(){return WK.play},setPois(a){POIS=a;need()},onPoi(f){onPoi=f},setRot(v){rot=v;rotT=performance.now();need()},snap(cb){snapReq=cb;need()},img:m=>imgs[m],toPl,fromPl(px,py){const a=A,dx=px-a[2][0],dy=py-a[2][1],det=a[0][0]*a[1][1]-a[0][1]*a[1][0];const x=(dx*a[1][1]-dy*a[1][0])/det,yy=(a[0][0]*dy-a[0][1]*dx)/det;return [x,DEM3.H-yy]},get view(){return {cx:cam.tx,cy:cam.tz,yaw:cam.yaw}},get eye(){return eye},setSun,get sun(){return SUN}}
 })();
 
 
@@ -4191,9 +4207,15 @@ void main(){vec3 d=normalize(F+R*q.x*k.x*k.y+U*q.y*k.x);float h=d.y;
     for(const b of sunEl.querySelectorAll('[data-sp]'))b.classList.remove('on');SS.cur=min}
   function sunSet(min){G3.setSunMin(Math.round(min));sunRender(min)}
   function sunPreset(k){const T=G3.sunTimes();stopSunPlay();sunSet(k==='a'?T.rise+25:k==='n'?Math.round((T.rise+T.set)/2):k==='p'?T.set-25:1260);const b=sunEl.querySelector(`[data-sp="${k}"]`);if(b)b.classList.add('on')}
-  function stopSunPlay(){if(SS.play){clearInterval(SS.play);SS.play=null}$('lmSunPlay').textContent='▶ Dia';$('lmSunPlay').classList.remove('on')}
-  function sunPlay(){if(SS.play){stopSunPlay();return}const T=G3.sunTimes();let m=SS.min;$('lmSunPlay').textContent='⏸ Pausar';$('lmSunPlay').classList.add('on');
-    SS.play=setInterval(()=>{m+=4;if(m>T.set+70)m=T.rise-45;sunSet(m)},70)}
+  const playLb=on=>{$('lmSunPlay').innerHTML=on?'<span class="e">⏸</span><span>Pausar</span>':'<span class="e">▶</span><span>24 h</span>'};
+  function stopSunPlay(){if(SS.play){cancelAnimationFrame(SS.play);SS.play=null}try{G3.sunSmooth(false)}catch(e){}playLb(false);$('lmSunPlay').classList.remove('on')}
+  function sunPlay(){if(SS.play){stopSunPlay();return}const T=G3.sunTimes();let m=SS.min,last=performance.now(),lastUp=0,lastR=-1;playLb(true);$('lmSunPlay').classList.add('on');G3.sunSmooth(true);
+    /* ciclo completo de 24 h; anda por tempo real (não por quadro), mais devagar no dia e mais rápido na noite */
+    const loop=t=>{if(!SS.play)return;const dt=Math.min(80,t-last);last=t;const dia=m>T.rise-70&&m<T.set+90;m=(m+dt/1000*(dia?42:150))%1440;const r=Math.round(m);
+      if(r!==lastR&&t-lastUp>=40){lastR=r;lastUp=t;sunSet(r)}SS.play=requestAnimationFrame(loop)};
+    SS.play=requestAnimationFrame(loop)}
+  function placeSun(){const L=$('lmL'),m=$('m3d');if(!pres||!L)return;if(matchMedia('(max-width:700px) and (min-height:521px)').matches){const r=L.getBoundingClientRect(),b=m.getBoundingClientRect();if(r.height>0)sunEl.style.top=Math.round(r.bottom-b.top+10)+'px'}else sunEl.style.removeProperty('top')}
+  addEventListener('resize',placeSun);if(window.ResizeObserver&&$('lmL'))new ResizeObserver(placeSun).observe($('lmL'));
   $('lmSunHd').addEventListener('click',()=>sunEl.classList.toggle('open'));
   sunEl.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b)sunPreset(b.dataset.sp)});
   $('lmSunPlay').addEventListener('click',sunPlay);
@@ -4204,7 +4226,7 @@ void main(){vec3 d=normalize(F+R*q.x*k.x*k.y+U*q.y*k.x);float h=d.y;
   function setPres(on){if(on===pres)return;if(!on)stopSunPlay();else if(G3.ready){if(!svg.firstChild)sunSetup();sunRender(G3.sunMin)}if(!on&&G3.walking){walkUI(false);G3.walkStop()}pres=on;
     /* a apresentação vai para o <body> para cobrir a página inteira (iPhone não faz tela cheia real) */
     if(on){if(!m3._home){m3._home=document.createComment('m3d');m3.parentNode.insertBefore(m3._home,m3)}document.body.appendChild(m3)}else if(m3._home&&m3._home.parentNode){m3._home.parentNode.insertBefore(m3,m3._home);m3._home.remove();m3._home=null}
-    document.body.classList.toggle('pres-on',on);m3.classList.toggle('pres',on);document.body.style.overflow=on?'hidden':'';$('g3Pr').textContent=on?'✕ Sair':'⛶ Apresentar';dock(on);$('g3Pan').hidden=true;$('g3Mini').hidden=!on||innerWidth<=700;$('g3PanBtn').hidden=true;card.hidden=true;$('lmOpt').hidden=true;rot=false;G3.setPres(on);
+    document.body.classList.toggle('pres-on',on);m3.classList.toggle('pres',on);if(on)setTimeout(placeSun,60);document.body.style.overflow=on?'hidden':'';$('g3Pr').textContent=on?'✕ Sair':'⛶ Apresentar';dock(on);$('g3Pan').hidden=true;$('g3Mini').hidden=!on||innerWidth<=700;$('g3PanBtn').hidden=true;card.hidden=true;$('lmOpt').hidden=true;rot=false;G3.setPres(on);
     if(on){setPois();{const pb=document.querySelector('#g3Seg button[data-m="proj"]');if(pb&&!pb.classList.contains('on'))pb.click()}try{m3.requestFullscreen&&m3.requestFullscreen().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
     G3.need();setTimeout(()=>G3.need(),120)}
   $('g3Pr').addEventListener('click',()=>setPres(!pres));
@@ -4740,7 +4762,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown)return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.4.2 (08/12/2026)';
+const APP_VER='3.4.4 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
