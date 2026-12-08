@@ -1543,6 +1543,15 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
  #dQa{gap:6px!important}#dQa button{padding:5px 8px!important;font-size:12.5px!important;min-width:0}
  #mapQ{padding-left:34px!important}
  /* apresentação 3D */
+ #m3d.pres #lmSun.open{width:min(250px,calc(100% - 16px))!important;max-width:250px!important}
+ #m3d.pres #lmSunSvg,#m3d.pres #lmSunDir{display:none!important}
+ #m3d.pres #lmSun .sBtn{padding:2px 6px 8px;gap:4px;justify-content:flex-start}
+ #m3d.pres #lmSun .sBtn button{font-size:11.5px!important;padding:3px 8px!important;min-height:28px!important;border-radius:14px}
+ #m3d.pres #lmSun.open #lmSunBd{max-height:none!important;overflow:visible!important}
+ #m3d.pres #lmR .g3card{max-height:30vh!important;overflow:auto;padding:8px 12px!important;border-radius:14px}
+ #m3d.pres #lmR .g3card h3,#m3d.pres #lmR .g3card h4,#m3d.pres #lmR .g3card .gt{font-size:15px!important;margin:0 0 3px!important}
+ #m3d.pres #lmR .g3card p,#m3d.pres #lmR .g3card div{font-size:12.5px!important;line-height:1.35!important}
+ #m3d.pres #lmR .g3card img{max-height:90px;object-fit:cover}
  #m3d.pres .lmRound{width:34px!important;height:34px!important;font-size:15px!important}
  #m3d.pres #lmX{right:8px;top:8px}#m3d.pres #lmMenu{right:8px;top:48px}
  #m3d.pres .lmMB{padding:2px 6px}#m3d.pres .lmMB select{font-size:12.5px!important;min-height:30px!important;padding:0 4px!important}
@@ -4725,7 +4734,13 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
 {const t=document.getElementById('dWxT');if(t)t.addEventListener('click',()=>{const w=document.getElementById('dWx'),o=!w.classList.contains('open');w.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.textContent=o?'Esconder previsão':'Ver previsão completa'})}
-const APP_VER='3.4.1 (08/12/2026)';
+(function(){if(!window.cpHosted||!('serviceWorker' in navigator))return;let shown=false;
+ function banner(){const d=document.createElement('div');d.setAttribute('role','status');d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9400;background:#241a08;color:#f3efe6;border:1px solid #c48a2e;border-radius:12px;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+  const t=document.createElement('span');t.style.flex='1';t.textContent='Nova versão disponível.';const b=document.createElement('button');b.type='button';b.textContent='Atualizar';b.style.cssText='background:#c48a2e;color:#241a08;border:0;border-radius:9px;padding:6px 14px;font:700 13px system-ui;min-height:32px';b.addEventListener('click',()=>location.reload());
+  const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
+ async function chk(){if(shown)return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
+const APP_VER='3.4.2 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
