@@ -1256,6 +1256,76 @@ section.blk .paste textarea{background:var(--surface)}
 #viewNew:not([hidden]) section.blk:nth-child(2){animation-delay:.04s}#viewNew:not([hidden]) section.blk:nth-child(3){animation-delay:.08s}#viewNew:not([hidden]) section.blk:nth-child(4){animation-delay:.12s}
 @media (prefers-reduced-motion:reduce){#viewNew:not([hidden]) section.blk,#viewDash:not([hidden]) .dhero,#viewDash:not([hidden]) .vgv,#viewDash:not([hidden]) .kpis,#viewDash:not([hidden]) .dgrid{animation:none}.kpis .kpi{transition:none}}
 @media (max-width:700px){section.blk{padding:16px 14px 18px;border-radius:18px}#form>.row:last-child{bottom:calc(76px + env(safe-area-inset-bottom));padding:10px}.panel{padding:16px}}
+/* ===== Celular (v2.13): compacto, fluido e com animações ===== */
+@media (max-width:700px){
+/* Cabeçalho em uma linha só */
+body{padding-block:8px 84px}
+header.top{flex-wrap:nowrap;gap:8px;padding-bottom:9px;align-items:center}
+.brand{gap:8px;min-width:0;flex:none}.brand img{height:32px}.brand .word{display:none}
+header.top .steps{display:none}
+.hdr-r{flex-wrap:nowrap;gap:6px;min-width:0;flex:1 1 auto;justify-content:flex-end}
+#uchip{padding:2px;gap:0}#uchip .un{display:none}#uchip img{width:32px;height:32px}
+#btnTheme,#btnCfg,#btnHide{min-height:34px!important;min-width:34px;padding:4px 8px!important;justify-content:center;flex:none}
+.vawrap{min-height:34px;padding-left:2px}.vawrap select{max-width:88px;font-size:12px!important;min-height:30px!important;padding:2px 4px}
+/* Controles menores (campos mantêm 16px para o celular não dar zoom) */
+button:not(.chip):not(.msitem):not(.mnew){min-height:38px;padding:6px 12px;font-size:13.5px}
+.chip{min-height:34px;padding:5px 12px;font-size:12.5px}
+input,select{min-height:40px;padding:6px 10px}
+textarea{min-height:104px}
+label{font-size:12px;margin-bottom:3px}
+.rec .acts button,.rec select{min-height:32px!important;padding:4px 10px!important;font-size:12.5px!important}
+.tools{gap:8px;margin-bottom:10px}.tools button,.tools input,.tools select{height:40px}
+/* Menu inferior mais baixo, com animação ao trocar */
+#mnav:not([hidden]){padding:3px 4px calc(4px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--surface) 92%,transparent)}
+#mnav button{min-height:48px!important;font-size:10.5px;padding:4px 2px;gap:1px}
+#mnav svg{width:22px;height:22px;transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+#mnav button.on svg{transform:translateY(-2px) scale(1.12)}
+#mnav button.on::before{animation:navPop .3s ease both}
+@keyframes navPop{from{transform:scaleX(0)}}
+#mnav .mnew{margin-top:-14px}#mnav .mnew span.fab{width:46px;height:46px}
+#mnav .mbadge{top:0;font-size:10px;line-height:16px;min-width:16px}
+.mscard{padding-bottom:calc(80px + env(safe-area-inset-bottom));animation:sheetUp .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
+.msback{animation:vFade .25s both}
+.msitem{min-height:50px!important;padding:10px 10px}
+#asFab{bottom:calc(64px + env(safe-area-inset-bottom))!important;padding:9px!important}
+/* Títulos e textos */
+.title{margin:6px 0 10px}.title h1{font-size:20px;padding-bottom:9px;margin-bottom:8px}.title .sub{font-size:13px}
+#viewList>h2,#viewMap>h2,#viewAg>h2,#viewHist>h2,#viewDoc>h2,#viewPix>h2,#viewEq>h2,#viewComm>h2,#empBox>div>h2,.finhead h2,.simhd h2,.rolhd h2{font-size:20px;margin-top:2px;padding-bottom:10px;margin-bottom:6px}
+.hint,.stat{font-size:12.5px}
+#viewList>.stat,#viewMap>.stat,#viewAg>.stat,#viewDoc>.stat,#viewPix>.hint,#viewEq>.hint,#empBox>.hint{margin:6px 0 10px!important}
+.simhd,.rolhd{margin-bottom:10px}
+/* Cartões e espaçamentos */
+section.blk{padding:13px 12px 14px;margin-bottom:10px;border-radius:16px}
+section.blk>h2{font-size:14.5px;margin-bottom:10px}
+.fields{gap:9px 9px}
+.f,.f.w4,.f.w6{grid-column:span 6}.f.w1{grid-column:span 2}.f.w2{grid-column:span 3}
+.rec{padding:9px 12px;border-radius:14px;margin-bottom:8px}
+.dcard,.simcard,.rolcard,.panel,.mk,.mkbar,.lockbox{border-radius:16px}
+.dcard{padding:13px 14px}.simcard{padding:14px 13px!important}.rolcard{padding:14px!important}.panel{padding:14px}
+.dcard h3{margin-bottom:8px}
+.kpis{gap:8px;margin-bottom:10px}.kpi{padding:10px 12px;border-radius:15px}.kpi .n{font-size:21px;margin:4px 0 2px}.kpi .l{font-size:10px;letter-spacing:.06em}.kpi .s{font-size:12px}
+.vgv{padding:13px 13px 12px 17px;border-radius:18px;margin-bottom:10px}.vgv .vr .vn{font-size:25px}.vgv .vr{margin:8px 0 10px}
+.dhero{padding:14px 16px!important;border-radius:18px;margin-bottom:10px}
+.mapkpi{gap:8px;margin-bottom:10px}.mk{padding:9px 13px}.mk b{font-size:23px}.mkbar{padding:9px 13px}
+#mapTools{padding:8px;border-radius:15px;margin-bottom:10px}
+.empc{padding:13px}.finbal{gap:10px}.finbal .fcol{padding:13px 14px 11px}.fln{padding:5px 0;font-size:13.5px}.fln.tot{padding:8px 12px;font-size:14.5px}
+.pixcard{border-radius:20px;margin-top:2px}.pixopen{border-radius:20px}
+#form>.row:last-child{flex-wrap:nowrap;gap:8px;padding:8px;border-radius:16px;bottom:calc(60px + env(safe-area-inset-bottom))}
+#form>.row:last-child .primary{flex:1 1 auto;font-size:14px}#form>.row:last-child button:not(.primary){flex:none}
+.drop{padding:20px 14px}.drop-ring{width:50px;height:50px}.drop.sm{padding:11px 12px}
+button.ddrop{padding:20px 14px}
+/* Animações: cada bloco entra em sequência ao abrir a aba */
+:is(#viewDash,#viewNew,#viewSim,#viewList,#viewMap,#viewEmp,#viewComm,#viewFin,#viewPix,#viewAg,#viewRol,#viewEq,#viewHist,#viewDoc):not([hidden]){animation:none}
+@keyframes mIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+[id^=view]:not([hidden])>*{animation:mIn .4s cubic-bezier(.2,.7,.2,1) both}
+[id^=view]:not([hidden])>*:nth-child(2){animation-delay:.04s}[id^=view]:not([hidden])>*:nth-child(3){animation-delay:.08s}[id^=view]:not([hidden])>*:nth-child(4){animation-delay:.12s}[id^=view]:not([hidden])>*:nth-child(5){animation-delay:.16s}[id^=view]:not([hidden])>*:nth-child(n+6){animation-delay:.2s}
+.recs>*,.dgrid>*,.simgrid>*,.empg>*,.dcats>*{animation:mIn .4s cubic-bezier(.2,.7,.2,1) both}
+.recs>*:nth-child(2),.dgrid>*:nth-child(2),.simgrid>*:nth-child(2),.empg>*:nth-child(2){animation-delay:.05s}.recs>*:nth-child(3),.dgrid>*:nth-child(3){animation-delay:.1s}.recs>*:nth-child(n+4),.dgrid>*:nth-child(n+4){animation-delay:.14s}
+.rec:active,.empc:active,.dcat:active,.pixcard:active{transform:scale(.985)}
+.pixcard:active{transform:perspective(900px) scale(.985)}
+}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){[id^=view]:not([hidden])>*,.recs>*,.dgrid>*,.simgrid>*,.empg>*,.dcats>*,.mscard,.msback,#mnav button.on::before{animation:none!important}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -4307,7 +4377,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   hx('Para a pessoa conseguir abrir e salvar','O perfil libera ou esconde as telas e as ações de cada pessoa.');
   hx('Envie a foto ou o print do comprovante','A leitura automática de comprovantes não está disponível nesta versão. Para anexar um comprovante, abra o contrato na aba Contratos e use o anexo do próprio contrato.');
   const q=document.getElementById('eqQ');if(q)q.placeholder='Digite o nome ou o e-mail da pessoa'}
-const APP_VER='2.12.4 (08/12/2026)';
+const APP_VER='2.13.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
