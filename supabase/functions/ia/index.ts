@@ -180,7 +180,7 @@ export async function handler(event) {
     LL.push(ag); uso.set('d' + u.id, LL);
     try {
       const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
-      if (!['dono', 'admin', 'diretor'].includes(String(pf))) return out(403, { erro: 'acesso' });
+      if (!['dono', 'admin', 'gerente'].includes(String(pf))) return out(403, { erro: 'acesso' });
       const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
       const r = await geminiDespesa(GK, hoje, texto, mime, b64);
       return out(200, { despesa: r });
