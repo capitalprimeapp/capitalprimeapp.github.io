@@ -3364,7 +3364,7 @@ function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;cons
   $('dFunCard').hidden=!fullOK();$('dFunCard').classList.add('wide');$('dComCard').hidden=!fullOK();
   if(fullOK()){const F=$('dFunil');F.innerHTML='';const gr={};AG.forEach(a=>{(gr[a.plantao??0]=gr[a.plantao??0]||[]).push(a)});const ks=Object.keys(gr).map(Number).sort((a,b)=>a-b);
     if(!ks.length)F.appendChild(elx('p','empty','Nenhum plantão importado ainda.'));
-    else{const mxv=Math.max(...ks.map(k=>gr[k].length));const grid=elx('div','fun');const cols=[['Comprou','var(--ok)'],['Objeção','var(--warn)'],['Pesquisando','var(--ai)'],['Não foi','var(--line-strong)']];
+    else{const mxv=Math.max(...ks.map(k=>gr[k].length));const grid=elx('div','fun');const cols=[['Comprou','var(--ok)'],['Objeção','var(--warn)'],['Negociando','#0f8aa8'],['Pesquisando','var(--ai)'],['Não foi','var(--line-strong)']];
       for(const k of ks){const l=gr[k];grid.append(elx('div',null,k+'º plantão'));const bars=elx('div','bars');bars.style.width=(l.length/mxv*100)+'%';bars.title=l.length+' visitas';
         const known=cols.map(([s,c])=>[l.filter(a=>a.situacao===s).length,c]);const rest=l.length-known.reduce((a,x)=>a+x[0],0);
         for(const [n,c] of [...known,[rest,'var(--line)']]){if(!n)continue;const i=document.createElement('i');i.style.cssText=`width:${n/l.length*100}%;background:${c}`;bars.appendChild(i)}
@@ -4630,7 +4630,7 @@ function initHist(){
 z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files.length){try{f.files=e.dataTransfer.files}catch(x){return}nm();onPlan()}})})()}
 let IMP=[];
 const noAcc=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
-const SIT={comprou:'Comprou',objecao:'Objeção','nao foi':'Não foi',pesquisando:'Pesquisando',agendado:'Agendado'};
+const SIT={comprou:'Comprou',objecao:'Objeção','nao foi':'Não foi',pesquisando:'Pesquisando',negociando:'Negociando',agendado:'Agendado'};
 function xlDate(v){if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
   if(typeof v==='number'){const d=new Date(Math.round((v-25569)*86400000));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
   const m=String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
@@ -4673,8 +4673,8 @@ async function saveImp(){const m=$('hImpMsg'),pl=parseInt($('hPl').value,10),sel
   catch(e){m.textContent='Não consegui salvar agora. Tente de novo.'}}
 
 /* ===== aba Agendamentos ===== */
-const AG_MOT={'Objeção':'Qual foi a objeção?','Não foi':'Por que não foi?',Pesquisando:'Observação (opcional)'};let agFocusId=null;
-const AG_SIT=['Agendado','Comprou','Objeção','Pesquisando','Não foi'],AG_COL={Comprou:'#2f9d6a','Objeção':'#c77a12',Pesquisando:'#2f62c9','Não foi':'#8a8f98',Agendado:'#7b3fa8'};
+const AG_MOT={'Objeção':'Qual foi a objeção?',Negociando:'Em que pé está a negociação?','Não foi':'Por que não foi?',Pesquisando:'Observação (opcional)'};let agFocusId=null;
+const AG_SIT=['Agendado','Pesquisando','Negociando','Objeção','Comprou','Não foi'],AG_COL={Comprou:'#2f9d6a','Objeção':'#c77a12',Pesquisando:'#2f62c9',Negociando:'#0f8aa8','Não foi':'#8a8f98',Agendado:'#7b3fa8'};
 let agPrev=[],agInit=false,agPlTouched=false;
 const AG_MIC_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';
 let agMic=null;
@@ -4735,7 +4735,7 @@ Anúncio: 35 mil vista ou 15 mil de entrada. Interesse em 2 mil metros
 """
 Resultado esperado para essa mensagem: {"nome":"Matheus","telefone":"final 9320","data":"2026-12-06","horario":"09:00","valor":"35 mil ou 15 entrada (Interesse em 2 mil metros)","empreendimento":"Village Acapulco","anunciante":"Leonardo","consultor":"Leonardo","situacao":"Agendado"}
 Regras: o título da mensagem ("Residencial Village Acapulco - Ibiuna 1000m²") dá o empreendimento (sem "Residencial" nem cidade) e o "1000m²" é só o anúncio, não vai no valor. "Dia" pode vir como "06/12/2026/ Domingo" ou só "06/12": use o ano padrão se faltar. Telefone parcial (ex.: "final 9320") fica exatamente assim; telefone completo vai no formato "+55 11 98083-7391". "Valor do anúncio" resume o campo "Anúncio" no estilo "35 mil ou 15 entrada" e o que mais o cliente disse (interesse, forma de pagar, observações) entra entre parênteses. "Consultor/a" vai na chave "consultor". CONFIRMADO, 🟢 ou agendado = "Agendado".
-Responda SOMENTE com um JSON: um array de objetos com as chaves: "nome" (capitalizado), "telefone", "data" (AAAA-MM-DD; se vier só o dia da semana, use a próxima data futura desse dia; se faltar, ""), "horario" (HH:MM em 24h; se faltar, ""), "valor", "empreendimento", "anunciante", "consultor" (vazio se não houver), "situacao" ("Agendado" para visitas futuras ou confirmadas; "Comprou", "Objeção", "Pesquisando" ou "Não foi" só se a mensagem disser).
+Responda SOMENTE com um JSON: um array de objetos com as chaves: "nome" (capitalizado), "telefone", "data" (AAAA-MM-DD; se vier só o dia da semana, use a próxima data futura desse dia; se faltar, ""), "horario" (HH:MM em 24h; se faltar, ""), "valor", "empreendimento", "anunciante", "consultor" (vazio se não houver), "situacao" ("Agendado" para visitas futuras ou confirmadas; "Comprou", "Negociando", "Objeção", "Pesquisando" ou "Não foi" só se a mensagem disser).
 Uma linha por pessoa. Não invente dados que não estão nas mensagens: deixe "" quando faltar. Ignore conversa que não seja agendamento.
 MENSAGENS:
 ${txt}`,{modelTier:'default',cache:false});
@@ -4796,7 +4796,7 @@ function renderAg(){const L=$('agList');if(!L||!agOK())return;agCss();fillAgPl()
       const AGL=['','Telefone','Data','Horário','Valor do anúncio','Empreendimento','Anunciante'];cells.forEach((x,i)=>{const td=elx('td',null,x);td.dataset.label=AGL[i];td.style.cssText='padding:6px 8px;vertical-align:top'+(i===0?';font-weight:600':'')+(i===3?';white-space:nowrap':'');tr.appendChild(td)});
       const ts=elx('td');ts.dataset.label='Situação';ts.style.padding='4px 8px';const se=document.createElement('select');se.setAttribute('aria-label','Situação de '+a.nome);const opts=AG_SIT.includes(a.situacao)||!a.situacao?AG_SIT:[...AG_SIT,a.situacao];if(!a.situacao){const o=document.createElement('option');o.value='';o.textContent='—';se.appendChild(o)}opts.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s.toUpperCase();se.appendChild(o)});se.value=a.situacao||'';
       const col=AG_COL[a.situacao]||'#8a8f98';se.style.cssText='width:auto;min-height:30px;padding:2px 8px;font-size:12px;font-weight:700;border-radius:999px;color:#fff;background:'+col+';border-color:'+col;se.addEventListener('change',()=>agSetSit(a,se.value));ts.appendChild(se);tr.appendChild(ts);
-      const tm=elx('td');tm.dataset.label='Motivo / objeção';tm.className='ag-mt';tm.style.cssText='padding:4px 8px;min-width:300px';if(AG_MOT[a.situacao]){const mi=document.createElement('textarea');mi.rows=1;mi.maxLength=400;mi.className='ag-mot';mi.dataset.id=a.id;mi.value=a.motivo||'';mi.placeholder=AG_MOT[a.situacao];mi.setAttribute('aria-label',(a.situacao==='Não foi'?'Motivo de não ter ido: ':'Objeção de ')+a.nome);mi.style.cssText='flex:1;min-width:0;min-height:32px;padding:5px 8px;font-size:13px;resize:vertical;font-family:inherit';mi.addEventListener('change',()=>agSetMotivo(a,mi.value));mi.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();mi.blur()}});const wr=elx('div');wr.style.cssText='display:flex;gap:6px;align-items:flex-start;width:100%';const mb=elx('button');mb.type='button';mb.className='ag-mic';mb.dataset.id=a.id;mb.addEventListener('click',()=>agMicToggle(a));wr.append(mi,mb);tm.appendChild(wr);if(agFocusId===a.id)setTimeout(()=>mi.focus(),0);const fit=()=>{mi.style.height='auto';mi.style.height=Math.min(150,mi.scrollHeight+2)+'px'};mi.addEventListener('input',()=>{agFocusId=null;fit()});setTimeout(fit,0);setTimeout(fit,300)}else if(a.motivo){tm.appendChild(elx('span','hint',a.motivo))}else tm.textContent='—';tr.appendChild(tm);
+      const tm=elx('td');tm.dataset.label='Motivo / objeção';tm.className='ag-mt';tm.style.cssText='padding:4px 8px;min-width:300px';if(AG_MOT[a.situacao]){const mi=document.createElement('textarea');mi.rows=1;mi.maxLength=400;mi.className='ag-mot';mi.dataset.id=a.id;mi.value=a.motivo||'';mi.placeholder=AG_MOT[a.situacao];mi.setAttribute('aria-label',(a.situacao==='Não foi'?'Motivo de não ter ido: ':a.situacao==='Negociando'?'Negociação de ':'Objeção de ')+a.nome);mi.style.cssText='flex:1;min-width:0;min-height:32px;padding:5px 8px;font-size:13px;resize:vertical;font-family:inherit';mi.addEventListener('change',()=>agSetMotivo(a,mi.value));mi.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();mi.blur()}});const wr=elx('div');wr.style.cssText='display:flex;gap:6px;align-items:flex-start;width:100%';const mb=elx('button');mb.type='button';mb.className='ag-mic';mb.dataset.id=a.id;mb.addEventListener('click',()=>agMicToggle(a));wr.append(mi,mb);tm.appendChild(wr);if(agFocusId===a.id)setTimeout(()=>mi.focus(),0);const fit=()=>{mi.style.height='auto';mi.style.height=Math.min(150,mi.scrollHeight+2)+'px'};mi.addEventListener('input',()=>{agFocusId=null;fit()});setTimeout(fit,0);setTimeout(fit,300)}else if(a.motivo){tm.appendChild(elx('span','hint',a.motivo))}else tm.textContent='—';tr.appendChild(tm);
       const tr2=elx('td');tr2.dataset.label='';tr2.style.padding='4px 8px';const rm=elx('button',null,'Remover');rm.type='button';rm.style.cssText='font-size:12px;padding:2px 8px;min-height:28px';rm.addEventListener('click',()=>agRemove(a));tr2.appendChild(rm);tr.appendChild(tr2);tb.appendChild(tr)}
     wrap.appendChild(tb);sec.appendChild(wrap);L.appendChild(sec)}agMicPaint()}
 async function addMarco(){const d=$('hData').value,ti=$('hTit').value.trim(),m=$('hMsg');
@@ -4825,11 +4825,11 @@ function renderHist(){if(!fullOK())return;
     const cont=s=>lista.filter(a=>a.situacao===s).length;
     const d=document.createElement('details');d.className='rec';d.style.display='block';
     const sm=document.createElement('summary');sm.className='cm-sm';sm.style.cssText='cursor:pointer';
-    sm.append(elx('b',null,`${k}º plantão · ${lista[0].periodo||''}`),elx('span','num',`${lista.length} visitas · ${cont('Comprou')} compra${cont('Comprou')===1?'':'s'} · ${cont('Objeção')} objeç${cont('Objeção')===1?'ão':'ões'} · ${cont('Não foi')} não foi · ${cont('Pesquisando')} pesquisando`));
+    sm.append(elx('b',null,`${k}º plantão · ${lista[0].periodo||''}`),elx('span','num',`${lista.length} visitas · ${cont('Comprou')} compra${cont('Comprou')===1?'':'s'} · ${cont('Negociando')} negociando · ${cont('Objeção')} objeç${cont('Objeção')===1?'ão':'ões'} · ${cont('Não foi')} não foi · ${cont('Pesquisando')} pesquisando`));
     d.appendChild(sm);
     const ul=elx('div','meta');ul.style.marginTop='8px';
     for(const a of lista){const row=elx('div',null,`${a.data?dmyS(a.data)+' ('+(a.diaSemana||WD[wdOf(a.data)])+')':'dia não informado'} ${a.horario||''} · ${a.nome||'?'} · ${a.empreendimento||''} · ${a.situacao||'situação não informada'}`);
-      row.style.padding='4px 0';if(a.interesse)row.append(elx('span','hint',' — '+a.interesse));if(a.motivo)row.append(elx('b',null,' · '+(a.situacao==='Não foi'?'Motivo: ':'Objeção: ')+a.motivo));ul.appendChild(row)}
+      row.style.padding='4px 0';if(a.interesse)row.append(elx('span','hint',' — '+a.interesse));if(a.motivo)row.append(elx('b',null,' · '+(a.situacao==='Não foi'?'Motivo: ':a.situacao==='Negociando'?'Negociação: ':'Objeção: ')+a.motivo));ul.appendChild(row)}
     d.appendChild(ul);pl.appendChild(d)}
   // linha do tempo
   tl.innerHTML='';
@@ -5003,7 +5003,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.14.0 (09/12/2026)';
+const APP_VER='3.15.0 (09/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
