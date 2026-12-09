@@ -4673,6 +4673,7 @@ async function saveImp(){const m=$('hImpMsg'),pl=parseInt($('hPl').value,10),sel
   catch(e){m.textContent='Não consegui salvar agora. Tente de novo.'}}
 
 /* ===== aba Agendamentos ===== */
+const AG_MOT={'Objeção':'Qual foi a objeção?','Não foi':'Por que não foi?',Pesquisando:'Observação (opcional)'};let agFocusId=null;
 const AG_SIT=['Agendado','Comprou','Objeção','Pesquisando','Não foi'],AG_COL={Comprou:'#2f9d6a','Objeção':'#c77a12',Pesquisando:'#2f62c9','Não foi':'#8a8f98',Agendado:'#7b3fa8'};
 let agPrev=[],agInit=false,agPlTouched=false;
 function agValor(a){let v=String(a.interesse||'').trim();if(v.includes('; ')){const k=v.indexOf('; ');const r=v.slice(k+2);v=v.slice(0,k)+' ('+r.charAt(0).toUpperCase()+r.slice(1)+')'}return v}
@@ -4734,7 +4735,8 @@ async function agSave(){const m=$('agMsg'),pl=parseInt($('agPl').value,10),sel=a
     for(const a of AG.filter(x=>+x.plantao===pl&&x.periodo!==per)){const {id,...rest}=a;await dbh.collection('agendamentos').doc(id).set({...rest,periodo:per})}
     m.textContent=sel.length+' agendamento'+(sel.length===1?'':'s')+' salvo'+(sel.length===1?'':'s')+' no '+pl+'º plantão.';$('agPrev').textContent='';agPrev=[];$('agTxt').value=''}
   catch(e){m.textContent='Não consegui salvar agora. Tente de novo.';$('agPrev').querySelectorAll('button').forEach(b=>b.disabled=false)}}
-async function agSetSit(a,s){try{const {id,...rest}=a;await dbh.collection('agendamentos').doc(a.id).set({...rest,situacao:s})}catch(e){$('agMsg').textContent='Não consegui atualizar a situação agora.'}}
+async function agSetSit(a,s){try{a.situacao=s;if(AG_MOT[s]&&!a.motivo){agFocusId=a.id;setTimeout(()=>{if(agFocusId===a.id)agFocusId=null},2500)}const {id,...rest}=a;await dbh.collection('agendamentos').doc(a.id).set({...rest,situacao:s})}catch(e){$('agMsg').textContent='Não consegui atualizar a situação agora.'}}
+async function agSetMotivo(a,v){v=v.trim().slice(0,400);if(v===(a.motivo||''))return;try{a.motivo=v;const {id,...rest}=a;if(!v)delete rest.motivo;await dbh.collection('agendamentos').doc(a.id).set(rest);$('agMsg').textContent=''}catch(e){$('agMsg').textContent='Não consegui salvar o motivo agora. Tente de novo.'}}
 function okDlg(msg,lab){return new Promise(res=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
   const bx=document.createElement('div');bx.style.cssText='background:var(--card,#fff);color:var(--ink,#111);max-width:420px;width:100%;border-radius:12px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-size:14px';
   const p=document.createElement('p');p.style.cssText='margin:0 0 14px;line-height:1.4';p.textContent=msg;const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:flex-end';
@@ -4746,9 +4748,9 @@ async function agRemovePl(n,lista){if(!await okDlg('Remover o '+n+'º plantão i
   try{for(const a of lista)await dbh.collection('agendamentos').doc(a.id).delete();$('agMsg').textContent=n+'º plantão removido.'}catch(e){$('agMsg').textContent='Não consegui remover tudo agora. Tente de novo.'}}
 async function agRemove(a){if(!await okDlg('Remover o agendamento de "'+a.nome+'"?'))return;try{await dbh.collection('agendamentos').doc(a.id).delete()}catch(e){$('agMsg').textContent='Não consegui remover agora.'}}
 async function agExport(n,lista){await needXlsx();if(typeof XLSX==='undefined'){$('agMsg').textContent='Não consegui carregar o gerador de planilhas agora.';return}
-  const per=(lista[0]&&lista[0].periodo)||'';const rows=[[],['','Agendamentos '+per],['','Nome','Telefone','Data','Horário','Valor do anúncio','Empreendimento','Anunciante','Situação']];
-  for(const a of lista){const [y,mo,d]=String(a.data||'').split('-').map(Number);rows.push(['',a.nome,a.telefone||'',a.data?dmyS(a.data):'',a.horario||'',agValor(a),a.empreendimento||'',a.anunciante||'',String(a.situacao||'').toUpperCase()])}
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:2},{wch:24},{wch:18},{wch:12},{wch:9},{wch:60},{wch:18},{wch:14},{wch:14}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Agendamentos');
+  const per=(lista[0]&&lista[0].periodo)||'';const rows=[[],['','Agendamentos '+per],['','Nome','Telefone','Data','Horário','Valor do anúncio','Empreendimento','Anunciante','Situação','Motivo / objeção']];
+  for(const a of lista){const [y,mo,d]=String(a.data||'').split('-').map(Number);rows.push(['',a.nome,a.telefone||'',a.data?dmyS(a.data):'',a.horario||'',agValor(a),a.empreendimento||'',a.anunciante||'',String(a.situacao||'').toUpperCase(),a.motivo||''])}
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:2},{wch:24},{wch:18},{wch:12},{wch:9},{wch:60},{wch:18},{wch:14},{wch:14},{wch:46}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Agendamentos');
   try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const D=await claude.use('downloads');const name='Agendamentos '+n+'o plantao.xlsx';if(D)await D.save({filename:name,data:new Uint8Array(buf)});else{const u=URL.createObjectURL(new Blob([buf]));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}}catch(e){$('agMsg').textContent='Não consegui baixar a planilha agora.'}}
 function renderAg(){const L=$('agList');if(!L||!agOK())return;fillAgPl();if(!$('agAnu').value){const c={};AG.forEach(a=>{if(a.anunciante)c[a.anunciante]=(c[a.anunciante]||0)+1});const top=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];if(top)$('agAnu').value=top}L.textContent='';
   const nums=[...new Set(AG.map(a=>+a.plantao).filter(Boolean))].sort((a,b)=>b-a);
@@ -4758,13 +4760,14 @@ function renderAg(){const L=$('agList');if(!L||!agOK())return;fillAgPl();if(!$('
     const sec=elx('div','rec');sec.style.cssText='display:block;margin-top:16px';
     const hd=elx('div');hd.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px';hd.appendChild(elx('b',null,`${n}º plantão · Agendamentos ${lista[0].periodo||''}`));const sp=elx('span');sp.style.flex='1';hd.appendChild(sp);
     const ex=elx('button',null,'Baixar planilha (.xlsx)');ex.type='button';ex.style.cssText='font-size:12px;padding:3px 10px;min-height:30px';ex.addEventListener('click',()=>agExport(n,lista));hd.appendChild(ex);const rp=elx('button',null,'Remover plantão');rp.type='button';rp.style.cssText='font-size:12px;padding:3px 10px;min-height:30px;color:#c0392b;border-color:#c0392b';rp.addEventListener('click',()=>agRemovePl(n,lista));hd.appendChild(rp);sec.appendChild(hd);
-    const wrap=elx('div');wrap.style.overflowX='auto';const tb=elx('table');tb.className='rt';tb.style.cssText='border-collapse:collapse;width:100%;min-width:900px;font-size:13px';
-    const h=elx('tr');h.className='rh';['Nome','Telefone','Data','Horário','Valor do anúncio','Empreendimento','Anunciante','Situação',''].forEach(x=>{const th=elx('th',null,x);th.style.cssText='text-align:left;padding:6px 8px;border-bottom:2px solid var(--line-strong);white-space:nowrap';h.appendChild(th)});tb.appendChild(h);
+    const wrap=elx('div');wrap.style.overflowX='auto';const tb=elx('table');tb.className='rt';tb.style.cssText='border-collapse:collapse;width:100%;min-width:1040px;font-size:13px';
+    const h=elx('tr');h.className='rh';['Nome','Telefone','Data','Horário','Valor do anúncio','Empreendimento','Anunciante','Situação','Motivo / objeção',''].forEach(x=>{const th=elx('th',null,x);th.style.cssText='text-align:left;padding:6px 8px;border-bottom:2px solid var(--line-strong);white-space:nowrap';h.appendChild(th)});tb.appendChild(h);
     for(const a of lista){const tr=elx('tr');tr.style.borderBottom='1px solid var(--line)';
       const cells=[a.nome,a.telefone||'—',a.data?dmyS(a.data):'—',a.horario||'—',agValor(a)||'—',a.empreendimento||'—',a.anunciante||'—'];
       const AGL=['','Telefone','Data','Horário','Valor do anúncio','Empreendimento','Anunciante'];cells.forEach((x,i)=>{const td=elx('td',null,x);td.dataset.label=AGL[i];td.style.cssText='padding:6px 8px;vertical-align:top'+(i===0?';font-weight:600':'')+(i===3?';white-space:nowrap':'');tr.appendChild(td)});
       const ts=elx('td');ts.dataset.label='Situação';ts.style.padding='4px 8px';const se=document.createElement('select');se.setAttribute('aria-label','Situação de '+a.nome);const opts=AG_SIT.includes(a.situacao)||!a.situacao?AG_SIT:[...AG_SIT,a.situacao];if(!a.situacao){const o=document.createElement('option');o.value='';o.textContent='—';se.appendChild(o)}opts.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s.toUpperCase();se.appendChild(o)});se.value=a.situacao||'';
       const col=AG_COL[a.situacao]||'#8a8f98';se.style.cssText='width:auto;min-height:30px;padding:2px 8px;font-size:12px;font-weight:700;border-radius:999px;color:#fff;background:'+col+';border-color:'+col;se.addEventListener('change',()=>agSetSit(a,se.value));ts.appendChild(se);tr.appendChild(ts);
+      const tm=elx('td');tm.dataset.label='Motivo / objeção';tm.style.cssText='padding:4px 8px;min-width:210px';if(AG_MOT[a.situacao]){const mi=document.createElement('textarea');mi.rows=1;mi.maxLength=400;mi.value=a.motivo||'';mi.placeholder=AG_MOT[a.situacao];mi.setAttribute('aria-label',(a.situacao==='Não foi'?'Motivo de não ter ido: ':'Objeção de ')+a.nome);mi.style.cssText='width:100%;min-height:32px;padding:5px 8px;font-size:13px;resize:vertical;font-family:inherit';mi.addEventListener('change',()=>agSetMotivo(a,mi.value));mi.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();mi.blur()}});tm.appendChild(mi);if(agFocusId===a.id)setTimeout(()=>mi.focus(),0);mi.addEventListener('input',()=>{agFocusId=null})}else if(a.motivo){tm.appendChild(elx('span','hint',a.motivo))}else tm.textContent='—';tr.appendChild(tm);
       const tr2=elx('td');tr2.dataset.label='';tr2.style.padding='4px 8px';const rm=elx('button',null,'Remover');rm.type='button';rm.style.cssText='font-size:12px;padding:2px 8px;min-height:28px';rm.addEventListener('click',()=>agRemove(a));tr2.appendChild(rm);tr.appendChild(tr2);tb.appendChild(tr)}
     wrap.appendChild(tb);sec.appendChild(wrap);L.appendChild(sec)}}
 async function addMarco(){const d=$('hData').value,ti=$('hTit').value.trim(),m=$('hMsg');
@@ -4797,7 +4800,7 @@ function renderHist(){if(!fullOK())return;
     d.appendChild(sm);
     const ul=elx('div','meta');ul.style.marginTop='8px';
     for(const a of lista){const row=elx('div',null,`${a.data?dmyS(a.data)+' ('+(a.diaSemana||WD[wdOf(a.data)])+')':'dia não informado'} ${a.horario||''} · ${a.nome||'?'} · ${a.empreendimento||''} · ${a.situacao||'situação não informada'}`);
-      row.style.padding='4px 0';if(a.interesse)row.append(elx('span','hint',' — '+a.interesse));ul.appendChild(row)}
+      row.style.padding='4px 0';if(a.interesse)row.append(elx('span','hint',' — '+a.interesse));if(a.motivo)row.append(elx('b',null,' · '+(a.situacao==='Não foi'?'Motivo: ':'Objeção: ')+a.motivo));ul.appendChild(row)}
     d.appendChild(ul);pl.appendChild(d)}
   // linha do tempo
   tl.innerHTML='';
@@ -4971,7 +4974,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.12.0 (09/12/2026)';
+const APP_VER='3.13.0 (09/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
