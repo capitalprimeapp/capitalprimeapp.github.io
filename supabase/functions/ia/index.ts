@@ -6,6 +6,7 @@
 const ENV = k => (typeof Deno !== 'undefined' ? Deno.env.get(k) : process.env[k]);
 const SB_URL = ENV('SUPABASE_URL') || 'https://vabnfbiclklbbsgekuyb.supabase.co';
 const SB_KEY = 'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU';
+const MODELS_DESP = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.7-flash'];
 const MODELS = (ENV('GEMINI_MODEL') ? [ENV('GEMINI_MODEL')] : []).concat(['gemini-3.7-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite']);
 const CORS = { 'access-control-allow-origin': 'https://capitalprimeapp.github.io', 'vary': 'origin', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
 const H = { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
@@ -124,22 +125,33 @@ const DESP_SCHEMA = { type: 'OBJECT', properties: {
   data: { type: 'STRING', description: 'AAAA-MM-DD; vazio se não for dito (use vazio para hoje)' },
   transcricao: { type: 'STRING', description: 'se veio áudio, o que foi dito, palavra por palavra; senão vazio' } },
   required: ['entendeu', 'valor', 'categoria', 'descricao', 'data', 'transcricao'] };
-async function geminiDespesa(key, hoje, texto, mime, b64) {
+async function geminiDespesa(key, hoje, texto, mime, b64, forcar) {
   const parts = [{ text: 'Você anota despesas de plantões de vendas de uma incorporadora (almoço, café da manhã, janta, água, lanche, aluguel do sítio/chácara, combustível, material). Hoje é ' + hoje + ' (AAAA-MM-DD). Interprete a mensagem, o áudio (transcreva) ou a foto do comprovante e preencha os campos em português do Brasil. Em comprovante, use o valor TOTAL pago. Não invente: se o valor não estiver claro, valor=null. Se não houver despesa, entendeu=false.' }];
   if (texto) parts.push({ text: 'Mensagem: ' + texto });
   if (b64) parts.push({ inlineData: { mimeType: mime, data: b64 } });
   let ultimo = 'sem resposta';
-  for (const m of MODELS) {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA } })
-    });
+  const t0 = Date.now();
+  const lista = forcar && MODELS_DESP.includes(forcar) ? [forcar] : MODELS_DESP;
+  for (const m of lista) {
+    // sem "raciocínio" extra: é só transcrever e preencher 4 campos, e isso corta vários segundos
+    const tc = m.includes('gemini-3') ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
+    let r = null;
+    for (const cfg of [{ ...tc }, null]) {
+      const gc = { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA, maxOutputTokens: 400 };
+      if (cfg) gc.thinkingConfig = cfg;
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: gc })
+      });
+      if (r.status !== 400) break;
+    }
     if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
     if (!r.ok) { ultimo = m + ' ' + r.status; continue }
     const j = await r.json();
     const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.map(p => p.text || '').join('');
     if (!t) { ultimo = m + ' vazio'; continue }
-    return JSON.parse(t);
+    const o = JSON.parse(t); o.modelo = m; o.ms = Date.now() - t0;
+    return o;
   }
   throw new Error(ultimo);
 }
@@ -164,11 +176,15 @@ async function geminiGen(key, prompt) {
 export async function handler(event) {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: CORS, body: '' };
   if (event.httpMethod !== 'POST') return out(405, { erro: 'método' });
-  const GK = await chaveGemini();
-  if (!GK) return out(200, { semChave: true, resposta: 'A assistente ainda não foi ativada: falta o advisor colar a chave do Gemini em Configurações.' });
   const tk = (event.headers.authorization || event.headers.Authorization || '').replace(/^Bearer\s+/i, '');
+  // chave, login e perfil em paralelo (antes eram um depois do outro)
+  const pGK = chaveGemini();
+  const pU = tk ? sb('/auth/v1/user', tk).catch(() => null) : null;
+  const pPf = tk ? sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null) : null;
+  const GK = await pGK;
+  if (!GK) return out(200, { semChave: true, resposta: 'A assistente ainda não foi ativada: falta o advisor colar a chave do Gemini em Configurações.' });
   if (!tk) return out(401, { erro: 'login' });
-  let u; try { const r = await sb('/auth/v1/user', tk); if (!r.ok) return out(401, { erro: 'login' }); u = await r.json() } catch (_) { return out(502, { erro: 'rede' }) }
+  let u; try { const r = await pU; if (!r) return out(502, { erro: 'rede' }); if (!r.ok) return out(401, { erro: 'login' }); u = await r.json() } catch (_) { return out(502, { erro: 'rede' }) }
   if (!u || !u.id) return out(401, { erro: 'login' });
   let body; try { body = JSON.parse(event.body || '{}') } catch (_) { return out(400, { erro: 'json' }) }
   if (body.despesa) {
@@ -179,10 +195,10 @@ export async function handler(event) {
     if (LL.length >= 20) return out(429, { erro: 'limite' });
     LL.push(ag); uso.set('d' + u.id, LL);
     try {
-      const pf = await sb('/rest/v1/rpc/cp_perfil', tk, { method: 'POST', body: '{}' }).then(r => r.json()).catch(() => null);
+      const pf = await pPf;
       if (!['dono', 'admin', 'gerente'].includes(String(pf))) return out(403, { erro: 'acesso' });
       const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-      const r = await geminiDespesa(GK, hoje, texto, mime, b64);
+      const r = await geminiDespesa(GK, hoje, texto, mime, b64, String(dp.modelo || ''));
       return out(200, { despesa: r });
     } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
   }
