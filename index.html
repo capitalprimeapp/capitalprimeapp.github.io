@@ -1596,7 +1596,12 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 #viewDesp [hidden]{display:none!important}
 .dp-f{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:13px;color:var(--muted)}.dp-f textarea,.dp-f input,.dp-f select{font:inherit;font-size:15px;color:var(--ink,inherit);width:100%;box-sizing:border-box}
 .dp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-b{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);font:inherit;font-size:14px;cursor:pointer;color:inherit}
-.dp-b.rec{background:#fbe9e7;border-color:#c0392b;color:#8d1d12}.dp-btns .primary{margin-left:auto}
+.dp-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding:12px 20px;font-weight:600;transition:transform .12s,background .12s}
+.dp-hold.rec{background:#c0392b;border-color:#c0392b;color:#fff;transform:scale(1.06);animation:dpPulse 1.1s ease-in-out infinite}
+.dp-hold.rec.cancel{background:#6b6b6b;border-color:#6b6b6b;animation:none}
+@keyframes dpPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:0 0 0 12px rgba(192,57,43,0)}}
+@media (prefers-reduced-motion:reduce){.dp-hold.rec{animation:none}}
+.dp-b.rec:not(.dp-hold){background:#fbe9e7;border-color:#c0392b;color:#8d1d12}.dp-btns .primary{margin-left:auto}
 .dp-prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.dp-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--accent-soft)}.dp-chip img{width:28px;height:28px;border-radius:6px;object-fit:cover}.dp-chip button{border:0;background:none;cursor:pointer;font-size:14px;padding:0 2px;color:var(--muted)}
 .dp-conf h3{margin:0 0 10px}.dp-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dp-ac{display:flex;gap:8px;margin-top:12px}.dp-ac .primary{flex:1}
 .dp-filt{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 12px}.dp-filt label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
@@ -1935,7 +1940,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
     <section class="dcard dp-comp" id="dpComposer" hidden>
       <label class="dp-f" for="dpTxt"><span>O que você gastou?</span><textarea id="dpTxt" rows="2" maxlength="600" placeholder="Ex.: gastei R$ 120 no mercado com o café da manhã"></textarea></label>
       <div class="dp-btns">
-        <button type="button" id="dpMic" class="dp-b"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Gravar áudio</span></button>
+        <button type="button" id="dpMic" class="dp-b dp-hold" aria-label="Segure para gravar o áudio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Segure para falar</span></button>
         <label class="dp-b" for="dpFile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Foto do comprovante</span></label>
         <input type="file" id="dpFile" accept="image/*" hidden aria-label="Foto do comprovante">
         <button type="button" id="dpSend" class="primary">Lançar</button>
@@ -4826,7 +4831,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.6.0 (08/12/2026)';
+const APP_VER='3.6.1 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -5279,7 +5284,7 @@ function dpFabUpd(){const f=$('dpFab');if(!f)return;f.hidden=!(dpWrite()&&!$('ta
 (function(){const f=document.getElementById('dpFab');if(f)f.addEventListener('click',()=>{showTab('desp');window.scrollTo({top:0});setTimeout(()=>{const m=$('dpMic');if(m)m.focus()},150)})})();
 function dpInit(){if(dpOn||!dbh)return;dpOn=true;
   dbh.collection('despesas').onSnapshot(snap=>{DESP=snap.docs.map(x=>({id:x.id,...x.data()}));renderDesp()},()=>dpMsg('Não consegui carregar as despesas agora.'));
-  $('dpSend').addEventListener('click',dpSend);$('dpMic').addEventListener('click',dpMic);
+  $('dpSend').addEventListener('click',dpSend);dpMicBind();
   $('dpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)dpSetFile(f)});
   $('dpTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();dpSend()}});
   $('dpMes').addEventListener('change',()=>{dpMes=$('dpMes').value;renderDesp()});$('dpWho').addEventListener('change',()=>{dpWho=$('dpWho').value;renderDesp()})}
@@ -5303,15 +5308,31 @@ async function dpWav(blob){const AC=window.AudioContext||window.webkitAudioConte
   W(0,'RIFF');dv.setUint32(4,36+d.length*2,true);W(8,'WAVE');W(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,d.length*2,true);
   for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]));dv.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true)}
   return {buf:dv.buffer,seg:Math.round(au.duration)}}
-async function dpMic(){const b=$('dpMic');
-  if(dpRec){dpRec.stop();return}
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){dpMsg('Este aparelho não grava áudio aqui. Digite a mensagem.');return}
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){dpMsg('Libere o microfone para gravar o áudio.');return}
-  const ch=[],mr=new MediaRecorder(st);let tm=null;dpRec=mr;
+let dpHold=false,dpTick=null;
+function dpMicBind(){const b=$('dpMic');let x0=0;
+  const rel=(e,cancel)=>{if(!dpHold)return;dpHold=false;try{b.releasePointerCapture(e.pointerId)}catch(_){}dpMicStop(cancel)};
+  b.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;e.preventDefault();x0=e.clientX;try{b.setPointerCapture(e.pointerId)}catch(_){}dpHold=true;dpMicStart()});
+  b.addEventListener('pointermove',e=>{if(dpHold)b.classList.toggle('cancel',x0-e.clientX>70)});
+  b.addEventListener('pointerup',e=>rel(e,x0-e.clientX>70));
+  b.addEventListener('pointercancel',e=>rel(e,true));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();dpHold=true;dpMicStart()}});
+  b.addEventListener('keyup',e=>{if((e.key===' '||e.key==='Enter')&&dpHold){e.preventDefault();dpHold=false;dpMicStop(false)}});
+  b.addEventListener('blur',()=>{if(dpHold){dpHold=false;dpMicStop(true)}})}
+async function dpMicStart(){const b=$('dpMic');if(dpRec||dpBusy)return;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){dpHold=false;dpMsg('Este aparelho não grava áudio aqui. Digite a mensagem.');return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){dpHold=false;dpMsg('Libere o microfone para gravar o áudio.');return}
+  if(!dpHold){st.getTracks().forEach(t=>t.stop());dpMsg('Segure o botão enquanto fala e solte para lançar.');return}
+  const ch=[],mr=new MediaRecorder(st);let t0=Date.now();dpRec=mr;mr._cancel=false;
   mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  mr.onstop=async()=>{clearTimeout(tm);st.getTracks().forEach(t=>t.stop());dpRec=null;b.classList.remove('rec');b.querySelector('span').textContent='Gravar áudio';
+  mr.onstop=async()=>{clearInterval(dpTick);st.getTracks().forEach(t=>t.stop());dpRec=null;b.classList.remove('rec','cancel');b.querySelector('span').textContent='Segure para falar';
+    const ms=Date.now()-t0;if(mr._cancel){dpMsg('Gravação cancelada.');return}
+    if(ms<700){dpMsg('Segure o botão enquanto fala e solte para lançar.');return}
     try{const w=await dpWav(new Blob(ch,{type:mr.mimeType||'audio/webm'}));if(w.seg<1){dpMsg('Áudio muito curto. Tente de novo.');return}dpAud={b64:dpB64(w.buf),mime:'audio/wav',seg:w.seg};dpMsg('');dpPrev();dpSend()}catch(e){dpMsg('Não consegui processar o áudio. Digite a mensagem.')}};
-  mr.start();b.classList.add('rec');b.querySelector('span').textContent='Parar gravação';dpMsg('Gravando… fale o que gastou e toque em Parar.');tm=setTimeout(()=>{if(dpRec)dpRec.stop()},60000)}
+  mr.start();if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
+  b.classList.add('rec');const sp=b.querySelector('span'),tk=()=>{const s=Math.floor((Date.now()-t0)/1000);sp.textContent='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};tk();dpTick=setInterval(()=>{tk();if(Date.now()-t0>=60000&&dpRec){dpHold=false;dpMicStop(false)}},250);
+  dpMsg('Fale o que gastou e solte para lançar. Arraste para a esquerda para cancelar.')}
+function dpMicStop(cancel){if(dpRec&&dpRec.state!=='inactive'){dpRec._cancel=!!cancel;dpRec.stop()}}
 async function dpImg(file){let bm;try{bm=await createImageBitmap(file)}catch(e){throw new Error('formato')}
   const k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!blob)throw new Error('formato');return {blob,b64:c.toDataURL('image/jpeg',.85).split(',')[1]}}
