@@ -1955,7 +1955,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
     </section>
     <section class="dcard dp-conf" id="dpConf" hidden aria-live="polite"></section>
     <p class="hint" id="dpMsg" aria-live="polite" style="margin:8px 0"></p>
-    <div class="dp-filt"><label>Mês <select id="dpMes"></select></label><label hidden>Quem lançou <select id="dpWho"></select></label></div>
+    <div class="dp-filt"><label>Mês <select id="dpMes"></select></label><label hidden>Quem lançou <select id="dpWho"></select></label><button type="button" id="dpXls" class="dp-b" style="margin-left:auto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span>Baixar planilha</span></button></div>
     <div class="kpis" id="dpKpis"></div>
     <div class="dcard" id="dpDiaCard" style="margin-top:14px" hidden><h3 id="dpDiaT">Gasto por plantão</h3><div class="dp-scroll" id="dpDia"></div></div>
     <div class="dcard" id="dpCatsCard" style="margin-top:14px" hidden><h3>Por categoria</h3><div class="dp-catw"><div id="dpDonut" class="dp-donut"></div><div id="dpCats" class="dp-cats"></div></div></div>
@@ -4839,7 +4839,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.7.0 (08/12/2026)';
+const APP_VER='3.8.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -5292,7 +5292,7 @@ function dpFabUpd(){const f=$('dpFab');if(!f)return;f.hidden=!((DIR||PERF==='dir
 (function(){const f=document.getElementById('dpFab');if(f)f.addEventListener('click',()=>{showTab('desp');window.scrollTo({top:0});setTimeout(()=>{const m=$('dpMic');if(m)m.focus()},150)})})();
 function dpInit(){if(dpOn||!dbh)return;dpOn=true;
   dbh.collection('despesas').onSnapshot(snap=>{DESP=snap.docs.map(x=>({id:x.id,...x.data()}));renderDesp()},()=>dpMsg('Não consegui carregar as despesas agora.'));
-  $('dpSend').addEventListener('click',dpSend);dpMicBind();
+  $('dpSend').addEventListener('click',dpSend);dpMicBind();$('dpXls').addEventListener('click',dpXls);
   $('dpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)dpSetFile(f)});
   $('dpTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();dpSend()}});
   $('dpMes').addEventListener('change',()=>{dpMes=$('dpMes').value;renderDesp()});$('dpWho').addEventListener('change',()=>{dpWho=$('dpWho').value;renderDesp()})}
@@ -5418,6 +5418,86 @@ function dpChartCat(by,tot){const box=$('dpDonut');box.textContent='';const es=O
 function dpChartQuem(L){const card=$('dpQuemCard'),box=$('dpQuem');box.textContent='';const G={};for(const x of L){const n=x.nome||'—';G[n]=(G[n]||0)+(+x.valor||0)}
   const es=Object.entries(G).sort((a,b)=>b[1]-a[1]);card.hidden=!(dpAll()&&es.length>1);if(card.hidden)return;const tot=es.reduce((a,[,v])=>a+v,0);
   es.forEach(([n,v])=>{const row=elx('div','dp-cr');row.append(elx('span',null,n),elx('span',null,money(Math.round(v*100)/100)+' · '+Math.round(v/tot*100)+'%'));const bar=elx('i');bar.style.width=Math.max(3,v/tot*100)+'%';const bw=elx('div','dp-bar');bw.appendChild(bar);const wr=elx('div','dp-cw');wr.append(row,bw);box.appendChild(wr)})}
+
+/* Planilha de despesas (.xlsx) feita aqui mesmo, sem biblioteca: formatada e com fórmulas (v3.8) */
+const xlEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const xlC=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+const xlSer=s=>{const[y,m,d]=String(s).split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)+25569};
+function xlSheet(rows,o){o=o||{};let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  x+='<sheetViews><sheetView workbookViewId="0" showGridLines="0">'+(o.freeze?'<pane ySplit="'+o.freeze+'" topLeftCell="A'+(o.freeze+1)+'" activePane="bottomLeft" state="frozen"/>':'')+'</sheetView></sheetViews>';
+  if(o.cols)x+='<cols>'+o.cols.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>';
+  x+='<sheetData>';rows.forEach((r,ri)=>{if(!r||!r.length){return}x+='<row r="'+(ri+1)+'">';r.forEach((c,ci)=>{if(c==null||c==='')return;if(typeof c!=='object')c={v:c};const ref=xlC(ci)+(ri+1),s=c.s?' s="'+c.s+'"':'';
+    if(c.f)x+='<c r="'+ref+'"'+s+'><f>'+xlEsc(c.f)+'</f><v>'+(+c.v||0)+'</v></c>';
+    else if(typeof c.v==='number')x+='<c r="'+ref+'"'+s+'><v>'+c.v+'</v></c>';
+    else x+='<c r="'+ref+'"'+s+' t="inlineStr"><is><t xml:space="preserve">'+xlEsc(c.v)+'</t></is></c>'});x+='</row>'});
+  x+='</sheetData>';if(o.filter)x+='<autoFilter ref="'+o.filter+'"/>';return x+'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/></worksheet>'}
+const xlStyles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\\ #,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="mmmm\\ yyyy"/></numFmts>'
+ +'<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF7A5A1E"/><name val="Calibri"/></font></fonts>'
+ +'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFB8862F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4EAD5"/><bgColor indexed="64"/></patternFill></fill></fills>'
+ +'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FFB8862F"/></top><bottom/><diagonal/></border></borders>'
+ +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">'
+ +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'                                   /*0 normal*/
+ +'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' /*1 cabeçalho*/
+ +'<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'            /*2 R$*/
+ +'<xf numFmtId="164" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>' /*3 R$ total*/
+ +'<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>' /*4 data*/
+ +'<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'                      /*5 título*/
+ +'<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>' /*6 rótulo total*/
+ +'<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>' /*7 mês*/
+ +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'                      /*8 negrito*/
+ +'<xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf>' /*9 inteiro*/
+ +'<xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf>' /*10 %*/
+ +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function xlZip(files){const enc=new TextEncoder(),T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  const parts=[],cen=[];let off=0;const u16=v=>[v&255,v>>>8&255],u32=v=>[v&255,v>>>8&255,v>>>16&255,v>>>24&255];
+  for(const[n,d]of files){const nb=enc.encode(n),db=typeof d==='string'?enc.encode(d):d,cr=crc(db);
+    const lh=Uint8Array.from([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(cr),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,db);cen.push(Uint8Array.from([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(cr),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);off+=lh.length+nb.length+db.length}
+  let cl=0;for(const c of cen)cl+=c.length;parts.push(...cen,Uint8Array.from([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0]));return new Blob(parts,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function dpXlsBuild(L,hoje){const R2=x=>Math.round(x*100)/100,nome='\'Lançamentos\'',cats=[...DESP_CATS];for(const x of L){const c=x.categoria||'Outros';if(!cats.includes(c))cats.push(c)}
+  const dt=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)},monS=s=>{const d=dt(s),w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return fmtD(d)},mesS=s=>String(s).slice(0,7)+'-01';
+  const A=[...L].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x.data||''))).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.criadoEm||'').localeCompare(String(a.criadoEm||'')));
+  const n=A.length,last=Math.max(n+1,2),rg=c=>nome+'!$'+c+'$2:$'+c+'$'+last;
+  /* Lançamentos */
+  const lan=[[{v:'Data',s:1},{v:'O que foi',s:1},{v:'Categoria',s:1},{v:'Valor',s:1},{v:'Quem lançou',s:1},{v:'Como lançou',s:1},{v:'Comprovante',s:1},{v:'Semana começa em',s:1},{v:'Mês',s:1}]];
+  for(const x of A){lan.push([{v:xlSer(x.data),s:4},x.descricao||'Despesa',x.categoria||'Outros',{v:R2(+x.valor||0),s:2},x.nome||'',x.origem==='audio'?'Áudio':x.origem==='foto'?'Foto':'Texto',x.arq&&x.arq.id?'Sim':'Não',{v:xlSer(monS(x.data)),s:4},{v:xlSer(mesS(x.data)),s:7}])}
+  const sum=(f)=>R2(A.filter(f).reduce((a,x)=>a+(+x.valor||0),0));
+  /* períodos */
+  const sw=monS(hoje),sm=mesS(hoje),swE=(()=>{const d=dt(sw);d.setDate(d.getDate()+6);return fmtD(d)})();
+  const em=A.length?1:0;
+  /* Resumo */
+  const rs=[[{v:'Despesas dos plantões · Capital Prime',s:5}],[{v:'Gerado em '+dmyS(hoje)+'. Os valores abaixo são fórmulas: se você editar a aba Lançamentos, eles se atualizam.'}],[],
+   [{v:'Período',s:1},{v:'Lançamentos',s:1},{v:'Total gasto',s:1}],
+   [{v:'Esta semana ('+dmyS(sw).slice(0,5)+' a '+dmyS(swE).slice(0,5)+')'},{v:A.filter(x=>monS(x.data)===sw).length,f:'COUNTIFS('+rg('H')+','+xlSer(sw)+')',s:9},{v:sum(x=>monS(x.data)===sw),f:'SUMIFS('+rg('D')+','+rg('H')+','+xlSer(sw)+')',s:2}],
+   [{v:'Este mês ('+MESES[+sm.slice(5,7)-1]+' de '+sm.slice(0,4)+')'},{v:A.filter(x=>mesS(x.data)===sm).length,f:'COUNTIFS('+rg('I')+','+xlSer(sm)+')',s:9},{v:sum(x=>mesS(x.data)===sm),f:'SUMIFS('+rg('D')+','+rg('I')+','+xlSer(sm)+')',s:2}],
+   [{v:'Total geral',s:6},{v:n,f:'COUNT('+rg('A')+')',s:6},{v:sum(()=>true),f:'SUM('+rg('D')+')',s:3}],[],
+   [{v:'Por categoria',s:1},{v:'Esta semana',s:1},{v:'Este mês',s:1},{v:'Total geral',s:1},{v:'% do total',s:1}]];
+  const c0=rs.length+1,tg=sum(()=>true);
+  cats.forEach((c,i)=>{const r=c0+i;rs.push([{v:c},{v:sum(x=>(x.categoria||'Outros')===c&&monS(x.data)===sw),f:'SUMIFS('+rg('D')+','+rg('C')+',$A'+r+','+rg('H')+','+xlSer(sw)+')',s:2},{v:sum(x=>(x.categoria||'Outros')===c&&mesS(x.data)===sm),f:'SUMIFS('+rg('D')+','+rg('C')+',$A'+r+','+rg('I')+','+xlSer(sm)+')',s:2},{v:sum(x=>(x.categoria||'Outros')===c),f:'SUMIFS('+rg('D')+','+rg('C')+',$A'+r+')',s:2},{v:tg?sum(x=>(x.categoria||'Outros')===c)/tg:0,f:'IF($D$'+(c0+cats.length)+'=0,0,D'+r+'/$D$'+(c0+cats.length)+')',s:10}])});
+  const ct=c0+cats.length;rs.push([{v:'Total',s:6},{v:sum(x=>monS(x.data)===sw),f:'SUM(B'+c0+':B'+(ct-1)+')',s:3},{v:sum(x=>mesS(x.data)===sm),f:'SUM(C'+c0+':C'+(ct-1)+')',s:3},{v:tg,f:'SUM(D'+c0+':D'+(ct-1)+')',s:3},{v:tg?1:0,f:'SUM(E'+c0+':E'+(ct-1)+')',s:10}]);
+  /* Por semana / Por mês */
+  const mkPer=(key,col,fmtS,rotulo)=>{const ks=[...new Set(A.map(x=>key(x.data)))].sort().reverse();const rows=[[{v:rotulo,s:1},...(rotulo==='Semana começa em'?[{v:'Termina em',s:1}]:[]),{v:'Lançamentos',s:1},{v:'Total',s:1},...cats.map(c=>({v:c,s:1}))]];
+    const o=rotulo==='Semana começa em'?1:0,cl=i=>xlC(i);
+    ks.forEach((k,i)=>{const r=i+2,row=[{v:xlSer(k),s:fmtS}];if(o){const e=dt(k);e.setDate(e.getDate()+6);row.push({v:xlSer(fmtD(e)),f:'A'+r+'+6',s:4})}
+      row.push({v:A.filter(x=>key(x.data)===k).length,f:'COUNTIFS('+rg(col)+',$A'+r+')',s:9},{v:sum(x=>key(x.data)===k),f:'SUMIFS('+rg('D')+','+rg(col)+',$A'+r+')',s:2});
+      cats.forEach(c=>row.push({v:sum(x=>key(x.data)===k&&(x.categoria||'Outros')===c),f:'SUMIFS('+rg('D')+','+rg(col)+',$A'+r+','+rg('C')+','+cl(row.length)+'$1)',s:2}));rows.push(row)});
+    const tr=ks.length+2,tot=[{v:'Total',s:6}];if(o)tot.push({v:'',s:6});for(let j=o+1;j<=o+2+cats.length;j++){const col=cl(j);tot.push({v:j===o+1?n:0,f:'SUM('+col+'2:'+col+(tr-1)+')',s:j===o+1?6:3})}
+    // valores em cache dos totais
+    tot.forEach((c,j)=>{if(j>o&&c.f){c.v=j===o+1?n:j===o+2?tg:sum(x=>(x.categoria||'Outros')===cats[j-o-3])}});
+    if(ks.length)rows.push(tot);return rows};
+  const sem=mkPer(monS,'H',4,'Semana começa em'),mes=mkPer(mesS,'I',7,'Mês');
+  const W=[['xl/worksheets/sheet1.xml',xlSheet(rs,{cols:[34,16,16,16,12]})],['xl/worksheets/sheet2.xml',xlSheet(sem,{cols:[18,14,13,15,...cats.map(()=>17)],freeze:1})],['xl/worksheets/sheet3.xml',xlSheet(mes,{cols:[18,13,15,...cats.map(()=>17)],freeze:1})],['xl/worksheets/sheet4.xml',xlSheet(lan,{cols:[13,38,24,14,18,13,13,17,18],freeze:1,filter:'A1:I'+last})]];
+  const nm=['Resumo','Por semana','Por mês','Lançamentos'];
+  const ct0='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+nm.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>'+nm.map((s,i)=>'<sheet name="'+s+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="3" hidden="1">\'Lançamentos\'!$A$1:$I$'+last+'</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+  const wr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+nm.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const rr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  return xlZip([['[Content_Types].xml',ct0],['_rels/.rels',rr],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',wr],['xl/styles.xml',xlStyles],...W])}
+async function dpXls(){const L=DESP.filter(x=>!dpAll()||!dpWho||x.nome===dpWho);if(!L.length){dpMsg('Ainda não há despesas para gerar a planilha.');return}
+  try{const hoje=fmtD(new Date()),blob=dpXlsBuild(L,hoje),name='Despesas dos plantoes '+hoje+'.xlsx';let D=null;try{D=await claude.use('downloads')}catch(_){}
+    if(D)await D.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())});else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    dpMsg('Planilha pronta: '+name)}catch(e){dpMsg('Não consegui gerar a planilha agora.')}}
 function renderDesp(){try{renderFinDesp()}catch(_){}if($('viewDesp').hidden)return;
   const w=dpWrite();$('dpComposer').hidden=!w;$('dpSub').textContent=w?'Escreva, segure o microfone para falar ou fotografe o comprovante. Ao soltar o áudio ou escolher a foto, a despesa já é lançada.':'Despesas dos plantões (almoço, água, aluguel do sítio e outras).';
   const mset=new Set(DESP.map(x=>String(x.data||'').slice(0,7)).filter(Boolean));mset.add(curMonth());const ms=[...mset].sort().reverse();
