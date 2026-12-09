@@ -1593,6 +1593,12 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
  .fpm>span.r{flex-direction:column;align-items:flex-start;gap:1px}.fpm>span.r::before{font-size:10.5px}}
 
 /* Despesas do plantão (v3.6) */
+.dp-scroll{overflow-x:auto;padding-bottom:4px}.dp-scroll svg{display:block;min-width:100%}
+.dp-ct{fill:var(--muted);font:11px/1 var(--font,system-ui)}.dp-cv{fill:currentColor;font:600 11px/1 var(--font,system-ui)}
+.dp-catw{display:flex;gap:22px;flex-wrap:wrap;align-items:center}.dp-donut{flex:none}.dp-cats{flex:1;min-width:220px}
+.dp-sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.dp-cr span:first-child{display:flex;align-items:center}
+
 #viewDesp [hidden]{display:none!important}
 .dp-f{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:13px;color:var(--muted)}.dp-f textarea,.dp-f input,.dp-f select{font:inherit;font-size:15px;color:var(--ink,inherit);width:100%;box-sizing:border-box}
 .dp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-b{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);font:inherit;font-size:14px;cursor:pointer;color:inherit}
@@ -1951,7 +1957,9 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
     <p class="hint" id="dpMsg" aria-live="polite" style="margin:8px 0"></p>
     <div class="dp-filt"><label>Mês <select id="dpMes"></select></label><label hidden>Quem lançou <select id="dpWho"></select></label></div>
     <div class="kpis" id="dpKpis"></div>
-    <div class="dcard" id="dpCatsCard" style="margin-top:14px" hidden><h3>Por categoria</h3><div id="dpCats"></div></div>
+    <div class="dcard" id="dpDiaCard" style="margin-top:14px" hidden><h3 id="dpDiaT">Gasto por plantão</h3><div class="dp-scroll" id="dpDia"></div></div>
+    <div class="dcard" id="dpCatsCard" style="margin-top:14px" hidden><h3>Por categoria</h3><div class="dp-catw"><div id="dpDonut" class="dp-donut"></div><div id="dpCats" class="dp-cats"></div></div></div>
+    <div class="dcard" id="dpQuemCard" style="margin-top:14px" hidden><h3>Por quem lançou</h3><div id="dpQuem"></div></div>
     <div class="dp-list" id="dpList" style="margin-top:14px"></div>
   </div>
   <div id="viewEq" hidden>
@@ -4831,7 +4839,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.6.1 (08/12/2026)';
+const APP_VER='3.7.0 (08/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -5277,10 +5285,10 @@ function startApp(){if(appOn)return;appOn=true;try{aiInit()}catch(e){}try{initRa
 /* ===== Despesas do plantão (v3.6): o Diretor manda texto, foto do comprovante ou áudio ===== */
 const DESP_CATS=['Alimentação','Água e bebidas','Aluguel do sítio','Combustível e transporte','Material e estrutura','Outros'];
 let DESP=[],dpOn=false,dpFile=null,dpAud=null,dpRec=null,dpDraft=null,dpBusy=false,dpMes='',dpWho='';
-const dpWrite=()=>DIR||PERF==='diretor';
+const dpWrite=()=>DIR||PERF==='diretor'||isOwnerV||PERF==='admin';/* Diretor e Advisors lançam; cada um só apaga o que o banco permite */
 const dpAll=()=>isOwnerV||PERF==='admin';/* Advisor vê as de todos; o Diretor só as dele */
 function dpMsg(t){const m=$('dpMsg');if(m)m.textContent=t||''}
-function dpFabUpd(){const f=$('dpFab');if(!f)return;f.hidden=!(dpWrite()&&!$('tabs').hidden&&curTab!=='desp')}
+function dpFabUpd(){const f=$('dpFab');if(!f)return;f.hidden=!((DIR||PERF==='diretor')&&!isOwnerV&&PERF!=='admin'&&!$('tabs').hidden&&curTab!=='desp')}
 (function(){const f=document.getElementById('dpFab');if(f)f.addEventListener('click',()=>{showTab('desp');window.scrollTo({top:0});setTimeout(()=>{const m=$('dpMic');if(m)m.focus()},150)})})();
 function dpInit(){if(dpOn||!dbh)return;dpOn=true;
   dbh.collection('despesas').onSnapshot(snap=>{DESP=snap.docs.map(x=>({id:x.id,...x.data()}));renderDesp()},()=>dpMsg('Não consegui carregar as despesas agora.'));
@@ -5384,8 +5392,34 @@ function renderFinDesp(){const c=$('finDespCard');if(!c)return;const okd=fullOK(
   const by={};for(const x of mes)by[x.categoria||'Outros']=R2((by[x.categoria||'Outros']||0)+(+x.valor||0));
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);if(top.length)B.appendChild(elx('p','hint','Neste mês: '+top.map(([k,v])=>k+' '+money(v)).join(' · ')+'.'));
   const bt=elx('button',null,'Abrir despesas');bt.type='button';bt.style.marginTop='8px';bt.addEventListener('click',()=>showTab('desp'));B.appendChild(bt)}
+
+const DP_COR=['#c9973f','#4f8f7a','#6a8fd1','#b86a8a','#8f7ac9','#9aa0a6'];
+function dpSvg(w,h){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+w+' '+h);s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('role','img');return s}
+function dpE(p,n,a,tx){const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;p.appendChild(e);return e}
+const dpShort=v=>v>=10000?Math.round(v/1000)+' mil':v>=1000?(v/1000).toFixed(1).replace('.',',')+' mil':String(Math.round(v));
+function dpChartDia(L){const card=$('dpDiaCard'),box=$('dpDia');box.textContent='';card.hidden=!L.length;if(!L.length)return;
+  const mes=dpMes==='all',G={};for(const x of L){const k=mes?String(x.data||'').slice(0,7):String(x.data||'');if(!k)continue;G[k]=(G[k]||0)+(+x.valor||0)}
+  const ks=Object.keys(G).sort();$('dpDiaT').textContent=mes?'Gasto por mês':'Gasto por plantão (dia)';
+  const bw=44,gap=14,pl=8,pt=22,ch=130,W=Math.max(300,pl*2+ks.length*(bw+gap)-gap),H=pt+ch+24,mx=Math.max(...ks.map(k=>G[k]),1);
+  const s=dpSvg(W,H);s.setAttribute('aria-label',$('dpDiaT').textContent);
+  dpE(s,'line',{x1:0,x2:W,y1:pt+ch,y2:pt+ch,stroke:'var(--line)'});
+  ks.forEach((k,i)=>{const v=Math.round(G[k]*100)/100,h=Math.max(3,v/mx*ch),x=pl+i*(bw+gap),y=pt+ch-h;
+    const r=dpE(s,'rect',{x,y,width:bw,height:h,rx:6,fill:DP_COR[0]});dpE(r,'title',{},(mes?k.slice(5)+'/'+k.slice(0,4):dmyS(k))+': '+money(v));
+    dpE(s,'text',{x:x+bw/2,y:y-6,'text-anchor':'middle',class:'dp-cv'},dpShort(v));
+    const lb=mes?(MESES[+k.slice(5,7)-1]||'').slice(0,3)+'/'+k.slice(2,4):k.slice(8,10)+'/'+k.slice(5,7);
+    dpE(s,'text',{x:x+bw/2,y:pt+ch+16,'text-anchor':'middle',class:'dp-ct'},lb)});
+  box.appendChild(s)}
+function dpChartCat(by,tot){const box=$('dpDonut');box.textContent='';const es=Object.entries(by).sort((a,b)=>b[1]-a[1]);if(!es.length||!(tot>0))return;
+  const S=150,c=S/2,r=54,sw=26,C=2*Math.PI*r,s=dpSvg(S,S);s.setAttribute('aria-label','Gastos por categoria');
+  dpE(s,'circle',{cx:c,cy:c,r,fill:'none',stroke:'var(--line)','stroke-width':sw});let off=0;
+  es.forEach(([k,v],i)=>{const f=v/tot,len=f*C,el=dpE(s,'circle',{cx:c,cy:c,r,fill:'none',stroke:DP_COR[i%DP_COR.length],'stroke-width':sw,'stroke-dasharray':len+' '+(C-len),'stroke-dashoffset':-off,transform:'rotate(-90 '+c+' '+c+')'});dpE(el,'title',{},k+': '+money(v)+' ('+Math.round(f*100)+'%)');off+=len});
+  dpE(s,'text',{x:c,y:c-2,'text-anchor':'middle',class:'dp-cv'},dpShort(tot));dpE(s,'text',{x:c,y:c+13,'text-anchor':'middle',class:'dp-ct'},'total');
+  box.appendChild(s)}
+function dpChartQuem(L){const card=$('dpQuemCard'),box=$('dpQuem');box.textContent='';const G={};for(const x of L){const n=x.nome||'—';G[n]=(G[n]||0)+(+x.valor||0)}
+  const es=Object.entries(G).sort((a,b)=>b[1]-a[1]);card.hidden=!(dpAll()&&es.length>1);if(card.hidden)return;const tot=es.reduce((a,[,v])=>a+v,0);
+  es.forEach(([n,v])=>{const row=elx('div','dp-cr');row.append(elx('span',null,n),elx('span',null,money(Math.round(v*100)/100)+' · '+Math.round(v/tot*100)+'%'));const bar=elx('i');bar.style.width=Math.max(3,v/tot*100)+'%';const bw=elx('div','dp-bar');bw.appendChild(bar);const wr=elx('div','dp-cw');wr.append(row,bw);box.appendChild(wr)})}
 function renderDesp(){try{renderFinDesp()}catch(_){}if($('viewDesp').hidden)return;
-  const w=dpWrite();$('dpComposer').hidden=!w;$('dpSub').textContent=w?'Escreva, grave um áudio ou fotografe o comprovante. Ao parar o áudio ou escolher a foto, a despesa já é lançada.':'Despesas lançadas pelo Diretor nos plantões (almoço, água, aluguel do sítio e outras).';
+  const w=dpWrite();$('dpComposer').hidden=!w;$('dpSub').textContent=w?'Escreva, segure o microfone para falar ou fotografe o comprovante. Ao soltar o áudio ou escolher a foto, a despesa já é lançada.':'Despesas dos plantões (almoço, água, aluguel do sítio e outras).';
   const mset=new Set(DESP.map(x=>String(x.data||'').slice(0,7)).filter(Boolean));mset.add(curMonth());const ms=[...mset].sort().reverse();
   const sm=$('dpMes');if(!dpMes||!mset.has(dpMes))dpMes=curMonth();sm.textContent='';{const o=document.createElement('option');o.value='all';o.textContent='Todos os meses';sm.appendChild(o)}for(const m of ms){const [y,mm]=m.split('-');const o=document.createElement('option');o.value=m;o.textContent=MESES[+mm-1]+' de '+y;sm.appendChild(o)}sm.value=dpMes;
   const sw=$('dpWho');sw.parentNode.hidden=!dpAll();if(dpAll()){const nm=[...new Set(DESP.map(x=>x.nome).filter(Boolean))];sw.textContent='';{const o=document.createElement('option');o.value='';o.textContent='Todos';sw.appendChild(o)}for(const n of nm){const o=document.createElement('option');o.value=n;o.textContent=n;sw.appendChild(o)}sw.value=nm.includes(dpWho)?dpWho:'';dpWho=sw.value}
@@ -5394,8 +5428,8 @@ function renderDesp(){try{renderFinDesp()}catch(_){}if($('viewDesp').hidden)retu
   const K=$('dpKpis');K.textContent='';const kp=(l,n,s)=>{const d=elx('div','kpi');d.append(elx('div','l',l),elx('div','n',n),elx('div','s',s));return d};
   const by={};for(const x of L)by[x.categoria||'Outros']=R2((by[x.categoria||'Outros']||0)+(+x.valor||0));const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
   K.append(kp(dpMes==='all'?'Total gasto':'Gasto no mês',nf.format(tot),L.length+' lançamento'+(L.length===1?'':'s')),kp('Maior categoria',top?top[0]:'—',top?money(top[1]):'sem lançamentos'));
-  const C=$('dpCats');C.textContent='';for(const [c,v] of Object.entries(by).sort((a,b)=>b[1]-a[1])){const row=elx('div','dp-cr');row.append(elx('span',null,c),elx('span',null,money(v)));const bar=elx('i');bar.style.width=(tot?Math.max(3,v/tot*100):0)+'%';const bw=elx('div','dp-bar');bw.appendChild(bar);const wr=elx('div','dp-cw');wr.append(row,bw);C.appendChild(wr)}
-  $('dpCatsCard').hidden=!L.length;
+  const C=$('dpCats');C.textContent='';let ci=0;for(const [c,v] of Object.entries(by).sort((a,b)=>b[1]-a[1])){const row=elx('div','dp-cr');const lbl=elx('span');const sw=elx('i','dp-sw');sw.style.background=DP_COR[ci++%DP_COR.length];lbl.append(sw,c);row.append(lbl,elx('span',null,money(v)+' · '+Math.round(tot?v/tot*100:0)+'%'));const bar=elx('i');bar.style.width=(tot?Math.max(3,v/tot*100):0)+'%';const bw=elx('div','dp-bar');bw.appendChild(bar);const wr=elx('div','dp-cw');wr.append(row,bw);C.appendChild(wr)}
+  $('dpCatsCard').hidden=!L.length;try{dpChartDia(L);dpChartCat(by,tot);dpChartQuem(L)}catch(e){}
   const B=$('dpList');B.textContent='';if(!L.length){B.appendChild(elx('p','hint','Nenhuma despesa neste período.'));return}
   for(const x of L){const r=elx('div','rec dp-row');const a=elx('div','dp-main');a.append(elx('b',null,x.descricao||'Despesa'),elx('span','meta',dmyS(x.data)+' · '+(x.categoria||'Outros')+(dpAll()&&x.nome?' · '+x.nome:'')+(x.origem==='audio'?' · por áudio':x.origem==='foto'?' · por foto':'')));
     const bd=elx('div','dp-val');bd.appendChild(elx('b',null,money(+x.valor||0)));

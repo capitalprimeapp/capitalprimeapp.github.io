@@ -6,7 +6,7 @@
 const ENV = k => (typeof Deno !== 'undefined' ? Deno.env.get(k) : process.env[k]);
 const SB_URL = ENV('SUPABASE_URL') || 'https://vabnfbiclklbbsgekuyb.supabase.co';
 const SB_KEY = 'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU';
-const MODELS_DESP = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.7-flash'];
+const MODELS_DESP = ['gemini-3.1-flash-lite', 'gemini-3.7-flash']; // o lite responde em ~1s; o 3.7 só entra se o lite falhar
 const MODELS = (ENV('GEMINI_MODEL') ? [ENV('GEMINI_MODEL')] : []).concat(['gemini-3.7-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite']);
 const CORS = { 'access-control-allow-origin': 'https://capitalprimeapp.github.io', 'vary': 'origin', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
 const H = { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
