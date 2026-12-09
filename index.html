@@ -1698,6 +1698,9 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 .cm-sm .pg-btn{margin-left:0;flex:none}
 @media (max-width:640px){.cm-sm{flex-wrap:wrap;gap:10px 12px}.cm-id{flex:1 1 120px}.cm-v{order:3;align-items:flex-start;text-align:left;flex:1 1 55%}.cm-sm .pg-btn{order:4;margin-left:auto}}
 .pgrow{border-radius:16px;padding:12px 14px}
+.pg-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.pg-k{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}.pg-k span{font-size:11px;color:var(--muted);letter-spacing:.04em}.pg-k b{font-size:14.5px;font-variant-numeric:tabular-nums}.pg-k.ok b{color:var(--ok)}.pg-k.due{border-color:color-mix(in srgb,var(--gold) 60%,var(--line));background:var(--accent-soft)}.pg-k.due b{color:var(--accent)}
+.pg-reg{display:flex;gap:8px;margin:4px 0 12px}.pg-reg input{flex:1;min-width:0}.pg-hist{margin:0 0 10px;font-size:13px}.pg-hr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--ok)}.pg-hr .pg-chg{margin:0}.pg-done{color:var(--ok);font-weight:600;margin:4px 0 12px}
+.cm-m.ok{color:var(--ok)}
 .pgc{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;margin-top:8px;background:var(--card,transparent)}.pgc-top{display:flex;gap:10px;align-items:center;margin-bottom:6px}.pgc-top span{display:block}.pgc-v{font-weight:700;font-size:16px;margin:2px 0 8px}.pgd>summary{min-height:44px}</style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -4527,23 +4530,32 @@ function commEvents(p,r){
   if(p.tipo==='socio'){const b=baseOf(p,r),sh=socShare(r),vd=socVend(p,r),ev=[...splitEv(b,{...r,forma:'x'}),...(sh?splitEv(sh,r):[]),...(vd?splitEv(vd,r):[])],m={};for(const e of ev)m[e.ym]=Math.round(((m[e.ym]||0)+e.amt)*100)/100;return Object.keys(m).sort().map(ym=>({ym,amt:m[ym]}))}
   return splitEv(commOf(p,r),{...r,forma:'x'})}
 
+let PAGOS=[];const paidOf=(p,ym)=>Math.round(PAGOS.filter(x=>x.pid===p.id&&x.ym===ym).reduce((a,x)=>a+(+x.valor||0),0)*100)/100;
 function pagIds(){return [...new Set([...USERS.map(u=>u.id),...Object.keys(PERFIS),...Object.keys(PAG)])]}
 function pagNm(id){return (PERFIS[id]||{}).nome||(USERS.find(u=>u.id===id)||{}).nome||''}
 function pagFind(p){const nome=typeof p==='string'?p:p.nome;if(p&&p.uid==='none')return null;if(p&&p.uid&&pagIds().includes(p.uid))return p.uid;const n=normN(nome);if(!n)return null;const ids=pagIds().filter(id=>pagNm(id));
   let m=ids.filter(id=>normN(pagNm(id))===n);if(m.length===1)return m[0];
   m=ids.filter(id=>{const q=normN(pagNm(id));return q.startsWith(n+' ')||n.startsWith(q+' ')});if(m.length===1)return m[0];return null}
 
-function pagOpen(p,valorMes,valorTot){const old=document.getElementById('pgOv');if(old)old.remove();
+function pagOpen(p,valorMes,ym){const old=document.getElementById('pgOv');if(old)old.remove();
   const ov=elx('div','pg-ov');ov.id='pgOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');const box=elx('div','pg-box');ov.appendChild(box);
-  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);ov.addEventListener('click',e=>{if(e.target===ov)close()});
-  const draw=()=>{box.textContent='';const hd=elx('div','pg-hd');hd.append(elx('h3',null,'Pagar '+p.nome));const x=elx('button','pg-x','✕');x.type='button';x.setAttribute('aria-label','Fechar');x.addEventListener('click',close);hd.appendChild(x);box.appendChild(hd);
+  const close=()=>{ov.remove();window.__pgRedraw=null;document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  const R2=x=>Math.round(x*100)/100;
+  const draw=()=>{const keepY=box.scrollTop;box.textContent='';const hd=elx('div','pg-hd');hd.append(elx('h3',null,'Pagar '+p.nome));const x=elx('button','pg-x','✕');x.type='button';x.setAttribute('aria-label','Fechar');x.addEventListener('click',close);hd.appendChild(x);box.appendChild(hd);
     const uid=pagFind(p);
     if(!uid){box.appendChild(elx('p','hint','Não achei esta pessoa na equipe pelo nome. Escolha quem é para puxar os dados de pagamento (fica salvo):'));const sel=document.createElement('select');sel.setAttribute('aria-label','Quem é '+p.nome);const o0=document.createElement('option');o0.value='';o0.textContent='Escolher pessoa da equipe…';sel.appendChild(o0);for(const id of pagIds().filter(pagNm).sort((a,b)=>pagNm(a).localeCompare(pagNm(b)))){const o=document.createElement('option');o.value=id;o.textContent=pagNm(id);sel.appendChild(o)}
       sel.addEventListener('change',async()=>{if(!sel.value)return;p.uid=sel.value;if(p.id)try{await dbh.doc('comm_people/'+p.id).update({uid:sel.value})}catch(e){}draw()});box.appendChild(sel);return}
-    if(valorMes!=null)box.appendChild(elx('div','pg-amt','A pagar: '+money(valorMes||0)));
+    if(valorMes!=null&&p.id){const paid=paidOf(p,ym),pend=Math.max(0,R2(valorMes-paid));
+      const sm=elx('div','pg-sum');for(const [l,v,c] of [['Comissão do mês',valorMes,''],['Já recebeu',paid,paid>0?'ok':''],['A pagar',pend,pend>0?'due':'']]){const d=elx('div','pg-k'+(c?' '+c:''));d.append(elx('span',null,l),elx('b',null,money(v)));sm.appendChild(d)}box.appendChild(sm);
+      const mine=PAGOS.filter(x=>x.pid===p.id&&x.ym===ym).sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+      if(mine.length){const ul=elx('div','pg-hist');for(const x of mine){const r=elx('div','pg-hr');r.append(elx('span',null,'Pago '+money(+x.valor||0)+' em '+dmyS(x.data)));const u=elx('button','pg-chg','Desfazer');u.type='button';u.addEventListener('click',async()=>{if(!await okDlg('Desfazer o pagamento de '+money(+x.valor||0)+' para '+p.nome+'?','Desfazer'))return;try{await dbh.doc('comm_people/'+x.id).delete()}catch(e){}});r.appendChild(u);ul.appendChild(r)}box.appendChild(ul)}
+      if(pend>0){const row=elx('div','pg-reg');const inp=document.createElement('input');inp.inputMode='decimal';inp.value=num2(pend);inp.setAttribute('aria-label','Valor pago');const b=elx('button','primary','Marcar como pago');b.type='button';
+        b.addEventListener('click',async()=>{const v=parseMoney(inp.value);if(isNaN(v)||v<=0){inp.focus();return}b.disabled=true;try{await dbh.collection('comm_people').doc().set({tipo:'pago',pid:p.id,nome:p.nome,ym,valor:R2(v),data:fmtD(new Date())})}catch(e){b.disabled=false;$('cMsg').textContent='Não consegui registrar o pagamento agora.'}});
+        row.append(inp,b);box.appendChild(elx('p','hint','Depois de pagar no seu banco, registre aqui. Pode ser o valor todo ou parte dele.'));box.appendChild(row)}
+      else box.appendChild(elx('p','pg-done','✓ Tudo pago neste mês'))}
     box.appendChild(pagCard(uid,p.nome,null));
-    const ch=elx('button','pg-chg','Esta não é a pessoa certa? Trocar');ch.type='button';ch.addEventListener('click',async()=>{p.uid='none';if(p.id)try{await dbh.doc('comm_people/'+p.id).update({uid:'none'})}catch(e){}draw()});if(p.id)box.appendChild(ch)};
-  draw();document.body.appendChild(ov)}
+    const ch=elx('button','pg-chg','Esta não é a pessoa certa? Trocar');ch.type='button';ch.addEventListener('click',async()=>{p.uid='none';if(p.id)try{await dbh.doc('comm_people/'+p.id).update({uid:'none'})}catch(e){}draw()});if(p.id)box.appendChild(ch);box.scrollTop=keepY};
+  window.__pgRedraw=draw;draw();document.body.appendChild(ov)}
 const PIXT={cpf:'CPF',celular:'Celular',email:'E-mail',aleatoria:'Chave aleatória'};
 function pagCard(uid,nome,valor){const pg=PAG[uid]||{};const c=elx('div','pgc');
   if(!pg.pix&&!pg.cpf&&!pg.banco){c.appendChild(elx('p','hint','Ainda não preencheu os dados de recebimento (Meu perfil → Dados para recebimento).'));return c}
@@ -4559,7 +4571,7 @@ function renderPagTeam(box){const ids=pagIds().filter(id=>pagNm(id)&&(PERFIS[id]
   for(const id of ids){const pg=PAG[id]||{},pr=PERFIS[id]||{};const r=elx('div','rec pgrow');
     const im=document.createElement('img');im.alt='';im.src=okFoto(pr.foto)?pr.foto:avInit(pagNm(id));im.className='eq-av';
     const t=elx('div','pgrow-t');t.append(elx('b',null,pagNm(id)),elx('span','meta',pg.pix?'Pix: '+pg.pix:(pg.banco||pg.cpf)?'Dados parciais':'Ainda sem dados de pagamento'));
-    const bd=pg.banco?bancoBadge(pg.banco,22):null;const bt=elx('button','pg-btn pg-ghost','Ver dados');bt.type='button';bt.addEventListener('click',()=>pagOpen({nome:pagNm(id),uid:id,id:null},null,null));
+    const bd=pg.banco?bancoBadge(pg.banco,22):null;const bt=elx('button','pg-btn pg-ghost','Ver dados');bt.type='button';bt.addEventListener('click',()=>pagOpen({nome:pagNm(id),uid:id,id:null},null,''));
     r.append(im,t);if(bd)r.appendChild(bd);r.appendChild(bt);box.appendChild(r)}}
 function renderComm(){if(!fullOK())return;MISS=new Set();const mes=$('cMes').value||curMonth(),only=$('cSt').value==='assinado';
   const ok=RECS.filter(r=>r.status==='Assinado'||(!only&&r.status==='Gerado'));
@@ -4572,7 +4584,7 @@ function renderComm(){if(!fullOK())return;MISS=new Set();const mes=$('cMes').val
     for(const x of rows){const d=document.createElement('details');d.className='rec';d.style.display='block';
       const sm=document.createElement('summary');sm.className='cm-sm';sm.style.cssText='cursor:pointer';
       d.className='rec cm-card';const uid0=pagFind(x.p),pr0=uid0?(PERFIS[uid0]||{}):{};const av=document.createElement('img');av.alt='';av.className='cm-av';av.src=okFoto(pr0.foto)?pr0.foto:avInit(x.p.nome);const l=document.createElement('b');l.textContent=x.p.nome;l.className='cm-n';const r1=document.createElement('span');r1.className='num cm-v';
-      {const a1=document.createElement('span');a1.className='cm-m'+(x.mTot>0?' on':'');a1.textContent=money(x.mTot);const a2=document.createElement('span');a2.className='cm-s';a2.textContent=x.mTot>0?'a pagar · '+x.inM.length+' venda'+(x.inM.length===1?'':'s')+' no mês':'nada a pagar neste mês';r1.append(a1,a2)}const nb=document.createElement('div');nb.className='cm-id';nb.append(l,elx('span','cm-t',({vendedor:'Vendedor',anunciante:'Anunciante',gerente:'Gerente',socio:'Sócio'})[x.p.tipo]||''));const pb0=elx('button','pg-btn','Pagar');pb0.type='button';pb0.setAttribute('aria-label','Pagar '+x.p.nome);pb0.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pagOpen(x.p,x.mTot,x.tot)});sm.append(av,nb,r1,pb0);d.appendChild(sm);
+      {const paid=paidOf(x.p,mes),pend=Math.max(0,Math.round((x.mTot-paid)*100)/100);x.pend=pend;const a1=document.createElement('span');a1.className='cm-m'+(pend>0?' on':paid>0?' ok':'');a1.textContent=pend>0?money(pend):(paid>0?'Pago':money(0));const a2=document.createElement('span');a2.className='cm-s';a2.textContent=(pend>0?'a pagar · '+x.inM.length+' venda'+(x.inM.length===1?'':'s')+' no mês':(paid>0?'tudo pago neste mês':'nada a pagar neste mês'))+(paid>0?' · já recebeu '+money(paid):'');r1.append(a1,a2)}const nb=document.createElement('div');nb.className='cm-id';nb.append(l,elx('span','cm-t',({vendedor:'Vendedor',anunciante:'Anunciante',gerente:'Gerente',socio:'Sócio'})[x.p.tipo]||''));const pb0=elx('button','pg-btn','Pagar');pb0.type='button';pb0.setAttribute('aria-label','Pagar '+x.p.nome);pb0.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pagOpen(x.p,x.mTot,mes)});sm.append(av,nb,r1,pb0);d.appendChild(sm);
       const ul=document.createElement('div');ul.className='meta';ul.style.marginTop='8px';
       ul.textContent=x.mine.length?x.mine.sort((a,b)=>String(b.dataAss||'').localeCompare(String(a.dataAss||''))).map(r=>`Un. ${r.unidade||'?'} · ${r.nome||'?'} · ${r.dataAss?dmy(r.dataAss):'sem data'}${x.p.tipo==='vendedor'?` · ${r.origemCliente==='proprio'?'cliente próprio':'cliente da empresa'}${rateOf(r)!=null?' '+String(rateOf(r)).replace('.',',')+'%':''}`:x.p.tipo==='socio'?` · ${String(x.p.valor||0).replace('.',',')}%${sellers(r).includes(normN(x.p.nome))&&rateOf(r)!=null?' + vendedor '+String(rateOf(r)).replace('.',',')+'%'+(sellers(r).length>1?' ÷ '+sellers(r).length:''):''}${r.origemCliente==='proprio'?'':' + comissão de anúncio ('+String(rateOf(r)==null?'?':rateOf(r)).replace('.',',')+'% ÷ '+(PEOPLE.filter(q=>q.tipo==='socio').length||1)+')'}`:''} · ${money(commOf(x.p,r))}${(()=>{const ev=commEvents(x.p,r);return ev.length>1?` em ${ev.length}x (${ev.map(e=>e.ym.slice(5)+'/'+e.ym.slice(0,4)+' '+money(e.amt)).join(', ')})`:''})()}`).join('\n'):'Nenhuma venda contada.';ul.style.whiteSpace='pre-line';d.appendChild(ul);box.appendChild(d)}
     if(tipo==='socio')return;const miss=new Set(ok.flatMap(r=>tipo==='vendedor'?sellers(r):tipo==='gerente'?nameList(r.gerente):[String(r[tipo]||'').trim()]).filter(n=>n&&!known.has(tipo+'|'+normN(n))));
@@ -4959,7 +4971,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.11.1 (09/12/2026)';
+const APP_VER='3.12.0 (09/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -5380,7 +5392,7 @@ function initEq(){if(eqInit)return;eqInit=true;
   add.addEventListener('click',async()=>{if(!eqSel)return;try{await dbh.collection('usuarios').doc(eqSel).set({perfil:$('eqP').value,ativo:true,em:Date.now()});$('eqMsg').textContent='Pessoa adicionada. Ela já pode entrar no sistema com o e-mail e a senha dela.';eqSel=null;add.disabled=true;q.value='';R.textContent=''}catch(e){$('eqMsg').textContent='Não consegui salvar agora.'}})}
 let fullOn=false;
 function initFull(){if(fullOn||!dbh)return;fullOn=true;initHist();initDoc();initAg();
-  dbh.collection('comm_people').onSnapshot(snap=>{const all=snap.docs.map(x=>({id:x.id,...x.data()}));const tx=all.find(x=>x.id==='taxas');RATES=(tx&&tx.rates)?{empresa:{...(tx.rates.empresa||{})},proprio:{...(tx.rates.proprio||{})}}:{empresa:{},proprio:{}};PEOPLE=all.filter(x=>x.id!=='taxas'&&x.tipo!=='taxas');fillLists();renderDash();if(!$('viewComm').hidden)renderComm()},e=>{$('cMsg').textContent='Não consegui carregar o cadastro agora.'})}
+  dbh.collection('comm_people').onSnapshot(snap=>{const all=snap.docs.map(x=>({id:x.id,...x.data()}));const tx=all.find(x=>x.id==='taxas');RATES=(tx&&tx.rates)?{empresa:{...(tx.rates.empresa||{})},proprio:{...(tx.rates.proprio||{})}}:{empresa:{},proprio:{}};PEOPLE=all.filter(x=>x.id!=='taxas'&&x.tipo!=='taxas'&&x.tipo!=='pago');PAGOS=all.filter(x=>x.tipo==='pago');fillLists();renderDash();if(!$('viewComm').hidden)renderComm();if(window.__pgRedraw&&document.getElementById('pgOv'))window.__pgRedraw()},e=>{$('cMsg').textContent='Não consegui carregar o cadastro agora.'})}
 async function initComm(){try{const u=await claude.use('user');UNS=u;if(!u||!(await u.isOwner()))return}catch(e){return}
   isOwnerV=true;$('tabEmp').hidden=false;$('tabPix').hidden=false;$('tabDesp').hidden=false;$('tabComm').hidden=false;$('tabHist').hidden=false;$('tabAg').hidden=false;$('tabRol').hidden=false;$('tabDoc').hidden=false;$('tabFin').hidden=false;$('tabEq').hidden=false;initEq();initFull()}
 deskSetup();
