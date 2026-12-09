@@ -156,6 +156,32 @@ async function geminiDespesa(key, hoje, texto, mime, b64, forcar) {
   throw new Error(ultimo);
 }
 
+const TRANS_SCHEMA = { type: 'OBJECT', properties: { texto: { type: 'STRING', description: 'o que foi dito, fiel ao áudio, com pontuação; vazio se não houver fala' } }, required: ['texto'] };
+async function geminiTranscrever(key, mime, b64) {
+  const parts = [{ text: 'Transcreva fielmente, em português do Brasil, o que a pessoa diz no áudio (observações sobre visitas de clientes a um plantão de vendas de lotes). Use pontuação normal. Não resuma, não invente e não comente. Se não houver fala compreensível, devolva texto vazio.' }, { inlineData: { mimeType: mime, data: b64 } }];
+  let ultimo = 'sem resposta';
+  for (const m of MODELS_DESP) {
+    const tc = m.includes('gemini-3') ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
+    let r = null;
+    for (const cfg of [{ ...tc }, null]) {
+      const gc = { temperature: 0, responseMimeType: 'application/json', responseSchema: TRANS_SCHEMA, maxOutputTokens: 1200 };
+      if (cfg) gc.thinkingConfig = cfg;
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: gc })
+      });
+      if (r.status !== 400) break;
+    }
+    if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
+    if (!r.ok) { ultimo = m + ' ' + r.status; continue }
+    const j = await r.json();
+    const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts.map(p => p.text || '').join('');
+    if (!t) { ultimo = m + ' vazio'; continue }
+    return String(JSON.parse(t).texto || '').trim().slice(0, 1500);
+  }
+  throw new Error(ultimo);
+}
+
 async function geminiGen(key, prompt) {
   let ultimo = 'sem resposta';
   for (const m of MODELS) {
@@ -187,6 +213,18 @@ export async function handler(event) {
   let u; try { const r = await pU; if (!r) return out(502, { erro: 'rede' }); if (!r.ok) return out(401, { erro: 'login' }); u = await r.json() } catch (_) { return out(502, { erro: 'rede' }) }
   if (!u || !u.id) return out(401, { erro: 'login' });
   let body; try { body = JSON.parse(event.body || '{}') } catch (_) { return out(400, { erro: 'json' }) }
+  if (body.transcrever) {
+    const tr = body.transcrever, mime = String(tr.mime || ''), b64 = String(tr.b64 || '');
+    if (!/^audio\/(wav|x-wav|mpeg|mp3|ogg|aac|flac)$/.test(mime) || b64.length < 100 || b64.length > 3500000) return out(400, { erro: 'arquivo' });
+    const ag = Date.now(), LL = (uso.get('t' + u.id) || []).filter(t => ag - t < 60000);
+    if (LL.length >= 20) return out(429, { erro: 'limite' });
+    LL.push(ag); uso.set('t' + u.id, LL);
+    try {
+      const pf = await pPf;
+      if (!['dono', 'admin', 'gerente', 'atendimento'].includes(String(pf))) return out(403, { erro: 'acesso' });
+      return out(200, { texto: await geminiTranscrever(GK, mime, b64) });
+    } catch (e) { return out(e.code === 429 ? 429 : 200, { erro: e.code === 429 ? 'limite' : 'ia', diag: String(e.message || e).slice(0, 80) }) }
+  }
   if (body.despesa) {
     const dp = body.despesa, texto = String(dp.texto || '').slice(0, 1500), mime = String(dp.mime || ''), b64 = String(dp.b64 || '');
     if (b64 && (!/^(image\/(jpeg|png|webp)|audio\/(wav|x-wav|mpeg|mp3|ogg|aac|flac))$/.test(mime) || b64.length < 100 || b64.length > 3500000)) return out(400, { erro: 'arquivo' });
