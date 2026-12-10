@@ -600,7 +600,8 @@ button.att:hover{background:var(--accent-soft)}button.att span:last-child{color:
 #repNav,#repPer{display:inline-flex;gap:6px;align-items:center}#vSat,#g3Seg [data-m="sat"]{display:none!important}
 .empg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
 .empc{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:16px;cursor:pointer;color:var(--fg);font:inherit}.empc:hover{border-color:var(--gold)}
-.empc h3{margin:0 0 4px;font-size:17px}.empc .em{color:var(--muted);font-size:13px;margin:2px 0}.empst{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.empc h3{margin:0 0 4px;font-size:17px}.empc .em{color:var(--muted);font-size:13px;margin:2px 0}.empc.ec2{padding:0!important;overflow:hidden;display:flex;flex-direction:column}.ec2 .ecv{position:relative;height:178px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--accent-soft),var(--surface-2,var(--bg)))}.ec2 .ecv svg.pl{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}.ec2 .ecv .empst{position:absolute;top:10px;left:10px;z-index:2;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}.ec2 .ini{width:86px;height:86px;border-radius:22px;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;letter-spacing:.02em;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}.ec2 .ebd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px;flex:1}.ec2 .ebd h3{margin:0}.ec2 .epct{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}.ec2 .epct b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}.ec2 .epct b small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}.ec2 .epct span{font-size:13px;color:var(--muted)}.ec2 .ebar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:var(--line);margin:9px 0 8px}.ec2 .ebar i{display:block;height:100%}.ec2 .efoot{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}.ec2 .efoot b{color:var(--fg);font-weight:700}.ec2 .egau{display:grid;justify-items:center;gap:2px;margin-top:6px}.ec2 .egau b{font-size:24px;line-height:1}.ec2 .egau small{color:var(--muted);font-size:12px}.ec2 .epill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin-top:8px;align-self:center}.ec2 .epill:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--muted)}.ec2 .elg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}.ec2 .elg span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.empst{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .empd{background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:18px;margin-top:10px}.empd h4{margin:16px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.empd p{margin:0;white-space:pre-wrap;line-height:1.5}
 .empk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}.empk div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.empk small{display:block;color:var(--muted)}.empk b{font-size:18px}
 #repNav[hidden],#repPer[hidden]{display:none}
@@ -2761,7 +2762,7 @@ async function finDel(id,qid){if(!await okDlg('Remover este recebimento?'))retur
 /* ===== Empreendimentos ===== */
 let EMPD={},EMPSEL=null;
 const EMP_STATUS=['Em breve','Em lançamento','Em vendas','Concluído'];
-const EMP_FIELDS=[['nome','Nome do empreendimento','t'],['status','Situação','s'],['cidade','Cidade','t'],['uf','UF','t'],['endereco','Localização','t'],['unidades','Número de unidades','t'],['tamanhos','Tamanhos dos lotes','t'],['lancamento','Início das vendas','t'],['precos','Preços e tabela','a'],['pagamento','Formas de pagamento','a'],['infra','Infraestrutura','a'],['obs','Observações','a']];
+const EMP_FIELDS=[['nome','Nome do empreendimento','t'],['status','Situação','s'],['cidade','Cidade','t'],['uf','UF','t'],['endereco','Localização','t'],['unidades','Número de unidades','t'],['vendidas','Unidades já vendidas (só o número)','t'],['tamanhos','Tamanhos dos lotes','t'],['lancamento','Início das vendas','t'],['precos','Preços e tabela','a'],['pagamento','Formas de pagamento','a'],['infra','Infraestrutura','a'],['obs','Observações','a']];
 const EMP_VA={id:'village-acapulco',fixo:true,nome:'Village Acapulco',status:'Em lançamento',cidade:'Ibiúna',uf:'SP',endereco:'Ibiúna/SP · lotes com frente para o asfalto e lotes dentro do loteamento',unidades:'100 unidades',tamanhos:'De 1.000 m² a 2.133 m² (a maioria com 1.000 m²; também 1.053, 1.400, 1.500 e 2.000 m²)',lancamento:'Vendas em plantões de fim de semana, com visitas agendadas',
   precos:'À vista / entrada (parcelado em 36x ou 48x):\nFrente · 1.000 m²: R$ 70.000 / R$ 25.000\nDentro · 1.000 m²: R$ 35.000 / R$ 15.000\nDentro · 1.400 m²: R$ 45.000 / R$ 20.000\nDentro · 1.500 m²: R$ 50.000 / R$ 20.000\nFrente · 2.000 m²: R$ 100.000 / R$ 35.000\nDentro · 2.000 m²: R$ 75.000 / R$ 25.000',
   pagamento:'À vista; ou entrada + parcelas (total parcelado = valor à vista + R$ 5.000 por ano de prazo, com reajuste anual pelo IPCA). "À vista parcelado": entrada de 50% ou mais (no lote de R$ 35 mil, entrada mínima de R$ 20.000) e saldo em até 15x sem juros. A entrada pode ser parcelada em até 5x.',
@@ -2769,15 +2770,41 @@ const EMP_VA={id:'village-acapulco',fixo:true,nome:'Village Acapulco',status:'Em
 const empAll=()=>{const out=[{...EMP_VA,...(EMPD['village-acapulco']||{}),id:'village-acapulco',fixo:true}];for(const [id,d] of Object.entries(EMPD)){if(id==='village-acapulco')continue;out.push({...d,id})}return out};
 const canEmp=()=>isOwnerV||PERF==='admin';
 function empStats(){let v=0;for(let n=1;n<=100;n++)if(unitStatus(n))v++;return {v,d:100-v}}
+const EMP_COL={sold:'#d0312d',res:'#d9a400',free:'#2f9d6a'};
+function empVA(){let sold=0,res=0,free=0,vS=0,vF=0;for(let n=1;n<=100;n++){const st=unitStatus(n),c=catFor(String(n),locOf(n)),pr=c&&c.known?c.base:0;if(st==='Reservada'){res++;vF+=pr}else if(st){sold++;vS+=pr}else{free++;vF+=pr}}return {sold,res,free,vS,vF,tot:100}}
+const moneyC=v=>v>=1e6?'R$ '+(v/1e6).toFixed(1).replace('.',',')+' mi':v>=1e3?'R$ '+Math.round(v/1e3)+' mil':'R$ '+Math.round(v);
+function empThumb(){const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','pl');sv.setAttribute('viewBox','0 0 '+LOTES.w+' '+LOTES.h);sv.setAttribute('preserveAspectRatio','xMidYMid meet');sv.setAttribute('aria-hidden','true');
+  for(let n=1;n<=100;n++){const L=LOTES.u[n];if(!L)continue;const st=unitStatus(n),p=document.createElementNS(NS,'polygon');p.setAttribute('points',L.p);p.setAttribute('fill',st==='Reservada'?EMP_COL.res:st?EMP_COL.sold:EMP_COL.free);p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','1.4');p.setAttribute('stroke-linejoin','round');sv.appendChild(p)}return sv}
+function empGauge(pct,cor){const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 120 68');sv.setAttribute('width','150');sv.setAttribute('aria-hidden','true');const r=50,cx=60,cy=60,L=Math.PI*r;
+  const mk=(d,c,dash)=>{const x=document.createElementNS(NS,'path');x.setAttribute('d',d);x.setAttribute('fill','none');x.setAttribute('stroke',c);x.setAttribute('stroke-width','11');x.setAttribute('stroke-linecap','round');if(dash)x.setAttribute('stroke-dasharray',dash);return x};
+  const d='M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy;sv.appendChild(mk(d,'var(--line)'));if(pct>0)sv.appendChild(mk(d,cor,(L*Math.min(1,pct/100)).toFixed(1)+' '+(L+10).toFixed(1)));return sv}
+const EMP_TINT=['#8c2f2f','#1f7a5c','#8a6d1f','#2f62c9','#7b3fa8','#c2418a','#1f9d8a'];
+const empTint=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return EMP_TINT[h%EMP_TINT.length]};
+const empIni=nm=>String(nm||'?').split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
 function renderEmp(){const B=$('empBox');if(!B)return;B.textContent='';const L=empAll();
   if(EMPSEL){const e=L.find(x=>x.id===EMPSEL);if(e){empDetail(B,e);return}EMPSEL=null}
   const hd=elx('div');hd.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';const h=elx('h2',null,'Empreendimentos');h.style.margin='0';hd.appendChild(h);hd.appendChild(elx('span','grow'));hd.lastChild.style.flex='1';
   if(canEmp()){const nb=elx('button','primary','+ Novo empreendimento');nb.type='button';nb.addEventListener('click',()=>empForm(null));hd.appendChild(nb)}
   B.appendChild(hd);B.appendChild(elx('p','hint','Toque em um empreendimento para ver todas as informações.'));
   const grid=elx('div','empg');
-  for(const e of L){const c=elx('button','empc');c.type='button';c.append(elx('span','empst',e.status||'—'),elx('h3',null,e.nome||'Sem nome'),elx('div','em',[e.cidade,e.uf].filter(Boolean).join('/')),elx('div','em',[e.unidades,e.tamanhos&&e.tamanhos.split(' (')[0]].filter(Boolean).join(' · ')));
-    if(e.id==='village-acapulco'){const s=empStats();c.appendChild(elx('div','em',s.v+' vendida'+(s.v===1?'':'s')+' · '+s.d+' disponíve'+(s.d===1?'l':'is')))}
-    c.addEventListener('click',()=>{EMPSEL=e.id;renderEmp();window.scrollTo({top:0})});grid.appendChild(c)}
+  for(const e of L){const c=elx('div','empc ec2');c.setAttribute('role','button');c.tabIndex=0;c.style.cursor='pointer';const va=e.id==='village-acapulco';
+    const cv=elx('div','ecv');cv.appendChild(elx('span','empst',e.status||'—'));
+    const loc=[e.cidade,e.uf].filter(Boolean).join('/'),un=(e.unidades||'').trim();
+    let tot=0,sold=0,res=0,free=0,vS=0,vF=0,has=false;
+    if(va){const x=empVA();tot=x.tot;sold=x.sold;res=x.res;free=x.free;vS=x.vS;vF=x.vF;has=true;cv.appendChild(empThumb())}
+    else{const mt=un.match(/\d[\d.]*/);tot=mt?parseInt(mt[0].replace(/\./g,''),10):0;const vv=parseInt(String(e.vendidas||'').replace(/\D/g,''),10);if(tot>0&&!isNaN(vv)){sold=Math.min(vv,tot);free=tot-sold;has=true}
+      const ini=elx('div','ini',empIni(e.nome));ini.style.background=empTint(e.id);cv.appendChild(ini)}
+    const bd=elx('div','ebd');bd.append(elx('h3',null,e.nome||'Sem nome'),elx('div','em',[loc,un].filter(Boolean).join(' · ')));
+    if(has){const pct=tot?Math.round((sold+res)/tot*100):0;
+      if(va){const t=elx('div','epct'),b=elx('b',null,pct+'%');b.appendChild(elx('small',null,'vendido'));t.append(b,elx('span',null,free+' disponíve'+(free===1?'l':'is')));bd.appendChild(t);
+        const br=elx('div','ebar');br.setAttribute('role','img');br.setAttribute('aria-label',sold+' vendidas, '+res+' reservadas, '+free+' disponíveis');for(const [n,k] of [[sold,'sold'],[res,'res'],[free,'free']]){if(!n)continue;const i=document.createElement('i');i.style.cssText='width:'+(n/tot*100)+'%;background:'+EMP_COL[k];i.title=n;br.appendChild(i)}bd.appendChild(br);
+        const ft=elx('div','efoot'),l1=elx('span',null,'Vendido '),b1=elx('b',null,moneyC(vS)),l2=elx('span',null,'Em estoque '),b2=elx('b',null,moneyC(vF));l1.appendChild(b1);l2.appendChild(b2);ft.append(l1,l2);ft.title='Valores à vista da tabela de preços';bd.appendChild(ft);
+        const lg=elx('div','elg');for(const [k,t] of [['sold',sold+' vendidas'],['res',res+' reservadas'],['free',free+' disponíveis']]){const sp=elx('span',null,t);sp.style.setProperty('--c',EMP_COL[k]);lg.appendChild(sp)}bd.appendChild(lg)}
+      else{const g=elx('div','egau');g.appendChild(empGauge(pct,empTint(e.id)));g.appendChild(elx('b',null,pct+'%'));g.appendChild(elx('small',null,'vendido · '+sold+' de '+tot+' unidades'));bd.appendChild(g)}}
+    else if(!va){bd.appendChild(elx('span','epill','Sem dados de vendas'))}
+    if(!va)bd.appendChild(elx('span','epill','Planta em implantação'));
+    c.append(cv,bd);
+    const abre=()=>{EMPSEL=e.id;renderEmp();window.scrollTo({top:0})};c.addEventListener('click',abre);c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();abre()}});grid.appendChild(c)}
   B.appendChild(grid)}
 function empDetail(B,e){const top=elx('div');top.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
   const bk=elx('button',null,'← Voltar');bk.type='button';bk.addEventListener('click',()=>{EMPSEL=null;renderEmp()});top.appendChild(bk);top.appendChild(elx('span','grow'));top.lastChild.style.flex='1';
@@ -5003,7 +5030,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.15.0 (09/12/2026)';
+const APP_VER='3.16.0 (10/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
