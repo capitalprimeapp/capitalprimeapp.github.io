@@ -1658,7 +1658,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 
 #viewDesp [hidden]{display:none!important}
 .dp-f{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:13px;color:var(--muted)}.dp-f textarea,.dp-f input,.dp-f select{font:inherit;font-size:15px;color:var(--ink,inherit);width:100%;box-sizing:border-box}
-.dp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-b{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.dp-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-b{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft);font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--fg)}.dp-b:hover{background:color-mix(in srgb,var(--accent) 22%,var(--accent-soft))}.dp-b[disabled]{opacity:.55;cursor:default}
 .dp-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding:12px 20px;font-weight:600;transition:transform .12s,background .12s}
 .dp-hold.rec{background:#c0392b;border-color:#c0392b;color:#fff;transform:scale(1.06);animation:dpPulse 1.1s ease-in-out infinite}
 .dp-hold.rec.cancel{background:#6b6b6b;border-color:#6b6b6b;animation:none}
@@ -4923,7 +4923,7 @@ async function agSave(){const m=$('agMsg'),pl=parseInt($('agPl').value,10),sel=a
 async function agSetSit(a,s){try{a.situacao=s;if(AG_MOT[s]&&!a.motivo){agFocusId=a.id;setTimeout(()=>{if(agFocusId===a.id)agFocusId=null},2500)}const {id,...rest}=a;await dbh.collection('agendamentos').doc(a.id).set({...rest,situacao:s})}catch(e){$('agMsg').textContent='Não consegui atualizar a situação agora.'}}
 async function agSetMotivo(a,v){v=v.trim().slice(0,400);if(v===(a.motivo||''))return;try{a.motivo=v;const {id,...rest}=a;if(!v)delete rest.motivo;await dbh.collection('agendamentos').doc(a.id).set(rest);$('agMsg').textContent=''}catch(e){$('agMsg').textContent='Não consegui salvar o motivo agora. Tente de novo.'}}
 function okDlg(msg,lab){return new Promise(res=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-  const bx=document.createElement('div');bx.style.cssText='background:var(--card,#fff);color:var(--ink,#111);max-width:420px;width:100%;border-radius:12px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-size:14px';
+  const bx=document.createElement('div');bx.style.cssText='background:var(--surface);color:var(--ink,#111);max-width:420px;width:100%;border-radius:12px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-size:14px';
   const p=document.createElement('p');p.style.cssText='margin:0 0 14px;line-height:1.4';p.textContent=msg;const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:flex-end';
   const done=v=>{ov.remove();document.removeEventListener('keydown',kd,true);res(v)};const kd=e=>{if(e.key==='Escape')done(false)};
   const c=document.createElement('button');c.type='button';c.textContent='Cancelar';c.addEventListener('click',()=>done(false));
@@ -5159,7 +5159,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.17.0 (10/12/2026)';
+const APP_VER='3.17.1 (10/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
