@@ -6,7 +6,7 @@
 const ENV = k => (typeof Deno !== 'undefined' ? Deno.env.get(k) : process.env[k]);
 const SB_URL = ENV('SUPABASE_URL') || 'https://vabnfbiclklbbsgekuyb.supabase.co';
 const SB_KEY = 'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU';
-const MODELS_DESP = ['gemini-3.1-flash-lite', 'gemini-3.7-flash']; // o lite responde em ~1s; o 3.7 só entra se o lite falhar
+const MODELS_DESP = ['gemini-3.1-flash-lite', 'gemini-3.7-flash', 'gemini-2.5-flash']; // o lite responde em ~1s; o 3.7 só entra se o lite falhar
 const MODELS = (ENV('GEMINI_MODEL') ? [ENV('GEMINI_MODEL')] : []).concat(['gemini-3.7-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite']);
 const CORS = { 'access-control-allow-origin': 'https://capitalprimeapp.github.io', 'vary': 'origin', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
 const H = { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
@@ -145,6 +145,7 @@ async function geminiDespesa(key, hoje, texto, mime, b64, forcar) {
       });
       if (r.status !== 400) break;
     }
+    if (r.status === 503 || r.status === 500) { await new Promise(z => setTimeout(z, 600)); r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA, maxOutputTokens: 400 } }) }) }
     if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
     if (!r.ok) { ultimo = m + ' ' + r.status; continue }
     const j = await r.json();

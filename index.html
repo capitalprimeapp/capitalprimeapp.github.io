@@ -5161,7 +5161,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.18.0 (10/12/2026)';
+const APP_VER='3.18.1 (10/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -5675,14 +5675,19 @@ async function dpImg(file){let bm;try{bm=await createImageBitmap(file)}catch(e){
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!blob)throw new Error('formato');return {blob,b64:c.toDataURL('image/jpeg',.85).split(',')[1]}}
 async function dpSend(){if(dpBusy||!dpWrite())return;const txt=$('dpTxt').value.trim();
   if(!txt&&!dpFile&&!dpAud){dpMsg('Escreva o gasto, grave um áudio ou anexe a foto do comprovante.');return}
-  dpBusy=true;$('dpSend').disabled=true;dpMsg('Lendo…');let img=null,r=null,ia=false,why='';
+  dpBusy=true;$('dpSend').disabled=true;dpMsg('Lendo…');let img=null,r=null,ia=false,why='',diag='';
   try{
     if(dpFile)try{img=await dpImg(dpFile)}catch(e){dpMsg('Não consegui abrir essa foto. Tente outra.');return}
     const tk=window.cpToken?await window.cpToken():null;
     if(tk){const corpo={texto:txt};if(dpAud){corpo.mime=dpAud.mime;corpo.b64=dpAud.b64}else if(img){corpo.mime='image/jpeg';corpo.b64=img.b64}
-      try{const rs=await fnCall('ia',{despesa:corpo},tk);let j=null;try{j=await rs.json()}catch(_){}if(j&&j.despesa){r=j.despesa;ia=true}else if(j&&j.semChave)why='chave';else if(j&&(j.erro==='limite'||rs.status===429))why='limite';else if(rs.status===400||rs.status===404)why='antiga';else if(rs.status===401||rs.status===403)why='acesso';else why='falha'}catch(e){why='rede'}}
+      for(let tent=0;tent<2&&!r;tent++){why='';diag='';
+        try{const rs=await fnCall('ia',{despesa:corpo},tk);let j=null;try{j=await rs.json()}catch(_){}if(j&&j.despesa){r=j.despesa;ia=true}else if(j&&j.semChave)why='chave';else if(j&&(j.erro==='limite'||rs.status===429))why='limite';else if(rs.status===400||rs.status===404)why='antiga';else if(rs.status===401||rs.status===403)why='acesso';else{why='falha';diag=(j&&j.diag)||('HTTP '+rs.status)}}catch(e){why='rede'}
+        if(!r&&(why==='falha'||why==='rede')&&tent===0){dpMsg('Lendo de novo…');await new Promise(z=>setTimeout(z,1500))}else break}
+      /* a IA de despesas falhou na foto: tenta a leitura de comprovantes (outra rota, outros modelos) para pelo menos trazer valor e data */
+      if(!r&&img&&!dpAud&&(why==='falha'||why==='antiga'||why==='rede')){try{const rs=await fnCall('ia',{ocr:{mime:'image/jpeg',b64:img.b64}},tk);let j=null;try{j=await rs.json()}catch(_){}const o=j&&j.ocr;
+        if(o&&+o.valor>0){const nm=String(o.recebedor||'').trim();r={entendeu:false,valor:+o.valor,categoria:'Outros',descricao:nm?('Compra - '+nm).slice(0,120):'',data:/^\d{4}-\d{2}-\d{2}$/.test(o.data||'')?o.data:fmtD(new Date()),transcricao:''};ia=true;dpMsg('Li a foto. Confira o valor, o que foi e a data.')}}catch(_){}}}
     if(!r){r=txt?dpParse(txt):{entendeu:false,valor:null,categoria:'Outros',descricao:'',data:fmtD(new Date()),transcricao:''};
-      if(!ia&&(dpAud||img)&&!txt){const M={chave:'A IA ainda não foi ativada: falta colar a chave do Gemini em Configurações (avise o Advisor).',antiga:'A função de IA no Supabase está desatualizada: o Advisor precisa fazer o Deploy da função ia.',limite:'A IA atingiu o limite gratuito por agora. Tente em um minuto.',acesso:'Seu acesso não permite usar a IA.',rede:'Sem conexão com a IA agora.',falha:'A IA não respondeu agora.'};dpMsg((M[why]||M.falha)+' Preencha o valor e a descrição.')}else if(!ia&&why==='limite')dpMsg('A IA atingiu o limite por agora; confira os dados.')}
+      if(!ia&&(dpAud||img)&&!txt){const M={chave:'A IA ainda não foi ativada: falta colar a chave do Gemini em Configurações (avise o Advisor).',antiga:'A função de IA no Supabase está desatualizada: o Advisor precisa fazer o Deploy da função ia.',limite:'A IA atingiu o limite gratuito por agora. Tente em um minuto.',acesso:'Seu acesso não permite usar a IA.',rede:'Sem conexão com a IA agora.',falha:'A IA não respondeu agora'+(diag?' ('+diag+')':'')+'.'};dpMsg((M[why]||M.falha)+' Preencha o valor e a descrição.')}else if(!ia&&why==='limite')dpMsg('A IA atingiu o limite por agora; confira os dados.')}
     dpDraft={r,img,aud:!!dpAud,txt,ia};
     if(r.entendeu&&+r.valor>0){const dd=dpDraft;dpDraft=null;await dpSave(dd,{valor:+r.valor,categoria:r.categoria,descricao:(r.descricao||dd.txt||'Despesa').slice(0,120),data:r.data},true)}
     else{dpConf();if($('dpMsg').textContent==='Lendo…')dpMsg('Não deu para ter certeza do valor. Confira e confirme.')}
