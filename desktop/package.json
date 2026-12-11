@@ -1,0 +1,33 @@
+{
+  "name": "capital-prime",
+  "productName": "Capital Prime",
+  "version": "0.0.0",
+  "description": "Capital Prime - sistema de gestão (versão para computador, funciona sem internet)",
+  "main": "main.js",
+  "author": "Capital Prime",
+  "private": true,
+  "scripts": {
+    "prepare-app": "node scripts/prepare.js",
+    "start": "node scripts/prepare.js && electron .",
+    "dist": "node scripts/prepare.js && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "@supabase/supabase-js": "2.120.0",
+    "pdfjs-dist": "3.11.174",
+    "xlsx": "0.18.5"
+  },
+  "build": {
+    "appId": "br.com.capitalprime.app",
+    "productName": "Capital Prime",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "route.js", "preload.js", "app/**/*", "package.json"],
+    "publish": [{ "provider": "github", "owner": "capitalprimeapp", "repo": "capitalprimeapp.github.io", "releaseType": "release" }],
+    "win": { "target": ["nsis"], "icon": "app/icon-512.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "allowToChangeInstallationDirectory": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Capital Prime", "deleteAppDataOnUninstall": false }
+  }
+}

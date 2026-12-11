@@ -18,7 +18,7 @@ function kv(mode,fn){return idb().then(function(d){return new Promise(function(r
 function cacheKey(c){return (session&&session.user.id)+':'+c}
 function cacheSave(c,m){try{var o={};m.forEach(function(v,k){o[k]=v});kv('readwrite',function(s){return s.put(o,cacheKey(c))}).catch(function(){})}catch(e){}}
 function cacheLoad(c){return kv('readonly',function(s){return s.get(cacheKey(c))}).then(function(o){if(!o)return null;var m=new Map();Object.keys(o).forEach(function(k){m.set(k,o[k])});return m}).catch(function(){return null})}
-function cacheClear(){return kv('readwrite',function(s){return s.clear()}).catch(function(){})}
+function cacheClear(){return kv('readwrite',function(s){var q=s.openCursor();q.onsuccess=function(){var c=q.result;if(!c)return;if(String(c.key).indexOf(':__outbox')<0)c.delete();c.continue()}}).catch(function(){})}
 
 /* ---------- tela de entrada ---------- */
 var ov=null;
@@ -83,6 +83,33 @@ function showNewPassword(){
 function fatal(t){var o=overlay();o.textContent='';var c=css(document.createElement('div'),'max-width:380px;text-align:center');c.appendChild(mk('h1','Capital Prime','font:600 22px sans-serif;margin:0 0 10px'));c.appendChild(mk('p',t,'color:#ff9d8f'));var b=btn('Tentar de novo',true);b.onclick=function(){location.reload()};c.appendChild(b);o.appendChild(c)}
 function entrou(s){session=s;if(ov){ov.remove();ov=null}lockOff();readyRes()}
 
+/* ---------- gravações feitas sem internet: ficam guardadas no aparelho e seguem quando a conexão volta ---------- */
+var outbox=[],obLoaded=false,flushing=false,okToast=null;
+function obKey(){return (session&&session.user.id)+':__outbox'}
+function obSave(){try{kv('readwrite',function(s){return s.put(outbox.slice(),obKey())}).catch(function(){})}catch(e){}}
+async function obLoad(){if(obLoaded||!session)return;try{var o=await kv('readonly',function(s){return s.get(obKey())});outbox=Array.isArray(o)?o:[]}catch(e){outbox=[]}obLoaded=true}
+function applyOp(m,op){if(op.op==='set')m.set(op.id,clone(op.data));else if(op.op==='update')m.set(op.id,Object.assign({},m.get(op.id)||{},clone(op.data)));else if(op.op==='delete')m.delete(op.id)}
+function applyPending(c,m){outbox.forEach(function(op){if(op.c===c)applyOp(m,op)})}
+function isTransient(e){return isNet(e)||(typeof navigator!=='undefined'&&navigator.onLine===false)}
+function toast(t,bad){try{if(okToast)okToast.remove();var e=css(document.createElement('div'),'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99991;padding:10px 16px;border-radius:12px;font:600 13.5px system-ui,sans-serif;color:#fff;background:'+(bad?'#7a2d22':'#2f6b4a')+';box-shadow:0 8px 24px rgba(0,0,0,.3)');e.textContent=t;document.body.appendChild(e);okToast=e;setTimeout(function(){if(okToast===e){e.remove();okToast=null}},5000)}catch(x){}}
+async function sendOp(op){var path=op.c+'/'+op.id,r;
+  if(op.op==='set')r=await sb.from('docs').upsert({path:path,col:op.c,id:op.id,data:op.data});
+  else if(op.op==='update')r=await sb.rpc('doc_merge',{p_path:path,p_col:op.c,p_id:op.id,p_patch:op.data});
+  else r=await sb.from('docs').delete().eq('path',path).select('path');
+  if(r&&r.error)throw r.error}
+async function obFlush(){if(flushing||!sb||!session)return;await obLoad();if(!outbox.length)return;flushing=true;var done=0,fail=0,cols_={};
+  try{while(outbox.length){var op=outbox[0];
+    try{await sendOp(op)}catch(e){if(isTransient(e)){setOnline(false);break}outbox.shift();fail++;cols_[op.c]=1;obSave();continue}
+    outbox.shift();done++;cols_[op.c]=1;obSave()}}
+  finally{flushing=false}
+  bar();if(done||fail){Object.keys(cols_).forEach(refetch)}
+  if(done&&!outbox.length)toast(fail?'Alterações enviadas. '+fail+' não puderam ser salvas (sem permissão).':'Conexão de volta: suas alterações foram enviadas.',!!fail&&!done);
+  else if(fail)toast(fail+' alteração(ões) feitas sem internet não puderam ser salvas (sem permissão).',true)}
+async function writeDoc(op,c,id,data,net){await obLoad();
+  var pending=outbox.some(function(x){return x.c===c&&x.id===id});
+  if(!pending&&navigator.onLine!==false){try{await net();return false}catch(e){if(!isTransient(e))throw e}}
+  outbox.push({op:op,c:c,id:id,data:data===undefined?null:clone(data),ts:Date.now()});obSave();setOnline(false);bar();return true}
+
 /* ---------- banco de dados ---------- */
 var cols={},subs={},loading={},chan=null,wasSub=false,online=true;
 function snapOf(c){var out=[];if(cols[c])cols[c].forEach(function(d,id){out.push({id:id,exists:true,data:function(){return clone(d)}})});return{docs:out,size:out.length,empty:!out.length,forEach:function(f){out.forEach(f)}}}
@@ -90,10 +117,10 @@ function notify(c){(subs[c]?Array.from(subs[c]):[]).forEach(function(f){try{f(sn
 async function fetchCol(c){
   var rows=[],from=0,PG=1000;
   for(;;){var r=await sb.from('docs').select('id,data').eq('col',c).order('path').range(from,from+PG-1);if(r.error)throw r.error;rows=rows.concat(r.data||[]);if(!r.data||r.data.length<PG)break;from+=PG}
-  var m=new Map();rows.forEach(function(x){m.set(x.id,x.data||{})});cols[c]=m;cacheSave(c,m);setOnline(true);return m}
+  var m=new Map();rows.forEach(function(x){m.set(x.id,x.data||{})});applyPending(c,m);cols[c]=m;cacheSave(c,m);setOnline(true);return m}
 function setOnline(v){if(online===v)return;online=v;bar()}
 async function refetch(c){try{await fetchCol(c);notify(c)}catch(e){if(isNet(e))setOnline(false)}}
-function resync(){Object.keys(cols).forEach(refetch)}
+function resync(){obFlush().catch(function(){}).then(function(){Object.keys(cols).forEach(refetch)})}
 function isNet(e){return /Failed to fetch|NetworkError|network|timeout/i.test(String((e&&e.message)||e))}
 function onChange(p){
   var del=p.eventType==='DELETE',row=del?p.old:p.new,path=row&&row.path;if(!path)return;
@@ -108,9 +135,9 @@ function ensureChannel(){
 function permErr(){var e=new Error('permission-denied');e.code='permission-denied';return e}
 function local(c,id,fn){if(!cols[c])return;fn(cols[c]);cacheSave(c,cols[c]);notify(c)}
 function docRef(c,id){var path=c+'/'+id;return{id:id,
-  set:async function(d){var data=clone(d)||{};var r=await sb.from('docs').upsert({path:path,col:c,id:id,data:data});if(r.error)throw r.error;local(c,id,function(m){m.set(id,data)})},
-  update:async function(p){var patch=clone(p)||{};var r=await sb.rpc('doc_merge',{p_path:path,p_col:c,p_id:id,p_patch:patch});if(r.error)throw r.error;local(c,id,function(m){m.set(id,Object.assign({},m.get(id)||{},patch))})},
-  delete:async function(){var r=await sb.from('docs').delete().eq('path',path).select('path');if(r.error)throw r.error;if(!r.data||!r.data.length){if(cols[c]&&cols[c].has(id))throw permErr();return}local(c,id,function(m){m.delete(id)})},
+  set:async function(d){var data=clone(d)||{};await writeDoc('set',c,id,data,async function(){var r=await sb.from('docs').upsert({path:path,col:c,id:id,data:data});if(r.error)throw r.error});local(c,id,function(m){m.set(id,data)})},
+  update:async function(p){var patch=clone(p)||{};await writeDoc('update',c,id,patch,async function(){var r=await sb.rpc('doc_merge',{p_path:path,p_col:c,p_id:id,p_patch:patch});if(r.error)throw r.error});local(c,id,function(m){m.set(id,Object.assign({},m.get(id)||{},patch))})},
+  delete:async function(){var q=await writeDoc('delete',c,id,null,async function(){var r=await sb.from('docs').delete().eq('path',path).select('path');if(r.error)throw r.error;if(!r.data||!r.data.length){if(cols[c]&&cols[c].has(id))throw permErr();return}});local(c,id,function(m){m.delete(id)})},
   get:async function(){var r=await sb.from('docs').select('data').eq('path',path).maybeSingle();if(r.error)throw r.error;var d=r.data?r.data.data:undefined;return{exists:d!==undefined,id:id,data:function(){return clone(d)}}}}}
 function collection(c){var q={doc:function(id){return docRef(c,id||uuid())},
   onSnapshot:function(cb,err){
@@ -128,7 +155,7 @@ var db={collection:collection,doc:function(path){var s=String(path),i=s.lastInde
 var user={
   id:async function(){return session.user.id},
   me:async function(){var u=session.user;return{id:u.id,name:(u.user_metadata&&u.user_metadata.nome)||u.email||'',avatarUrl:''}},
-  isOwner:async function(){if(ownerCache!==null)return ownerCache;var r=await sb.rpc('cp_is_owner');ownerCache=!r.error&&r.data===true;return ownerCache},
+  isOwner:async function(){if(ownerCache!==null)return ownerCache;var k='cp-owner:'+(session&&session.user.id);var r=await sb.rpc('cp_is_owner');if(r.error&&isNet(r.error)){try{ownerCache=localStorage.getItem(k)==='1'}catch(e){ownerCache=false}return ownerCache}ownerCache=!r.error&&r.data===true;try{localStorage.setItem(k,ownerCache?'1':'0')}catch(e){}return ownerCache},
   canEdit:async function(){return user.isOwner()},can:async function(){return true},
   profiles:async function(ids){var o={};ids=Array.from(new Set(ids||[])).filter(function(x){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x))});if(!ids.length)return o;var r=await sb.from('pessoas').select('uid,nome,email').in('uid',ids);(r.data||[]).forEach(function(x){o[x.uid]={name:x.nome||x.email||'',email:x.email}});return o},
   search:async function(q){var b=sb.from('pessoas').select('uid,nome,email').order('nome').limit(30);q=String(q||'').replace(/[%,()*]/g,' ').trim();if(q)b=b.or('nome.ilike.%'+q+'%,email.ilike.%'+q+'%');var r=await b;return(r.data||[]).map(function(x){return{id:x.uid,name:x.nome||x.email,email:x.email,isMe:x.uid===session.user.id}})}};
@@ -157,8 +184,9 @@ window.cpRpc=async function(n,a){var r=await sb.rpc(n,a||{});if(r.error)throw r.
 window.cpChangePassword=async function(pw){var r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error};
 var barEl=null;
 function bar(){
-  if(online){if(barEl){barEl.remove();barEl=null}return}
-  if(!barEl){barEl=css(document.createElement('div'),'position:fixed;left:0;right:0;bottom:0;z-index:99990;padding:8px 12px;text-align:center;font:13px system-ui,sans-serif;background:#7a2d22;color:#fff');barEl.textContent='Sem conexão. Você vê os últimos dados salvos; as alterações só valem quando a internet voltar.';document.body.appendChild(barEl)}}
+  if(online&&!outbox.length){if(barEl){barEl.remove();barEl=null}return}
+  if(!barEl){barEl=css(document.createElement('div'),'position:fixed;left:0;right:0;bottom:0;z-index:99990;padding:8px 12px;text-align:center;font:13px system-ui,sans-serif;background:#7a2d22;color:#fff');document.body.appendChild(barEl)}
+  var n=outbox.length;barEl.textContent=online?('Enviando '+n+' alteração(ões) feita(s) sem internet…'):('Sem internet. Você pode continuar: o que for salvo fica neste aparelho'+(n?' ('+n+' alteração(ões) esperando)':'')+' e é enviado quando a conexão voltar.')}
 window.addEventListener('offline',function(){setOnline(false)});
 window.addEventListener('online',function(){resync()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&sb&&session)resync()});
@@ -222,7 +250,7 @@ document.addEventListener('visibilitychange',function(){
 setInterval(lockCheck,15000);
 
 async function boot(){
-  try{await new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var i=0;(function next(){if(i>=LIBS.length)return rej(new Error('lib'));var s=document.createElement('script');s.src=LIBS[i++];if(location.protocol==='https:'){s.integrity=LIBSRI;s.crossOrigin='anonymous'}s.onload=function(){window.supabase&&window.supabase.createClient?res():next()};s.onerror=next;document.head.appendChild(s)})()})}
+  try{await new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var i=0;(function next(){if(i>=LIBS.length)return rej(new Error('lib'));var s=document.createElement('script');s.src=LIBS[i++];if(location.protocol==='https:'&&!window.cpDesktop){s.integrity=LIBSRI;s.crossOrigin='anonymous'}s.onload=function(){window.supabase&&window.supabase.createClient?res():next()};s.onerror=next;document.head.appendChild(s)})()})}
   catch(e){fatal('Não consegui carregar o sistema. Verifique a internet e tente de novo.');return}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -232,7 +260,8 @@ async function boot(){
     else if(ev==='SIGNED_OUT'&&!loggingOut&&session){location.reload()}
     else if(ev==='TOKEN_REFRESHED'&&s){session=s}});
   var g=await sb.auth.getSession();
-  if(g.data&&g.data.session){if(!recovering&&!/type=recovery/.test(location.hash)){entrou(g.data.session);if(window.cpBio.enrolled())lockShow()}}else{showLogin('entrar')}
+  if(!(g.data&&g.data.session)&&navigator.onLine===false){try{var raw=localStorage.getItem('sb-'+CFG.url.replace(/^https?:\/\//,'').split('.')[0]+'-auth-token'),o=raw&&JSON.parse(raw);if(o&&o.user&&o.user.id)g={data:{session:o}}}catch(e){}}
+  if(g.data&&g.data.session){if(!recovering&&!/type=recovery/.test(location.hash)){entrou(g.data.session);obFlush().catch(function(){});if(window.cpBio.enrolled())lockShow()}}else{showLogin('entrar')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
@@ -5203,7 +5232,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.19.0 (11/12/2026)';
+const APP_VER='3.20.0 (11/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */

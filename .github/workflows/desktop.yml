@@ -1,0 +1,42 @@
+name: Programa para computador (Windows)
+
+# Sempre que o sistema (index.html) mudar de versão, gera um novo instalador e publica em "Releases".
+# Quem já tem o programa instalado recebe a atualização sozinho.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'img/**', 'desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ler versão do sistema
+        id: ver
+        shell: bash
+        run: |
+          V=$(grep -o "APP_VER='[0-9]*\.[0-9]*\.[0-9]*" index.html | head -1 | grep -o "[0-9]*\.[0-9]*\.[0-9]*")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Instalar dependências
+        if: steps.ver.outputs.exists == 'false'
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Montar e gerar o instalador
+        if: steps.ver.outputs.exists == 'false'
+        working-directory: desktop
+        run: |
+          node scripts/prepare.js
+          npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ github.token }}
