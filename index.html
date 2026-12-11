@@ -1036,6 +1036,7 @@ button:not(:disabled):active{transform:translateY(1px)}
 .aisug{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.aisug button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:7px 10px;font:500 12.5px var(--font);cursor:pointer;text-align:left}
 .aiin{flex:none;display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--surface)}
 .aiin textarea{flex:1;resize:none;min-height:42px;height:42px;max-height:110px;margin:0;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:12px;padding:9px 11px;font:15px var(--font);background:var(--bg);color:var(--fg);outline:none}
+#asMic{width:42px;padding:0!important;display:grid;place-items:center;background:var(--accent-soft)!important;color:var(--accent)!important;border:1px solid var(--accent)!important;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}#asMic.rec{background:#d0312d!important;color:#fff!important;border-color:#d0312d!important;animation:aip 1.1s ease-in-out infinite}@keyframes aip{50%{opacity:.6}}#asMic.busy{opacity:.55}
 .aiin textarea:focus{border-color:var(--accent)}.aiin button{height:42px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font:600 14px var(--font);padding:0 15px;cursor:pointer}.aiin button:disabled{opacity:.5}
 @media (max-width:700px){#asFab{bottom:calc(78px + env(safe-area-inset-bottom));right:12px;padding:12px}#asFab span{display:none}#asBox{right:0;left:0;bottom:0;width:100%;height:78vh;height:78dvh;border-radius:18px 18px 0 0}.aiin textarea{font-size:16px}}
 
@@ -3202,9 +3203,11 @@ function aiBtns(m,list){const r=elx('div','aiact');for(const [l,f,p] of list){co
 async function aiSend(txt){txt=(txt||'').trim();if(!txt||AI.busy)return;
   const sg=$('asSug');if(sg)sg.remove();aiAdd('u',txt);$('asTx').value='';$('asTx').style.height='auto';
   AI.busy=true;$('asGo').disabled=true;const w=aiAdd('a dots','Digitando…');
-  try{const tk=window.cpToken?await window.cpToken():null;if(!tk)throw new Error('login');
+  try{if(await aiIntent(txt,w)){w.remove();AI.hist.push({r:'u',t:txt});AI.busy=false;$('asGo').disabled=false;return}
+    const tk=window.cpToken?await window.cpToken():null;if(!tk)throw new Error('login');
     const r=await fnCall('ia',{mensagem:txt,historico:AI.hist.slice(-10)},tk);
     let j=null;try{j=await r.json()}catch(_){}
+    if(r.status===403){w.remove();aiAdd('a','Seu perfil ainda não usa a assistente.');AI.busy=false;$('asGo').disabled=false;return}
     if(!j||(!j.resposta&&!r.ok))throw new Error('http'+r.status);
     w.remove();AI.hist.push({r:'u',t:txt});
     let txtR=j.resposta||'';const m=aiAdd('a',txtR);
@@ -3213,17 +3216,55 @@ async function aiSend(txt){txt=(txt||'').trim();if(!txt||AI.busy)return;
     AI.hist.push({r:'ia',t:txtR})}
   catch(e){w.remove();aiAdd('a',/login/.test(e.message)?'Sua sessão expirou. Entre de novo.':'Não consegui falar com a assistente agora. Verifique a internet e tente de novo.')}
   AI.busy=false;$('asGo').disabled=false;$('asTx').focus()}
-const CHAT_OFF=true; /* assistente virtual (chat) desligada por enquanto: mude para false para voltar */
+
+/* ---- a assistente também lança despesa, preenche contrato e ouve por voz ---- */
+const AIR={st:'idle'};
+function aiMicPaint(){const b=$('asMic');if(!b)return;b.classList.toggle('rec',AIR.st==='rec');b.classList.toggle('busy',AIR.st==='busy'||AIR.st==='start');b.setAttribute('aria-label',AIR.st==='rec'?'Parar de gravar':'Falar com a assistente');b.title=AIR.st==='rec'?'Solte ou toque para enviar':'Segure para falar (ou toque para começar e toque de novo para parar)'}
+async function aiRecStart(){if(AIR.st!=='idle'||AI.busy)return;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){aiAdd('a','Este aparelho não grava áudio aqui. Digite a mensagem.');return}
+  AIR.st='start';aiMicPaint();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){AIR.st='idle';aiMicPaint();aiAdd('a','Libere o microfone no navegador para falar comigo.');return}
+  const ch=[],mr=new MediaRecorder(st);AIR.rec=mr;AIR.t0=Date.now();AIR.st='rec';aiMicPaint();
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=async()=>{clearInterval(AIR.tick);st.getTracks().forEach(t=>t.stop());
+    if(Date.now()-AIR.t0<1000){AIR.st='idle';aiMicPaint();aiAdd('a','Áudio muito curto. Segure o botão e fale um pouco mais.');return}
+    AIR.st='busy';aiMicPaint();const w=aiAdd('a dots','Ouvindo…');let txt='';
+    try{const wv=await dpWav(new Blob(ch,{type:mr.mimeType||'audio/webm'}));if(wv.seg<1)throw new Error('curto');txt=(await agTranscribe(wv)).trim();w.remove();if(!txt)aiAdd('a','Não ouvi nada. Tente de novo, mais perto do microfone.')}
+    catch(e){w.remove();const M={chave:'A IA ainda não foi ativada (falta a chave do Gemini em Configurações).',limite:'A IA atingiu o limite por agora. Tente em um minuto ou digite.',acesso:'Seu acesso ainda não permite falar por voz. Digite a mensagem.',curto:'Áudio muito curto. Tente de novo.',login:'Entre de novo para usar o microfone.'};aiAdd('a',M[e&&e.message]||'Não consegui ouvir agora. Digite a mensagem.')}
+    AIR.st='idle';aiMicPaint();if(txt)aiSend(txt)};
+  mr.start();AIR.tick=setInterval(()=>{if(Date.now()-AIR.t0>=75000&&mr.state==='recording')mr.stop()},250);if(AIR.stopReady)AIR.stopReady=false,setTimeout(aiRecStop,Math.max(0,1100-(Date.now()-AIR.t0)))}
+function aiRecStop(){if(AIR.rec&&AIR.rec.state==='recording')AIR.rec.stop()}
+async function aiIntent(txt,w){const t=txt.toLowerCase(),cpf=/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/.test(txt);
+  if(/(preench|monte|monta|crie|cria|gere|gera|fa[cç]a|faz|prepar)\w*\s.{0,40}contrato|contrato\s+(d[eoa]s?|para|pro|pra)\s/.test(t)||(cpf&&/contrato|cliente|dados|preench/.test(t)))return aiContrato(txt,w);
+  if(/(despesa|gastei|gastamos|paguei|pagamos|comprei|compramos)/.test(t)&&!/contrato|simula|proposta|or[cç]amento/.test(t))return aiDespesa(txt,w);
+  return false}
+async function aiContrato(txt,w){w.remove();const tb=$('tabNew');if(!tb||tb.hidden){aiAdd('a','Seu perfil não cria contratos.');return true}
+  const m=aiAdd('a dots','Lendo os dados e preenchendo o contrato…');$('pasteTxt').value=txt;showTab('new');$('btnAI').click();
+  for(let i=0;i<200&&$('btnAI').disabled;i++)await new Promise(z=>setTimeout(z,200));
+  const li=[...$('aiMsgs').querySelectorAll('li')].map(x=>x.textContent).filter(Boolean);m.classList.remove('dots');m.textContent=(li.length?li.join('\n'):'Pronto.')+'\n\nOs campos preenchidos ficam em azul. Confira tudo antes de gerar o contrato.';
+  aiBtns(m,[['Abrir Novo contrato',()=>{$('asBox').hidden=true;$('asFab').hidden=false;showTab('new')},1]]);return true}
+async function aiDespesa(txt,w){w.remove();if(!dpWrite()){aiAdd('a','Seu perfil não lança despesas.');return true}
+  const w2=aiAdd('a dots','Lendo a despesa…');let j=null,rs=null;
+  try{const tk=window.cpToken?await window.cpToken():null;if(!tk)throw new Error('login');rs=await fnCall('ia',{despesa:{texto:txt}},tk);try{j=await rs.json()}catch(_){}}catch(e){w2.remove();aiAdd('a',/login/.test(e.message)?'Sua sessão expirou. Entre de novo.':'Não consegui falar com a IA agora. Tente de novo.');return true}
+  w2.remove();const r=j&&j.despesa;
+  if(!r){aiAdd('a',j&&j.semChave?'A IA ainda não foi ativada: falta a chave do Gemini em Configurações.':(j&&j.erro==='limite')||(rs&&rs.status===429)?'A IA atingiu o limite por agora. Tente em um minuto.':rs&&(rs.status===403||rs.status===401)?'Seu acesso ainda não permite lançar despesa pela IA. Use o botão Lançar despesa.':'Não consegui ler a despesa agora. Use o botão Lançar despesa.'+(j&&j.diag?' ('+j.diag+')':''));return true}
+  if(!(r.entendeu&&+r.valor>0)){aiAdd('a','Não entendi o valor. Diga, por exemplo: "gastei 120 reais no almoço do plantão".');return true}
+  const dt=/^\d{4}-\d{2}-\d{2}$/.test(r.data||'')?r.data:fmtD(new Date()),cat=DESP_CATS.includes(r.categoria)?r.categoria:'Outros',ds=(r.descricao||txt).slice(0,120);
+  const m=aiAdd('a','Entendi esta despesa:\n• Valor: '+money(+r.valor)+'\n• Categoria: '+cat+'\n• O que foi: '+ds+'\n• Data: '+dmyS(dt));
+  aiBtns(m,[['Lançar despesa',async ev=>{const bs=m.querySelectorAll('button');bs.forEach(b=>b.disabled=true);const ok=await dpSave({r:{},img:null,aud:false,txt},{valor:+r.valor,categoria:cat,descricao:ds,data:dt},false);m.querySelector('.aiact').remove();m.textContent+=ok?'\n\n✓ Despesa lançada.':'\n\nNão consegui salvar agora. Tente de novo.'},1],['Cancelar',()=>{m.querySelector('.aiact').remove();m.textContent+='\n\nTudo bem, não lancei.'}]]);return true}
+const CHAT_OFF=false; /* assistente virtual (chat): true desliga */
 function aiInit(){if(CHAT_OFF||AI.on||!window.cpHosted)return;AI.on=true;
   const fab=elx('button',null);fab.id='asFab';fab.type='button';fab.setAttribute('aria-label','Abrir a assistente virtual');
   fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg><span>Assistente</span>';
   const box=elx('div');box.id='asBox';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Assistente virtual');
-  const hd=elx('div','aihd');const tt=elx('div');tt.append(elx('b',null,'Assistente Capital Prime'),elx('small',null,'Monta propostas e responde sobre as suas vendas'));const x=elx('button',null,'×');x.type='button';x.setAttribute('aria-label','Fechar');hd.append(tt,x);
+  const hd=elx('div','aihd');const tt=elx('div');tt.append(elx('b',null,'Assistente Capital Prime'),elx('small',null,'Faz orçamentos, lança despesas e preenche contratos'));const x=elx('button',null,'×');x.type='button';x.setAttribute('aria-label','Fechar');hd.append(tt,x);
   const ms=elx('div','aimsgs');ms.id='asMsgs';ms.setAttribute('aria-live','polite');
-  const sg=elx('div','aisug');sg.id='asSug';for(const q of ['Monte uma proposta: unidade 48, entrada de 20 mil e o resto em 20x','Quantos contratos eu assinei neste mês?','Quais contratos estão aguardando assinatura?']){const b=elx('button',null,q);b.type='button';b.addEventListener('click',()=>aiSend(q));sg.appendChild(b)}
-  const fm=elx('form','aiin');const ta=elx('textarea');ta.id='asTx';ta.rows=1;ta.placeholder='Escreva aqui…';ta.setAttribute('aria-label','Mensagem');const go=elx('button',null,'Enviar');go.id='asGo';go.type='submit';fm.append(ta,go);
+  const sg=elx('div','aisug');sg.id='asSug';for(const q of ['Faz um orçamento: unidade 48, entrada de 20 mil e o resto em 20x','Lança uma despesa: 120 reais de almoço do plantão','Quantos contratos eu assinei neste mês?']){const b=elx('button',null,q);b.type='button';b.addEventListener('click',()=>aiSend(q));sg.appendChild(b)}
+  const fm=elx('form','aiin');const ta=elx('textarea');ta.id='asTx';ta.rows=1;ta.placeholder='Escreva aqui…';ta.setAttribute('aria-label','Mensagem');const go=elx('button',null,'Enviar');go.id='asGo';go.type='submit';const mic=elx('button',null);mic.id='asMic';mic.type='button';mic.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';fm.append(mic,ta,go);
+  mic.addEventListener('contextmenu',e=>e.preventDefault());
+  mic.addEventListener('pointerdown',e=>{e.preventDefault();try{mic.setPointerCapture(e.pointerId)}catch(_){}if(AIR.st==='rec'){AIR.ignoreUp=true;aiRecStop();return}AIR.down=Date.now();aiRecStart()});
+  mic.addEventListener('pointerup',()=>{if(AIR.ignoreUp){AIR.ignoreUp=false;return}if(Date.now()-(AIR.down||0)>=600){if(AIR.st==='rec')aiRecStop();else if(AIR.st==='start')AIR.stopReady=true}});
   box.append(hd,ms,sg,fm);document.body.append(fab,box);
-  aiAdd('a','Oi! Eu monto propostas e respondo sobre as suas vendas. Por exemplo: "entrada de 20 mil na unidade 48 e o resto em 20x".');
+  aiAdd('a','Oi! Toque no microfone e fale, ou escreva. Eu faço orçamento e simulação, lanço despesa e preencho o contrato com os dados do cliente. Exemplos: "orçamento da unidade 48, entrada de 20 mil e o resto em 20x" ou "gastei 120 reais no almoço do plantão".');
   const open=()=>{box.hidden=false;fab.hidden=true;setTimeout(()=>ta.focus(),50)},close=()=>{box.hidden=true;fab.hidden=false};
   fab.addEventListener('click',open);x.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
   fm.addEventListener('submit',e=>{e.preventDefault();aiSend(ta.value)});
@@ -5161,7 +5202,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.18.1 (10/12/2026)';
+const APP_VER='3.19.0 (11/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
