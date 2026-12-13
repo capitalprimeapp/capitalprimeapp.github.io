@@ -5273,7 +5273,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.23.0 (12/12/2026)';
+const APP_VER='3.23.1 (12/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6063,6 +6063,22 @@ function dpRBind(){$('dpRepBtn').addEventListener('click',dpROpen);
   $('dpRXls').addEventListener('click',dpXls);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dpRepOv').hidden)$('dpRClose').click()})}
 let dpRaf=0;function dpSched(){if(dpRaf)return;dpRaf=requestAnimationFrame(()=>{dpRaf=0;renderDesp();if(!$('dpRepOv').hidden)dpRender()})}
+/* editar despesa já lançada */
+function dpEdit(x){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  const bx=document.createElement('div');bx.style.cssText='background:var(--surface);color:var(--fg);max-width:440px;width:100%;border-radius:14px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-size:14px;display:flex;flex-direction:column;gap:8px';
+  const lb=t=>{const l=elx('label',null,t);l.style.cssText='font-size:12.5px;font-weight:600;margin-top:4px';return l};
+  const ti=elx('b',null,'Editar despesa');ti.style.fontSize='16px';
+  const de=document.createElement('input');de.type='text';de.value=x.descricao||'';de.maxLength=200;
+  const va=document.createElement('input');va.type='text';va.inputMode='decimal';va.value=x.valor!=null?num2(+x.valor||0):'';
+  const ca=document.createElement('select');for(const c of DESP_CATS){const o=document.createElement('option');o.textContent=c;if((x.categoria||'Outros')===c)o.selected=true;ca.appendChild(o)}
+  const dt=document.createElement('input');dt.type='date';dt.value=/^\d{4}-\d{2}-\d{2}$/.test(x.data||'')?x.data:'';
+  const er=elx('p','hint','');er.style.cssText='margin:0;color:#b3412f';
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:8px';
+  const no=document.createElement('button');no.type='button';no.textContent='Voltar';const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent='Salvar alterações';
+  const done=()=>ov.remove();no.addEventListener('click',done);ov.addEventListener('click',e=>{if(e.target===ov)done()});
+  ok.addEventListener('click',async()=>{const v=parseMoney(va.value);if(isNaN(v)||v<=0){er.textContent='Informe um valor maior que zero.';return}if(!dt.value){er.textContent='Informe a data.';return}
+    ok.disabled=true;try{await dbh.collection('despesas').doc(x.id).update({descricao:de.value.trim(),valor:Math.round(v*100)/100,categoria:ca.value,data:dt.value,editadoEm:new Date().toISOString(),editadoPor:effName()||''});done();dpMsg('Despesa atualizada.')}catch(e){er.textContent='Não consegui salvar agora. Tente de novo.';ok.disabled=false}});
+  row.append(no,ok);bx.append(ti,lb('Descrição'),de,lb('Valor (R$)'),va,lb('Categoria'),ca,lb('Data'),dt,er,row);ov.appendChild(bx);document.body.appendChild(ov);de.focus()}
 function renderDesp(){try{renderFinDesp()}catch(_){}if($('viewDesp').hidden)return;
   const w=dpWrite();$('dpComposer').hidden=!w;$('dpSub').textContent=w?'Escreva, segure o microfone para falar ou fotografe o comprovante. Ao soltar o áudio ou escolher a foto, a despesa já é lançada.':'Despesas dos plantões (almoço, água, aluguel do sítio e outras).';
   const mset=new Set(DESP.map(x=>String(x.data||'').slice(0,7)).filter(Boolean));mset.add(curMonth());const ms=[...mset].sort().reverse();
@@ -6079,6 +6095,7 @@ function renderDesp(){try{renderFinDesp()}catch(_){}if($('viewDesp').hidden)retu
   for(const x of L){const r=elx('div','rec dp-row');const a=elx('div','dp-main');const tb=elx('b');const dt=elx('i','dp-dot');dt.style.background=dpCor(x.categoria);tb.append(dt,elx('span',null,x.descricao||'Despesa'));a.append(tb,elx('span','meta',dmyS(x.data)+' · '+(x.categoria||'Outros')+(dpAll()&&x.nome?' · '+x.nome:'')+(x.origem==='audio'?' · por áudio':x.origem==='foto'?' · por foto':'')));
     const bd=elx('div','dp-val');bd.appendChild(elx('b',null,money(+x.valor||0)));
     if(x.arq&&x.arq.id){const l=document.createElement('a');l.href=blobUrl(x.arq.id);l.target='_blank';l.rel='noopener';l.textContent='Ver comprovante';bd.appendChild(l)}
+    if(dpAll()||w){const ed=elx('button','dp-del','Editar');ed.type='button';ed.addEventListener('click',()=>dpEdit(x));bd.appendChild(ed)}
     if(dpAll()||w){const del=elx('button','dp-del','Excluir');del.type='button';del.addEventListener('click',async()=>{if(!await okDlg('Excluir esta despesa de '+money(+x.valor||0)+'? Não dá para desfazer.','Excluir'))return;try{await dbh.collection('despesas').doc(x.id).delete();if(x.arq&&x.arq.id){try{const A=await claude.use('assets');if(A)await A.delete(x.arq.id)}catch(e){}}dpMsg('Despesa excluída.')}catch(e){dpMsg('Não consegui excluir agora.')}});bd.appendChild(del)}
     r.append(a,bd);B.appendChild(r)}}
 
