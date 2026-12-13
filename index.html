@@ -1816,6 +1816,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
         <div class="simf"><label for="simUn">Unidade</label><div class="simun"><input id="simUn" type="number" min="1" max="100" inputmode="numeric" placeholder="Nº"><span id="simUnTx" class="simuntx"></span></div></div>
         <div class="simf" id="simCatW"><label>Tamanho e localização</label><div class="simseg" id="simTier"></div><div class="simseg sm" id="simLoc"></div></div>
         <div class="simf"><label>Forma de pagamento</label><div class="simseg wrapb" id="simForma"></div></div>
+        <div class="simf" id="simInfraW" hidden><label class="check" style="margin:0"><input type="checkbox" id="simInfra" style="width:auto;margin:0"> <span>Incluir infraestrutura (R$ 15.000) no valor à vista</span></label></div>
         <div class="simf" id="simDescW" hidden><label>Desconto à vista</label><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="simmoney" style="flex:1;min-width:110px"><input id="simDescP" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Desconto em porcentagem"><span>%</span></div><div class="simmoney" style="flex:1;min-width:140px"><span>R$</span><input id="simDescV" inputmode="decimal" autocomplete="off" placeholder="desconto" aria-label="Desconto em reais"></div></div><label for="simDescF" style="margin-top:8px">Valor à vista final</label><div class="simmoney"><span>R$</span><input id="simDescF" inputmode="decimal" autocomplete="off" aria-label="Valor à vista final"></div><p class="hint" id="simDescH" style="margin:6px 0 0"></p></div>
         <div class="simf" id="simEntW"><label for="simEnt">Entrada</label><div class="simmoney"><span>R$</span><input id="simEnt" inputmode="decimal" autocomplete="off"></div><div class="simquick" id="simEntQ"></div></div>
         <div class="simf" id="simEntNW"><label>Entrada dividida em</label><div class="simseg sm" id="simEntN"></div></div>
@@ -3183,12 +3184,14 @@ $('tabRol').addEventListener('click',()=>showTab('rol'));
   svg.querySelectorAll('#rolG>circle[r="2.1"]').forEach(x=>{x.setAttribute('fill','var(--gold)');x.setAttribute('stroke','none');x.setAttribute('r','1.6')});const sh=svg.querySelector('#rolG>circle[fill="url(#rolShade)"]');if(sh)sh.remove()}})();
 new MutationObserver(ms=>{for(const m of ms)if(m.target.classList&&m.target.classList.contains('win')){const t=m.target.nextElementSibling;if(t&&t.tagName==='text')t.classList.add('win')}}).observe(document.getElementById('rolSvg'),{subtree:true,attributes:true,attributeFilter:['class']});
 /* ===== v17 · Simulação ===== */
-const SIM={un:'',tier:1000,loc:'dentro',f:'parcelado',ent:null,entN:3,n:48,init:false,dv:0,dsrc:'p',dpS:''};
+const SIM={un:'',tier:1000,loc:'dentro',f:'parcelado',ent:null,entN:3,n:48,init:false,dv:0,dsrc:'p',dpS:'',infra:false};
+const SIM_INFRA=15000;
 const SIM_F=[['parcelado','Entrada + parcelas'],['entrada_parcelada','Entrada parcelada'],['avista_parcelado','À vista parcelado'],['avista','À vista']];
 function simCat(){const n=parseInt(SIM.un,10);if(n>=1&&n<=100&&PLANTA[String(n)]){const c=catFor(String(n),locOf(n));return {...c,un:n,a:PLANTA[String(n)]}}
   const e=(CATS[SIM.tier]||CATS[1000])[SIM.loc]||(CATS[SIM.tier]||CATS[1000]).dentro;return {base:e[0],ent:e[1],known:true,tier:SIM.tier,loc:(CATS[SIM.tier][SIM.loc]?SIM.loc:'dentro'),label:SIM.tier.toLocaleString('pt-BR')+' m² · '+(SIM.loc==='frente'?'frente à Municipal':'dentro do loteamento')}}
-function simPlan(f,n,E,eN){const c=simCat();const r={f,c,n,warn:[]};
-  if(f==='avista'){let dv=SIM.dsrc==='p'?Math.round(c.base*(parseMoney(SIM.dpS)||0)/100*100)/100:(+SIM.dv||0);if(!(dv>0)||dv>=c.base)dv=0;r.base=c.base;r.desc=dv;r.dpct=Math.round(dv/c.base*10000)/100;r.total=Math.round((c.base-dv)*100)/100;r.ent=r.total;r.saldo=0;r.parc=0;r.n=0;return r}
+function simPlan(f,n,E,eN,plain){const c=simCat();const r={f,c,n,warn:[]};
+  if(f==='avista'&&plain){r.base=c.base;r.sub=c.base;r.desc=0;r.dpct=0;r.infra=0;r.total=c.base;r.ent=c.base;r.saldo=0;r.parc=0;r.n=0;return r}
+  if(f==='avista'){const inf=SIM.infra?SIM_INFRA:0,sub=c.base+inf;let dv=SIM.dsrc==='p'?Math.round(sub*(parseMoney(SIM.dpS)||0)/100*100)/100:(+SIM.dv||0);if(!(dv>0)||dv>=sub)dv=0;r.base=c.base;r.infra=inf;r.sub=sub;r.desc=dv;r.dpct=Math.round(dv/sub*10000)/100;r.total=Math.round((sub-dv)*100)/100;r.ent=r.total;r.saldo=0;r.parc=0;r.n=0;return r}
   const mx=maxParc(f);n=Math.max(1,Math.min(mx,n|0));r.n=n;
   if(f==='avista_parcelado'){r.total=c.base;const mn=avEntFor(c);r.min=mn;r.ent=E==null?mn:E;if(r.ent<mn-0.005)r.warn.push(`Para parcelar sem juros a ${avRegra(c)} (${money(mn)}).`)}
   else{r.total=c.base+PRICE_STEP*Math.ceil(n/12);r.min=c.ent;r.ent=E==null?c.ent:E;if(r.ent<c.ent-0.005)r.warn.push(`A entrada está abaixo da mínima da tabela (${money(c.ent)}).`)}
@@ -3200,7 +3203,8 @@ function simSeg(id,items,val,cb){const b=$(id);b.textContent='';for(const [v,l] 
 function initSim(){if(SIM.init)return;SIM.init=true;
   $('simUn').addEventListener('input',()=>{SIM.un=$('simUn').value.trim();SIM.ent=null;renderSim()});
   $('simEnt').addEventListener('input',()=>{const v=parseMoney($('simEnt').value);SIM.ent=isNaN(v)?null:v;renderSim(true)});
-  const dsync=(src,skip)=>{const c=simCat(),b=c.base;let dv=0;
+  $('simInfra').addEventListener('change',()=>{SIM.infra=$('simInfra').checked;renderSim()});
+  const dsync=(src,skip)=>{const c=simCat(),b=c.base+(SIM.infra?SIM_INFRA:0);let dv=0;
     if(src==='p'){SIM.dsrc='p';SIM.dpS=$('simDescP').value}else if(src==='v'){SIM.dsrc='v';dv=parseMoney($('simDescV').value);SIM.dv=isNaN(dv)?0:dv}else{const F=parseMoney($('simDescF').value);dv=isNaN(F)?0:Math.round((b-F)*100)/100;SIM.dsrc='v';SIM.dv=dv>0?dv:0}
     renderSim(true,skip)};
   $('simDescP').addEventListener('input',()=>dsync('p','simDescP'));$('simDescV').addEventListener('input',()=>dsync('v','simDescV'));$('simDescF').addEventListener('input',()=>dsync('f','simDescF'));
@@ -3217,8 +3221,8 @@ function renderSim(typing,skip){initSim();const c=simCat(),f=SIM.f;
   simSeg('simLoc',[['dentro','Dentro do loteamento']].concat(CATS[SIM.tier].frente?[['frente','Frente à Municipal']]:[]),SIM.loc,v=>{SIM.loc=v;SIM.ent=null;renderSim()});
   simSeg('simForma',SIM_F,f,v=>{SIM.f=v;SIM.ent=null;if(SIM.n>maxParc(v))SIM.n=maxParc(v);renderSim()});
   const p=simPlan(f,SIM.n,SIM.ent,SIM.entN);
-  $('simDescW').hidden=f!=='avista';
-  if(f==='avista'){const sv=(id,v)=>{if(skip!==id)$(id).value=v};sv('simDescP',p.desc>0?(SIM.dsrc==='p'?SIM.dpS:String(p.dpct).replace('.',',')):'');sv('simDescV',p.desc>0?(SIM.dsrc==='v'?(skip==='simDescV'?$('simDescV').value:num2(p.desc)):num2(p.desc)):'');sv('simDescF',skip==='simDescF'?$('simDescF').value:num2(p.total));$('simDescH').textContent='Tabela à vista: '+money(p.base)+(p.desc>0?' · desconto de '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)':'')}
+  $('simDescW').hidden=f!=='avista';$('simInfraW').hidden=f!=='avista';$('simInfra').checked=!!SIM.infra;
+  if(f==='avista'){const sv=(id,v)=>{if(skip!==id)$(id).value=v};sv('simDescP',p.desc>0?(SIM.dsrc==='p'?SIM.dpS:String(p.dpct).replace('.',',')):'');sv('simDescV',p.desc>0?(SIM.dsrc==='v'?(skip==='simDescV'?$('simDescV').value:num2(p.desc)):num2(p.desc)):'');sv('simDescF',skip==='simDescF'?$('simDescF').value:num2(p.total));$('simDescH').textContent=(p.infra>0?'Terreno '+money(p.base)+' + infraestrutura '+money(p.infra)+' = ':'Tabela à vista: ')+money(p.sub)+(p.desc>0?' · desconto de '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)':'')}
   $('simEntW').hidden=f==='avista';$('simNW').hidden=f==='avista';$('simEntNW').hidden=f!=='entrada_parcelada';
   if(!typing&&f!=='avista')$('simEnt').value=num2(p.ent);
   const q=$('simEntQ');q.textContent='';if(f!=='avista'){const opts=[[p.min,'Mínima']];for(const k of [5000,10000])opts.push([p.min+k,'+ '+(k/1000)+' mil']);if(f!=='avista_parcelado')opts.push([Math.round(c.base*.5),'50%']);
@@ -3231,20 +3235,20 @@ function renderSim(typing,skip){initSim();const c=simCat(),f=SIM.f;
   if(f==='avista'){big.append(elx('small',null,'À vista'),elx('strong',null,money(p.total)),elx('span',null,c.label))}
   else{big.append(elx('small',null,FORMA_LABEL[f]),elx('strong',null,p.n+'x de '+money(p.parc)),elx('span',null,(f==='entrada_parcelada'?'entrada em '+p.eN+'x de '+money(p.entV):'entrada de '+money(p.ent))+' · '+c.label))}
   const R=$('simRows');R.textContent='';const row=(l,v,cl)=>{const r=elx('div','r'+(cl?' '+cl:''));r.append(elx('span',null,l),elx('b',null,v));R.appendChild(r)};
-  if(f==='avista'){if(p.desc>0){row('Valor de tabela à vista',money(p.base));row('Desconto',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)')}row('Valor do terreno',money(p.total));row('Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total))}
+  if(f==='avista'){if(p.infra>0){row('Terreno à vista (tabela)',money(p.base));row('Infraestrutura',money(p.infra));row('Subtotal',money(p.sub))}else if(p.desc>0)row('Valor de tabela à vista',money(p.base));if(p.desc>0)row('Desconto',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)');if(p.infra>0)row('Infraestrutura inclusa','sim');else{row('Valor do terreno',money(p.total));row('Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total))}}
   else{row('Valor do terreno',money(p.total));row('Entrada',f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' ('+money(p.ent)+')':money(p.ent));row('Saldo',money(p.saldo));row('Parcelas',p.n+'x de '+money(p.parc))}
-  row('Total',money(p.total),'t');
+  row('Total'+(f==='avista'&&p.infra>0?' à vista (terreno + infraestrutura)':''),money(p.total),'t');
   const w=$('simWarn');w.textContent=p.warn.join(' ');
   // comparar prazos
   const T=$('simTab');T.textContent='';const th=document.createElement('thead');th.innerHTML='<tr><th>Prazo</th><th>Valor do terreno</th><th>Entrada</th><th>Parcela</th></tr>';T.appendChild(th);const tb=document.createElement('tbody');
   const lines=[['avista',0,'À vista'],['avista_parcelado',15,'À vista em 15x']].concat([12,24,36,48].map(k=>['parcelado',k,k+'x']));
-  for(const [ff,k,l] of lines){const pp=simPlan(ff,k,ff===f||(ff==='parcelado'&&f==='entrada_parcelada')?SIM.ent:null,SIM.entN);const tr=document.createElement('tr');if(ff===f&&(ff==='avista'||k===p.n)||(f==='entrada_parcelada'&&ff==='parcelado'&&k===p.n))tr.className='on';
+  for(const [ff,k,l] of lines){const pp=simPlan(ff,k,ff===f||(ff==='parcelado'&&f==='entrada_parcelada')?SIM.ent:null,SIM.entN,true);const tr=document.createElement('tr');if(ff===f&&(ff==='avista'||k===p.n)||(f==='entrada_parcelada'&&ff==='parcelado'&&k===p.n))tr.className='on';
     const td=(v,cl)=>{const x=document.createElement('td');x.textContent=v;if(cl)x.className=cl;tr.appendChild(x)};td(l);td(money(pp.total));td(ff==='avista'?'—':money(pp.ent),ff==='avista'?'dim':'');td(ff==='avista'?'—':money(pp.parc),ff==='avista'?'dim':'');
     tr.addEventListener('click',()=>{if(!(f==='entrada_parcelada'&&ff==='parcelado'))SIM.f=ff;SIM.n=k||SIM.n;if(ff!==f)SIM.ent=null;renderSim()});tb.appendChild(tr)}
   T.appendChild(tb);SIM.last=p}
 function simText(){const p=SIM.last;if(!p)return'';const c=p.c;const L=['*Simulação · Village Acapulco*'];
   L.push((c.un?'Unidade '+c.un+' · ':'')+(c.un?num2(c.a).replace(/,00$/,'')+' m² · '+(c.loc==='frente'?'frente à Municipal':'dentro do loteamento'):c.label));
-  L.push('Forma: '+FORMA_LABEL[p.f]);if(p.f==='avista'&&p.desc>0){L.push('Valor de tabela à vista: '+money(p.base));L.push('Desconto: '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)')}L.push('Valor do terreno'+(p.f==='avista'&&p.desc>0?' à vista':'')+': '+money(p.total));
+  L.push('Forma: '+FORMA_LABEL[p.f]);if(p.f==='avista'&&p.infra>0){L.push('Terreno à vista (tabela): '+money(p.base));L.push('Infraestrutura inclusa: '+money(p.infra));L.push('Subtotal: '+money(p.sub))}else if(p.f==='avista'&&p.desc>0)L.push('Valor de tabela à vista: '+money(p.base));if(p.f==='avista'&&p.desc>0)L.push('Desconto: '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)');L.push((p.f==='avista'&&p.infra>0?'Total à vista (terreno + infraestrutura)':'Valor do terreno'+(p.f==='avista'&&p.desc>0?' à vista':''))+': '+money(p.total));
   if(p.f!=='avista'){L.push('Entrada: '+(p.f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' (total '+money(p.ent)+')':money(p.ent)));L.push('Saldo: '+p.n+'x de '+money(p.parc))}
   L.push('_Valores sujeitos a confirmação._');return L.join('\n')}
 function simUse(){const p=SIM.last;if(!p)return;try{precoLock=false}catch(_){}
@@ -3253,6 +3257,9 @@ function simUse(){const p=SIM.last;if(!p)return;try{precoLock=false}catch(_){}
   set('forma',p.f,['change']);
   if(p.f!=='avista'){set('parcelas',String(p.n),['input']);set('entrada',num2(p.ent),['input','blur']);if(p.f==='entrada_parcelada'){set('entN',String(p.eN),['input']);set('entV',num2(p.entV),['input','blur'])}
     set('preco',num2(p.total),['change']);try{precoLock=true}catch(_){}set('vparc',num2(p.parc),['input'])}
+  else if(p.infra>0){set('preco',num2(p.base),['change']);set('avDescP',p.dpct>0?String(p.dpct).replace('.',','):'',['input']);
+    if(p.dpct>0){set('infra',num2(p.infra),['input','blur']);set('infraForma','avista',['change']);set('infraDesc',String(p.dpct).replace('.',','),['input'])}
+    else $('simMsg').textContent='Sem desconto, a infraestrutura segue parcelada no contrato. Para incluí-la à vista, aplique um desconto.'}
   else{set('preco',num2(p.total),['change']);set('avDescV',p.desc>0?num2(p.desc):'',['input'])}
   try{recalc();calcHint()}catch(_){}
   showTab('new');setTimeout(()=>{const e=$('fPag');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},350)}
@@ -3389,7 +3396,7 @@ async function simCanvas(){const p=SIM.last;if(!p)return null;const c=p.c,W=1080
   x.fillStyle='#6b6458';x.font=F('500',26);x.fillText(p.f==='avista'?'pagamento único':(p.f==='entrada_parcelada'?'entrada em '+p.eN+'x de '+money(p.entV):'entrada de '+money(p.ent)),W/2,574);
   // linhas
   const rows=[['Valor do terreno',money(p.total)]];
-  if(p.f==='avista'){if(p.desc>0)rows.push(['Desconto à vista',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)']);rows.push(['Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total)])}
+  if(p.f==='avista'){if(p.infra>0)rows.push(['Infraestrutura inclusa',money(p.infra)+' (terreno '+money(p.base)+')']);if(p.desc>0)rows.push(['Desconto à vista',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)']);rows.push(['Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total)])}
   else{rows.push(['Entrada',p.f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' ('+money(p.ent)+')':money(p.ent)]);rows.push(['Saldo',money(p.saldo)]);rows.push(['Parcelas',p.n+'x de '+money(p.parc)])}
   let y=664;x.textAlign='left';
   for(const [a,b] of rows){x.fillStyle='#6b6458';x.font=F('500',28);x.textAlign='left';x.fillText(a,90,y);x.fillStyle='#1e1b16';x.font=F('700',30);x.textAlign='right';x.fillText(b,W-90,y);x.strokeStyle='#e3d8c0';x.setLineDash([6,8]);x.lineWidth=2;x.beginPath();x.moveTo(70,y+24);x.lineTo(W-70,y+24);x.stroke();x.setLineDash([]);y+=62}
@@ -3398,7 +3405,7 @@ async function simCanvas(){const p=SIM.last;if(!p)return null;const c=p.c,W=1080
   // comparação de prazos
   y+=84;x.textAlign='left';x.fillStyle='#6b6458';x.font=F('700',22);x.fillText('OUTROS PRAZOS PARA ESTA UNIDADE',70,y);y+=26;
   const fit=(t,max,w,sz)=>{let n=sz;x.font=F(w,n);while(x.measureText(t).width>max&&n>12){n--;x.font=F(w,n)}};
-  const pv=simPlan('avista',0,null,SIM.entN),selAv=p.f==='avista';
+  const pv=simPlan('avista',0,null,SIM.entN,true),selAv=p.f==='avista';
   // à vista: faixa dourada, é o menor valor
   const cw=W-140,c1=y;const gg=x.createLinearGradient(70,0,W-70,0);gg.addColorStop(0,'#cf9a3c');gg.addColorStop(1,'#8f5d14');x.fillStyle=gg;rr(70,c1,cw,104,20);x.fill();
   if(selAv){x.strokeStyle='#1e1b16';x.lineWidth=3;rr(70,c1,cw,104,20);x.stroke()}
@@ -5293,7 +5300,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.24.2 (12/12/2026)';
+const APP_VER='3.25.0 (12/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
