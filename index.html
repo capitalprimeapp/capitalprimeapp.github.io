@@ -1816,7 +1816,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
         <div class="simf"><label for="simUn">Unidade</label><div class="simun"><input id="simUn" type="number" min="1" max="100" inputmode="numeric" placeholder="Nº"><span id="simUnTx" class="simuntx"></span></div></div>
         <div class="simf" id="simCatW"><label>Tamanho e localização</label><div class="simseg" id="simTier"></div><div class="simseg sm" id="simLoc"></div></div>
         <div class="simf"><label>Forma de pagamento</label><div class="simseg wrapb" id="simForma"></div></div>
-        <div class="simf" id="simInfraW" hidden><label class="check" style="margin:0"><input type="checkbox" id="simInfra" style="width:auto;margin:0"> <span>Incluir infraestrutura (R$ 15.000) no valor à vista</span></label></div>
+        <div class="simf" id="simInfraW" hidden><label class="check" style="margin:0"><input type="checkbox" id="simInfra" style="width:auto;margin:0"> <span>Infraestrutura embutida no valor à vista (+ R$ 15.000)</span></label></div>
         <div class="simf" id="simDescW" hidden><label>Desconto à vista</label><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="simmoney" style="flex:1;min-width:110px"><input id="simDescP" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Desconto em porcentagem"><span>%</span></div><div class="simmoney" style="flex:1;min-width:140px"><span>R$</span><input id="simDescV" inputmode="decimal" autocomplete="off" placeholder="desconto" aria-label="Desconto em reais"></div></div><label for="simDescF" style="margin-top:8px">Valor à vista final</label><div class="simmoney"><span>R$</span><input id="simDescF" inputmode="decimal" autocomplete="off" aria-label="Valor à vista final"></div><p class="hint" id="simDescH" style="margin:6px 0 0"></p></div>
         <div class="simf" id="simEntW"><label for="simEnt">Entrada</label><div class="simmoney"><span>R$</span><input id="simEnt" inputmode="decimal" autocomplete="off"></div><div class="simquick" id="simEntQ"></div></div>
         <div class="simf" id="simEntNW"><label>Entrada dividida em</label><div class="simseg sm" id="simEntN"></div></div>
@@ -3235,7 +3235,7 @@ function renderSim(typing,skip){initSim();const c=simCat(),f=SIM.f;
   if(f==='avista'){big.append(elx('small',null,'À vista'),elx('strong',null,money(p.total)),elx('span',null,c.label))}
   else{big.append(elx('small',null,FORMA_LABEL[f]),elx('strong',null,p.n+'x de '+money(p.parc)),elx('span',null,(f==='entrada_parcelada'?'entrada em '+p.eN+'x de '+money(p.entV):'entrada de '+money(p.ent))+' · '+c.label))}
   const R=$('simRows');R.textContent='';const row=(l,v,cl)=>{const r=elx('div','r'+(cl?' '+cl:''));r.append(elx('span',null,l),elx('b',null,v));R.appendChild(r)};
-  if(f==='avista'){if(p.infra>0){row('Terreno à vista (tabela)',money(p.base));row('Infraestrutura',money(p.infra));row('Subtotal',money(p.sub))}else if(p.desc>0)row('Valor de tabela à vista',money(p.base));if(p.desc>0)row('Desconto',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)');if(p.infra>0)row('Infraestrutura inclusa','sim');else{row('Valor do terreno',money(p.total));row('Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total))}}
+  if(f==='avista'){if(p.infra>0){row('Terreno à vista (tabela)',money(p.base));row('Infraestrutura',money(p.infra));row('Subtotal',money(p.sub))}else if(p.desc>0)row('Valor de tabela à vista',money(p.base));if(p.desc>0)row('Desconto',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)');if(!(p.infra>0)){row('Valor do terreno',money(p.total));row('Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total))}}
   else{row('Valor do terreno',money(p.total));row('Entrada',f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' ('+money(p.ent)+')':money(p.ent));row('Saldo',money(p.saldo));row('Parcelas',p.n+'x de '+money(p.parc))}
   row('Total'+(f==='avista'&&p.infra>0?' à vista (terreno + infraestrutura)':''),money(p.total),'t');
   const w=$('simWarn');w.textContent=p.warn.join(' ');
@@ -3248,7 +3248,7 @@ function renderSim(typing,skip){initSim();const c=simCat(),f=SIM.f;
   T.appendChild(tb);SIM.last=p}
 function simText(){const p=SIM.last;if(!p)return'';const c=p.c;const L=['*Simulação · Village Acapulco*'];
   L.push((c.un?'Unidade '+c.un+' · ':'')+(c.un?num2(c.a).replace(/,00$/,'')+' m² · '+(c.loc==='frente'?'frente à Municipal':'dentro do loteamento'):c.label));
-  L.push('Forma: '+FORMA_LABEL[p.f]);if(p.f==='avista'&&p.infra>0){L.push('Terreno à vista (tabela): '+money(p.base));L.push('Infraestrutura inclusa: '+money(p.infra));L.push('Subtotal: '+money(p.sub))}else if(p.f==='avista'&&p.desc>0)L.push('Valor de tabela à vista: '+money(p.base));if(p.f==='avista'&&p.desc>0)L.push('Desconto: '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)');L.push((p.f==='avista'&&p.infra>0?'Total à vista (terreno + infraestrutura)':'Valor do terreno'+(p.f==='avista'&&p.desc>0?' à vista':''))+': '+money(p.total));
+  L.push('Forma: '+FORMA_LABEL[p.f]);if(p.f==='avista'&&p.infra>0){L.push('Terreno à vista (tabela): '+money(p.base));L.push('Infraestrutura embutida: '+money(p.infra));L.push('Subtotal: '+money(p.sub))}else if(p.f==='avista'&&p.desc>0)L.push('Valor de tabela à vista: '+money(p.base));if(p.f==='avista'&&p.desc>0)L.push('Desconto: '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)');L.push((p.f==='avista'&&p.infra>0?'Total à vista (terreno + infraestrutura)':'Valor do terreno'+(p.f==='avista'&&p.desc>0?' à vista':''))+': '+money(p.total));
   if(p.f!=='avista'){L.push('Entrada: '+(p.f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' (total '+money(p.ent)+')':money(p.ent)));L.push('Saldo: '+p.n+'x de '+money(p.parc))}
   L.push('_Valores sujeitos a confirmação._');return L.join('\n')}
 function simUse(){const p=SIM.last;if(!p)return;try{precoLock=false}catch(_){}
@@ -3396,7 +3396,7 @@ async function simCanvas(){const p=SIM.last;if(!p)return null;const c=p.c,W=1080
   x.fillStyle='#6b6458';x.font=F('500',26);x.fillText(p.f==='avista'?'pagamento único':(p.f==='entrada_parcelada'?'entrada em '+p.eN+'x de '+money(p.entV):'entrada de '+money(p.ent)),W/2,574);
   // linhas
   const rows=[['Valor do terreno',money(p.total)]];
-  if(p.f==='avista'){if(p.infra>0)rows.push(['Infraestrutura inclusa',money(p.infra)+' (terreno '+money(p.base)+')']);if(p.desc>0)rows.push(['Desconto à vista',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)']);rows.push(['Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total)])}
+  if(p.f==='avista'){if(p.infra>0)rows.push(['Infraestrutura embutida',money(p.infra)+' (terreno '+money(p.base)+')']);if(p.desc>0)rows.push(['Desconto à vista',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)']);rows.push(['Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total)])}
   else{rows.push(['Entrada',p.f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' ('+money(p.ent)+')':money(p.ent)]);rows.push(['Saldo',money(p.saldo)]);rows.push(['Parcelas',p.n+'x de '+money(p.parc)])}
   let y=664;x.textAlign='left';
   for(const [a,b] of rows){x.fillStyle='#6b6458';x.font=F('500',28);x.textAlign='left';x.fillText(a,90,y);x.fillStyle='#1e1b16';x.font=F('700',30);x.textAlign='right';x.fillText(b,W-90,y);x.strokeStyle='#e3d8c0';x.setLineDash([6,8]);x.lineWidth=2;x.beginPath();x.moveTo(70,y+24);x.lineTo(W-70,y+24);x.stroke();x.setLineDash([]);y+=62}
@@ -5300,7 +5300,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.25.0 (12/12/2026)';
+const APP_VER='3.25.1 (12/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
