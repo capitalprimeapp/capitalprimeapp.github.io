@@ -3579,7 +3579,7 @@ function vaInit(){const w=$('vaWrap'),s=$('vaSel');if(!w||!s)return;const show=v
 
 
 /* ===== Simulação: salvar proposta em imagem (PNG) e PDF ===== */
-async function simCanvas(){const p=SIM.last;if(!p)return null;const compact=p.f==='avista'&&p.infra>0,vb=SIM.val>0?140:0;const c=p.c,W=1080,H=(compact?1120:1528)+vb,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+async function simCanvas(){const p=SIM.last;if(!p)return null;const compact=p.f==='avista'&&p.infra>0,vb=SIM.val>0?156:0;const c=p.c,W=1080,H=(compact?1120:1528)+vb,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const F=(w,s)=>w+' '+s+'px Montserrat,Inter,"Segoe UI",Arial,sans-serif';
   x.fillStyle='#f7f2e8';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#e2b25a');g.addColorStop(1,'#9a6418');x.fillStyle=g;x.fillRect(0,0,W,14);
   try{const im=new Image();im.src=$('brImg').src;await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;setTimeout(ok,1500)});if(im.naturalWidth)x.drawImage(im,70,70,96,96*im.naturalHeight/im.naturalWidth)}catch(_){}
@@ -3594,28 +3594,32 @@ async function simCanvas(){const p=SIM.last;if(!p)return null;const compact=p.f=
   x.fillStyle='#fffdf8';x.strokeStyle='#c48a2e';x.lineWidth=3;const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};rr(70,390,W-140,206,22);x.fill();x.stroke();
   x.textAlign='center';x.fillStyle='#6b6458';x.font=F('700',22);x.fillText((p.f==='avista'?'À VISTA':FORMA_LABEL[p.f].toUpperCase()),W/2,436);
   x.fillStyle='#9c6414';x.font=F('700',p.f==='avista'?74:66);x.fillText(p.f==='avista'?money(p.total):p.n+'x de '+money(p.parc),W/2,526);
-  x.fillStyle='#6b6458';x.font=F('500',26);x.fillText(p.f==='avista'?'pagamento único':(p.f==='entrada_parcelada'?'entrada em '+p.eN+'x de '+money(p.entV):'entrada de '+money(p.ent)),W/2,574);
+  const GR='#1f7a55',GRB='#e3f1e8',old=p.f==='avista'&&p.desc>0?(p.infra>0?p.sub:p.base):0;
+  if(old>0){x.textAlign='right';x.fillStyle='#8a8272';x.font=F('600',24);const t0='de '+money(old),tw=x.measureText(t0).width;x.fillText(t0,W-100,436);x.strokeStyle='#b0463f';x.lineWidth=2.5;x.beginPath();x.moveTo(W-100-tw-4,428);x.lineTo(W-96,428);x.stroke();x.textAlign='center'}
+  if(old>0){const t='ECONOMIA DE '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)';x.font=F('700',22);const w2=x.measureText(t).width+56;x.fillStyle=GRB;rr(W/2-w2/2,545,w2,40,20);x.fill();x.strokeStyle='#a9d3b9';x.lineWidth=2;x.stroke();x.fillStyle=GR;x.textAlign='center';x.fillText(t,W/2,573)}
+  else{x.fillStyle='#6b6458';x.font=F('500',26);x.fillText(p.f==='avista'?'pagamento único':(p.f==='entrada_parcelada'?'entrada em '+p.eN+'x de '+money(p.entV):'entrada de '+money(p.ent)),W/2,574)}
   // linhas
   let rows=[['Valor do terreno',money(p.total)]];
-  if(compact){rows=[['Terreno à vista (tabela)',money(p.base)],['Infraestrutura embutida',money(p.infra)],['Subtotal',money(p.sub)]];if(p.desc>0)rows.push(['Desconto à vista',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)'])}
-  else if(p.f==='avista'){if(p.desc>0){rows=[['Valor de tabela à vista',money(p.base)],['Desconto à vista',money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)'],['Valor do terreno',money(p.total)]]}rows.push(['Desconto em relação a 48x',money(c.base+PRICE_STEP*4-p.total)])}
+  if(compact){rows=[['Terreno à vista (tabela)',money(p.base)],['Infraestrutura embutida',money(p.infra)],['Subtotal',money(p.sub)]];if(p.desc>0)rows.push(['Desconto à vista','− '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)','g'])}
+  else if(p.f==='avista'){if(p.desc>0){rows=[['Valor de tabela à vista',money(p.base)],['Desconto à vista','− '+money(p.desc)+' ('+String(p.dpct).replace('.',',')+'%)','g'],['Valor do terreno',money(p.total)]]}rows.push(['Economia em relação a 48x',money(c.base+PRICE_STEP*4-p.total),'g'])}
   else{rows.push(['Entrada',p.f==='entrada_parcelada'?p.eN+'x de '+money(p.entV)+' ('+money(p.ent)+')':money(p.ent)]);rows.push(['Saldo',money(p.saldo)]);rows.push(['Parcelas',p.n+'x de '+money(p.parc)])}
   let y=664;x.textAlign='left';
-  for(const [a,b] of rows){x.fillStyle='#6b6458';x.font=F('500',28);x.textAlign='left';x.fillText(a,90,y);x.fillStyle='#1e1b16';x.font=F('700',30);x.textAlign='right';x.fillText(b,W-90,y);x.strokeStyle='#e3d8c0';x.setLineDash([6,8]);x.lineWidth=2;x.beginPath();x.moveTo(70,y+24);x.lineTo(W-70,y+24);x.stroke();x.setLineDash([]);y+=62}
+  for(const [a,b,tn] of rows){x.fillStyle=tn==='g'?GR:'#6b6458';x.font=F('500',28);x.textAlign='left';x.fillText(a,90,y);x.fillStyle=tn==='g'?GR:'#1e1b16';x.font=F('700',30);x.textAlign='right';x.fillText(b,W-90,y);x.strokeStyle='#e3d8c0';x.setLineDash([6,8]);x.lineWidth=2;x.beginPath();x.moveTo(70,y+24);x.lineTo(W-70,y+24);x.stroke();x.setLineDash([]);y+=62}
   x.strokeStyle='#c48a2e';x.lineWidth=3;x.beginPath();x.moveTo(70,y-14);x.lineTo(W-70,y-14);x.stroke();y+=34;
-  x.fillStyle='#1e1b16';x.font=F('700',32);x.textAlign='left';x.fillText(compact?'Total à vista':'Total',90,y);x.fillStyle='#9c6414';x.font=F('700',38);x.textAlign='right';x.fillText(money(p.total),W-90,y);
+  x.fillStyle='#1e1b16';x.font=F('700',32);x.textAlign='left';x.fillText(compact?'Total à vista':'Total',90,y);x.fillStyle=(p.f==='avista'&&p.desc>0)?GR:'#9c6414';x.font=F('700',38);x.textAlign='right';x.fillText(money(p.total),W-90,y);
   // validade da proposta (gatilho de urgência)
-  if(SIM.val>0){y+=46;const gv=x.createLinearGradient(70,0,W-70,0);gv.addColorStop(0,'#cf9a3c');gv.addColorStop(1,'#8f5d14');x.fillStyle=gv;rr(70,y,W-140,112,22);x.fill();
-    x.textAlign='center';x.fillStyle='#fff';x.font=F('700',22);x.fillText('PROPOSTA COM PRAZO',W/2,y+36);x.font=F('700',40);x.fillText('Válida até '+simValTxt(),W/2,y+78);x.font=F('500',20);x.fillStyle='rgba(255,255,255,.92)';x.fillText('Depois dessa data, valores e condições podem mudar.',W/2,y+102);y+=112-14}
+  if(SIM.val>0){y+=46;const gv=x.createLinearGradient(70,0,W-70,0);gv.addColorStop(0,'#a53434');gv.addColorStop(1,'#6b1e1e');x.fillStyle=gv;rr(70,y,W-140,128,22);x.fill();x.strokeStyle='#e2b25a';x.lineWidth=2.5;rr(74,y+4,W-148,120,19);x.stroke();
+    const cx=130,cy=y+64;x.strokeStyle='#fff';x.lineWidth=4.5;x.lineCap='round';x.beginPath();x.arc(cx,cy,28,0,7);x.stroke();x.beginPath();x.moveTo(cx,cy-16);x.lineTo(cx,cy);x.lineTo(cx+12,cy+7);x.stroke();x.beginPath();x.moveTo(cx-7,cy-34);x.lineTo(cx+7,cy-34);x.stroke();x.lineCap='butt';
+    x.textAlign='center';x.fillStyle='#f6d9a0';x.font=F('700',21);x.fillText('PROPOSTA COM PRAZO',W/2+30,y+38);x.fillStyle='#fff';x.font=F('700',44);x.fillText('Válida até '+simValTxt(),W/2+30,y+84);x.font=F('600',21);x.fillStyle='rgba(255,255,255,.93)';x.fillText((SIM.val===1?'Resta 1 dia':'Restam '+SIM.val+' dias')+' · depois, valores e condições podem mudar',W/2+30,y+112);y+=128-14}
   if(!compact){
   // comparação de prazos
   y+=84;x.textAlign='left';x.fillStyle='#6b6458';x.font=F('700',22);x.fillText('OUTROS PRAZOS PARA ESTA UNIDADE',70,y);y+=26;
   const fit=(t,max,w,sz)=>{let n=sz;x.font=F(w,n);while(x.measureText(t).width>max&&n>12){n--;x.font=F(w,n)}};
   const pv=simPlan('avista',0,null,SIM.entN,true),selAv=p.f==='avista';
   // à vista: faixa dourada, é o menor valor
-  const cw=W-140,c1=y;const gg=x.createLinearGradient(70,0,W-70,0);gg.addColorStop(0,'#cf9a3c');gg.addColorStop(1,'#8f5d14');x.fillStyle=gg;rr(70,c1,cw,104,20);x.fill();
+  const cw=W-140,c1=y;const gg=x.createLinearGradient(70,0,W-70,0);gg.addColorStop(0,'#2c8a60');gg.addColorStop(1,'#16573d');x.fillStyle=gg;rr(70,c1,cw,104,20);x.fill();
   if(selAv){x.strokeStyle='#1e1b16';x.lineWidth=3;rr(70,c1,cw,104,20);x.stroke()}
-  x.textAlign='left';x.fillStyle='#fff';x.font=F('700',30);x.fillText('À vista',100,c1+46);x.font=F('500',20);x.fillStyle='rgba(255,255,255,.88)';x.fillText('pagamento único · menor valor',100,c1+78);
+  x.textAlign='left';x.fillStyle='#fff';x.font=F('700',30);x.fillText('À vista',100,c1+46);x.font=F('500',20);x.fillStyle='rgba(255,255,255,.88)';x.fillText('pagamento único · menor valor',100,c1+78);x.fillStyle='#f6d9a0';x.font=F('700',16);x.textAlign='right';x.fillText('MELHOR PREÇO',W-100,c1+19);x.textAlign='left';
   x.textAlign='right';x.fillStyle='#fff';fit(money(pv.total).replace(',00',''),420,'700',56);x.fillText(money(pv.total).replace(',00',''),W-100,c1+70);
   // parcelados: um cartão por prazo; o da simulação atual fica em destaque
   const gap=16,w4=(cw-gap*3)/4,r2=c1+104+18;
@@ -5513,7 +5517,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.30.2 (13/12/2026)';
+const APP_VER='3.31.0 (13/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
