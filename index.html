@@ -1768,14 +1768,17 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 .cm-m.ok{color:var(--ok)}
 .pgc{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;margin-top:8px;background:var(--card,transparent)}.pgc-top{display:flex;gap:10px;align-items:center;margin-bottom:6px}.pgc-top span{display:block}.pgc-v{font-weight:700;font-size:16px;margin:2px 0 8px}.pgd>summary{min-height:44px}.flctl{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:0 0 12px}.flctl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}.flctl input,.flctl select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0}
 .flkp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}.flk{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.flk .l{font-size:11.5px;color:var(--muted);font-weight:600}.flk .n{font-size:21px;font-weight:700;color:var(--accent);margin:2px 0}.flk .s{font-size:11.5px;color:var(--muted)}.flk.ok .n{color:var(--ok)}.flk.bad .n{color:var(--err)}
-.flbox{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 10px;overflow:hidden}.flsvg{display:block;width:100%;height:auto;font-family:var(--font)}.flbox.flv .flsvg{max-width:380px;margin:0 auto}
-.fle{fill:none;stroke:var(--line-strong);stroke-width:2;stroke-linejoin:round}.fle.on{stroke:var(--gold);stroke-width:3}.flef{fill:none;stroke:var(--gold);stroke-width:2.4;stroke-dasharray:3 15;stroke-linecap:round;animation:flmv 1.2s linear infinite;opacity:.85}.flarh{fill:var(--line-strong)}
-@keyframes flmv{to{stroke-dashoffset:-18}}@media (prefers-reduced-motion:reduce){.flef{animation:none;stroke-dasharray:none;opacity:.35}}
-.fln2{cursor:pointer;outline:none}.fln2 rect:first-child{fill:var(--surface);stroke:var(--ai);stroke-width:2;transition:fill .15s,stroke .15s}.fln2:hover rect:first-child,.fln2:focus-visible rect:first-child{fill:var(--ai-soft)}.fln2.sel rect:first-child{fill:var(--accent-soft);stroke:var(--gold);stroke-width:3}.fln2.end rect:first-child{stroke:var(--ok)}.fln2.end.bad rect:first-child{stroke:var(--err)}.fln2.start rect:first-child{stroke:var(--ok)}
-.fln2 .t1{font-size:12px;font-weight:600;fill:var(--muted);text-anchor:middle}.fln2 .t2{font-size:19px;font-weight:700;fill:var(--fg);text-anchor:middle}.fln2 .t2.neg{fill:var(--err)}.fln2.end .t2{fill:var(--ok)}.fln2.end.bad .t2{fill:var(--err)}.fln2 .t3{font-size:10.5px;fill:var(--muted);text-anchor:middle}
-.bdg.st{fill:#d6efa6;stroke:var(--ok);stroke-width:2}.bdg.en{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2.5}.fln2.bad .bdg.en{fill:var(--err-soft);stroke:var(--err)}.bdg.o{fill:var(--surface);stroke:var(--gold);stroke-width:2}.bdg.i{fill:var(--accent-soft);stroke:var(--gold);stroke-width:1.5}
-.pbk{fill:var(--line)}.pfl{fill:var(--ok)}.flnote{margin:10px 2px 0;font-size:13.5px;line-height:1.5;color:var(--fg)}
-@media (max-width:700px){.flctl{grid-template-columns:1fr 1fr 1fr;gap:8px}.flctl label:first-child{grid-column:1/-1}.flctl label{font-size:11px}.flkp{gap:6px}.flk{padding:8px}.flk .l{font-size:10.5px}.flk .n{font-size:15px}.flk .s{font-size:10px}}
+.flbox{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 10px;overflow-x:auto;overflow-y:hidden}.flsvg{display:block;width:100%;min-width:780px;height:auto;font-family:var(--font)}
+.lkb{opacity:.5;transition:opacity .2s}.lkb.gh{opacity:.55}.lkd{fill:none;stroke:var(--surface);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1 15;opacity:.7;animation:flmv 1.1s linear infinite;pointer-events:none;transition:opacity .2s}
+@keyframes flmv{to{stroke-dashoffset:-16}}@keyframes flrev{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes flfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.flbox.anim .lkg{animation:flrev 1.1s cubic-bezier(.3,.7,.2,1) both}.flbox.anim .nd{animation:flfade .6s ease-out both}.flbox.anim .nd:nth-of-type(2){animation-delay:.1s}.flbox.anim .nd:nth-of-type(3){animation-delay:.2s}.flbox.anim .nd:nth-of-type(4){animation-delay:.3s}.flbox.anim .nd:nth-of-type(5){animation-delay:.4s}.flbox.anim .nd:nth-of-type(6){animation-delay:.5s}.flbox.anim .nd:nth-of-type(7){animation-delay:.6s}.flbox.anim .nd:nth-of-type(8){animation-delay:.7s}
+@media (prefers-reduced-motion:reduce){.lkd{animation:none;opacity:.25}.flbox.anim .lkg,.flbox.anim .nd{animation:none}}
+.nd{cursor:pointer;outline:none;transition:opacity .2s}.nd .bk{fill:var(--c);opacity:.3}.nd .bf{fill:var(--c)}.nd:not(:has(.bf)) .bk{opacity:1}.nd:hover .bk,.nd:focus-visible .bk,.nd.sel .bk{opacity:.5}.nd:hover:not(:has(.bf)) .bk,.nd.sel:not(:has(.bf)) .bk{opacity:1}.nd.sel .bk,.nd:focus-visible .bk{stroke:var(--gold);stroke-width:2}
+.nd .t1{font-size:12px;font-weight:600;fill:var(--muted)}.nd .t2{font-size:18px;font-weight:700;fill:var(--c)}.nd .t2.neg{fill:var(--err)}.nd .t3{font-size:10.5px;fill:var(--muted)}.nd text{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.flbox.hov .nd:not(.rel){opacity:.28}.flbox.hov .lkb:not(.rel){opacity:.1}.flbox.hov .lkb.rel{opacity:.8}.flbox.hov .lkd:not(.rel){opacity:0}
+.flchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:0 0 10px;cursor:pointer}.flchk input{width:16px;height:16px;accent-color:var(--accent)}.flsw{display:none;margin:6px 2px 0;font-size:12px}
+.flnote{margin:10px 2px 0;font-size:13.5px;line-height:1.5;color:var(--fg)}
+@media (max-width:820px){.flsw{display:block}}@media (max-width:700px){.flctl{grid-template-columns:1fr 1fr 1fr;gap:8px}.flctl label:first-child{grid-column:1/-1}.flctl label{font-size:11px}.flkp{gap:6px}.flk{padding:8px}.flk .l{font-size:10.5px}.flk .n{font-size:15px}.flk .s{font-size:10px}}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -2779,7 +2782,7 @@ function renderFin(){if(!finOK()||$('viewFin').hidden||!finUnlocked)return;finFi
 }
 $('finSel').addEventListener('change',renderFin);
 /* ===== Fluxo do dinheiro (venda → comissões → empresa/sócios → caixa real) ===== */
-const FL={sel:'all',pc:7,pg:6,pe:25,hi:'',orient:'',ready:false,anim:true};
+const FL={sel:'all',pc:7,pg:6,pe:25,hi:'',soc:false,ready:false};
 try{const s=JSON.parse(localStorage.getItem('cp_flow')||'{}');for(const k of ['pc','pg','pe'])if(typeof s[k]==='number'&&s[k]>=0&&s[k]<=100)FL[k]=s[k]}catch(_){}
 const flFm=x=>{const v=Math.round(x*100)/100;return (v<0?'−':'')+'R$ '+nf.format(Math.abs(v)).replace(/,00$/,'')};
 function flowCalc(){
@@ -2795,37 +2798,52 @@ function flowCalc(){
   return {M,V,E,C,recE,recP,nP,nPag,cor,ger,comm,liq,emp,soc,entLiq,cartLiq,cash,net,empRec,socRec,desp,caixa:R2(empRec-desp),prevCaixa:R2(emp-desp),vp,
     n:M.length,lab:M.length===1?('Un. '+(M[0].r.unidade||'—')+' · '+(M[0].r.nome||'')):(M.length+' contrato'+(M.length===1?'':'s')+' assinado'+(M.length===1?'':'s'))}
 }
-function flowNodes(c){
-  const pc=FL.pc,pg=FL.pg,pe=FL.pe,pr=(a,b)=>b>0?Math.max(0,Math.min(1,a/b)):0;
-  return [
-   {id:'venda',t:'Venda total',v:c.V,s:[c.lab.length>26?c.lab.slice(0,25)+'…':c.lab,'entrada + parcelas'],k:'start',h:{c:0,r:1},vv:{x:'C',y:0}},
-   {id:'ent',t:'Entrada',v:c.E,s:['recebido '+flFm(c.recE)],p:pr(c.recE,c.E),h:{c:1,r:0},vv:{x:'L',y:1}},
-   {id:'cart',t:'Carteira (parcelas)',v:c.C,s:[c.nP?(c.n===1?c.nP+'x de '+flFm(c.vp):c.nP+' parcelas'):'sem parcelas','recebido '+flFm(c.recP)],p:pr(c.recP,c.C),h:{c:1,r:2},vv:{x:'R',y:1}},
-   {id:'com',t:'Comissões',v:-c.comm,s:['Corretagem '+pc+'% · '+flFm(c.cor),'Ger./dir. '+pg+'% · '+flFm(c.ger)],h:{c:2,r:0},vv:{x:'L',y:2}},
-   {id:'base',t:'Sobra após comissões',v:c.liq,s:['entrada líq. '+flFm(c.entLiq),'carteira '+flFm(c.cartLiq)],h:{c:3,r:1},vv:{x:'C',y:3}},
-   {id:'emp',t:'Empresa · '+pe+'%',v:c.emp,s:['já no caixa '+flFm(c.empRec),'25% de cada parcela'.replace('25',String(pe))],p:pr(c.empRec,c.emp),h:{c:4,r:1},vv:{x:'C',y:4}},
-   {id:'desp',t:'Despesas',v:-c.desp,s:['plantão, marketing,','tráfego, aluguel…'],h:{c:5,r:1},vv:{x:'C',y:5}},
-   {id:'caixa',t:'Caixa real da empresa',v:c.caixa,s:['previsto: '+flFm(c.prevCaixa)],k:'end',h:{c:6,r:1},vv:{x:'C',y:6}}]}
-const FL_EDGES=[['venda','ent'],['venda','cart'],['ent','com'],['com','base'],['cart','base'],['base','emp'],['emp','desp'],['desp','caixa']];
-function flowDraw(c,vert){
-  const N=flowNodes(c),pos={};let W,H;
-  if(!vert){const w=150,h=100,cs=186,rs=124;W=7*cs-36;H=3*rs-24;for(const n of N)pos[n.id]={x:n.h.c*cs,y:n.h.r*rs,w,h}}
-  else{const h=100,vs=134,X={L:[0,162],R:[178,162],C:[60,220]};W=340;H=7*vs-34;for(const n of N){const [x,w]=X[n.vv.x];pos[n.id]={x,y:n.vv.y*vs,w,h}}}
-  const ex=escH;let svg=`<svg class="flsvg" viewBox="-8 -12 ${W+16} ${H+24}" role="group" aria-label="Fluxograma do dinheiro de uma venda" xmlns="http://www.w3.org/2000/svg"><defs><marker id="flAr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="flarh"/></marker></defs>`;
-  for(const [a,b] of FL_EDGES){const A=pos[a],B=pos[b];let d;
-    if(!vert){const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2,xm=(x1+x2)/2;d=`M${x1} ${y1}H${xm}V${y2}H${x2-1}`}
-    else{const x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y,ym=(y1+y2)/2;d=`M${x1} ${y1}V${ym}H${x2}V${y2-1}`}
-    svg+=`<path d="${d}" class="fle${FL.hi&&(FL.hi===a||FL.hi===b)?' on':''}" marker-end="url(#flAr)"/><path d="${d}" class="flef"/>`}
-  for(const n of N){const p=pos[n.id],cx=p.x,cy=p.y,w=p.w,h=p.h,neg=n.v<0||(n.k==='end'&&n.v<0);
-    const cls='fln2'+(n.k?' '+n.k:'')+(FL.hi===n.id?' sel':'')+(n.k==='end'&&n.v<0?' bad':'');
-    svg+=`<g class="${cls}" data-id="${n.id}" tabindex="0" role="button" aria-label="${ex(n.t)}: ${ex(flFm(n.v))}"><rect x="${cx}" y="${cy}" width="${w}" height="${h}" rx="14"/>`;
-    if(n.k==='start')svg+=`<circle cx="${cx+2}" cy="${cy+2}" r="10" class="bdg st"/>`;
-    else if(n.k==='end')svg+=`<circle cx="${cx+2}" cy="${cy+2}" r="10" class="bdg en"/>`;
-    else svg+=`<circle cx="${cx+2}" cy="${cy+2}" r="10" class="bdg o"/><circle cx="${cx+2}" cy="${cy+2}" r="6.5" class="bdg i"/>`;
-    svg+=`<text x="${cx+w/2}" y="${cy+25}" class="t1">${ex(n.t)}</text><text x="${cx+w/2}" y="${cy+49}" class="t2${neg?' neg':''}" data-v="${n.v}">${ex(flFm(n.v))}</text>`;
-    (n.s||[]).forEach((l,i)=>{svg+=`<text x="${cx+w/2}" y="${cy+67+i*13}" class="t3">${ex(l)}</text>`});
-    if(n.p!=null)svg+=`<rect x="${cx+14}" y="${cy+h-11}" width="${w-28}" height="5" rx="2.5" class="pbk"/><rect x="${cx+14}" y="${cy+h-11}" width="${Math.max(0,(w-28)*n.p)}" height="5" rx="2.5" class="pfl"/>`;
-    svg+=`</g>`}
+const FL_EDGES=[['venda','ent'],['venda','cart'],['ent','com'],['ent','base'],['cart','base'],['base','emp'],['base','soc'],['emp','desp'],['emp','caixa']];
+function flowDraw(c){
+  const W=1100,H=452,BW=14,X=[0,228,456,684,912],k=260/Math.max(c.V,1),ex=escH,f=flFm;
+  const nh=v=>Math.max(8,v*k),R=(a,b)=>b>0?Math.max(0,Math.min(1,a/b)):0;
+  const hE=nh(c.E),hC=nh(c.C),hCom=nh(c.comm),hS=Math.max(8,c.liq*k),hEmp=nh(c.emp),hDe=nh(c.desp),hCx=nh(Math.max(0,c.prevCaixa)),hV=nh(c.V);
+  const N={
+   venda:{x:X[0],y:100,h:hV,col:'--gold',t:'Venda total',v:c.V,s:c.lab.length>30?c.lab.slice(0,29)+'…':c.lab},
+   ent:{x:X[1],y:84,h:hE,col:'--ai',t:'Entrada',v:c.E,s:'recebido '+f(c.recE),p:R(c.recE,c.E)},
+   cart:{x:X[1],y:84+hE+76,h:hC,col:'--ai',t:'Carteira (parcelas)',v:c.C,s:(c.nP?(c.n===1?c.nP+'x de '+f(c.vp):c.nP+' parcelas'):'sem parcelas')+' · recebido '+f(c.recP),p:R(c.recP,c.C)},
+   com:{x:X[2],y:84,h:hCom,col:'--err',t:'Comissões',v:-c.comm,s:'corretagem '+FL.pc+'% + ger./dir. '+FL.pg+'%',neg:1},
+   base:{x:X[2],y:176,h:hS,col:'--gold',t:'Sobra após comissões',v:c.liq,s:'entrada + carteira'},
+   emp:{x:X[3],y:176,h:hEmp,col:'--ok',t:'Empresa · '+FL.pe+'%',v:c.emp,s:'já no caixa '+f(c.empRec),p:R(c.empRec,c.emp)},
+   soc:{x:X[3],y:176+hEmp,h:Math.max(0,hS-hEmp),col:'--muted',t:'Parte dos sócios',v:c.soc,s:(100-FL.pe)+'% da sobra',ghost:1},
+   desp:{x:X[4],y:176+hCx+70,h:hDe,col:'--warn',t:'Despesas',v:-c.desp,s:'plantão, marketing, tráfego…',neg:1},
+   caixa:{x:X[4],y:176,h:hCx,col:'--ok',t:'Caixa real da empresa',v:c.caixa,s:'previsto '+f(c.prevCaixa),end:1,bad:c.caixa<0}};
+  // fatias: [yTopOrigem, altura] dentro de cada nó
+  const eL=Math.min(1,R(c.comm,c.E)),eRest=1-eL,sh=R(c.entLiq,c.liq),sE=R(c.emp,c.liq);
+  const dE=Math.min(1,R(c.desp,c.emp));
+  const L=[
+   ['venda','ent',N.venda.y,N.venda.h*R(c.E,c.V),N.ent.y,N.ent.h],
+   ['venda','cart',N.venda.y+N.venda.h*R(c.E,c.V),N.venda.h*R(c.C,c.V),N.cart.y,N.cart.h],
+   ['ent','com',N.ent.y,N.ent.h*eL,N.com.y,N.com.h],
+   ['ent','base',N.ent.y+N.ent.h*eL,N.ent.h*eRest,N.base.y,N.base.h*sh],
+   ['cart','base',N.cart.y,N.cart.h,N.base.y+N.base.h*sh,N.base.h*(1-sh)],
+   ['base','emp',N.base.y,N.base.h*sE,N.emp.y,N.emp.h],
+   ['base','soc',N.base.y+N.base.h*sE,N.base.h*(1-sE),N.soc.y,N.soc.h],
+   ['emp','caixa',N.emp.y,N.emp.h*(1-dE),N.caixa.y,N.caixa.h],
+   ['emp','desp',N.emp.y+N.emp.h*(1-dE),N.emp.h*dE,N.desp.y,N.desp.h]
+  ].filter(l=>l[3]>0.4&&l[5]>0);
+  let svg=`<svg class="flsvg" viewBox="-6 -4 ${W+12} ${H+8}" role="group" aria-label="Fluxo do dinheiro de uma venda" xmlns="http://www.w3.org/2000/svg"><defs>`;
+  L.forEach(([a,b],i)=>{const A=N[a],B=N[b],ga=b==='soc';svg+=`<linearGradient id="flg${i}" x1="${A.x+BW}" x2="${B.x}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(${A.col})"/><stop offset="1" style="stop-color:var(${B.col})${ga?(FL.soc?';stop-opacity:.25':';stop-opacity:0'):''}"/></linearGradient>`});
+  svg+=`</defs><g class="lkg">`;
+  L.forEach(([a,b,ya,ha,yb,hb],i)=>{const A=N[a],B=N[b],x0=A.x+BW,x1=b==='soc'?B.x+150:B.x,xm=(x0+x1)/2,ha2=Math.max(ha,1.5),hb2=Math.max(hb,1.5);
+    const d=`M${x0} ${ya}C${xm} ${ya} ${xm} ${yb} ${x1} ${yb}L${x1} ${yb+hb2}C${xm} ${yb+hb2} ${xm} ${ya+ha2} ${x0} ${ya+ha2}Z`;
+    const cd=`M${x0} ${ya+ha2/2}C${xm} ${ya+ha2/2} ${xm} ${yb+hb2/2} ${x1} ${yb+hb2/2}`;
+    svg+=`<path class="lkb${b==='soc'&&!FL.soc?' gh':''}" data-a="${a}" data-b="${b}" d="${d}" fill="url(#flg${i})"/>`;
+    if(ha2>=5&&!(b==='soc'))svg+=`<path class="lkd" data-a="${a}" data-b="${b}" d="${cd}"/>`});
+  svg+=`</g>`;
+  for(const id of Object.keys(N)){const n=N[id];if(n.ghost&&!FL.soc)continue;
+    const cls='nd'+(FL.hi===id?' sel':'')+(n.end&&n.bad?' bad':''),ty=n.y-44;
+    svg+=`<g class="${cls}" data-n="${id}" tabindex="0" role="button" aria-label="${ex(n.t)}: ${ex(f(n.v))}" style="--c:var(${n.bad?'--err':n.col})">`;
+    if(n.ghost){svg+=`<text class="t1" x="${n.x+24}" y="${n.y+n.h/2-8}">${ex(n.t)}</text><text class="t2" data-v="${n.v}" x="${n.x+24}" y="${n.y+n.h/2+12}">${ex(f(n.v))}</text><text class="t3" x="${n.x+24}" y="${n.y+n.h/2+27}">${ex(n.s)}</text></g>`;continue}
+    svg+=`<rect class="bk" x="${n.x}" y="${n.y}" width="${BW}" height="${n.h}" rx="4"/>`;
+    if(n.p!=null)svg+=`<rect class="bf" x="${n.x}" y="${n.y+n.h*(1-n.p)}" width="${BW}" height="${n.h*n.p}" rx="4"/>`;
+    svg+=`<rect class="hit" x="${n.x-4}" y="${n.y-46}" width="196" height="${n.h+50}" fill="transparent"/>`;
+    svg+=`<text class="t1" x="${n.x}" y="${ty+12}">${ex(n.t)}</text><text class="t2${n.neg?' neg':''}" data-v="${n.v}" x="${n.x}" y="${ty+32}">${ex(f(n.v))}</text><text class="t3" x="${n.x}" y="${ty+46}">${ex(n.s)}</text></g>`}
   return svg+'</svg>'}
 function flowText(id,c){const f=flFm,pe=FL.pe,pc=FL.pc,pg=FL.pg;
   const T={
@@ -2834,12 +2852,13 @@ function flowText(id,c){const f=flFm,pe=FL.pe,pc=FL.pc,pg=FL.pg;
    cart:`A carteira soma ${f(c.C)}${c.nP?` em ${c.nP} parcela${c.nP>1?'s':''}${c.vp?' de '+f(c.vp)+(c.n===1?'':' (média)'):''}`:''}. Já foram recebidas ${c.nPag} (${f(c.recP)}). A empresa fica com ${pe}% de cada parcela${c.vp?': '+f(c.vp*pe/100)+' por parcela':''}.`,
    com:`Comissões saem da venda: corretagem ${pc}% = ${f(c.cor)} e gerência e diretoria ${pg}% = ${f(c.ger)}. Total ${f(c.comm)} (${pc+pg}% de ${f(c.V)}). São descontadas primeiro da entrada.`,
    base:`Depois das comissões sobram ${f(c.liq)}: ${f(c.entLiq)} vindos da entrada (já sem comissões) + ${f(c.cartLiq)} da carteira.`,
+   soc:`Parte dos sócios: ${100-FL.pe}% da sobra = ${f(c.soc)}. Aparece só para mostrar para onde vai o restante.`,
    emp:`A empresa fica com ${pe}% de ${f(c.liq)} = ${f(c.emp)} (o restante é dos sócios). Já entrou no caixa ${f(c.empRec)}; falta entrar ${f(Math.max(0,c.emp-c.empRec))} (conforme as parcelas forem pagas).`,
    desp:`Despesas da empresa (plantão, marketing, gestão de tráfego, aluguel da chácara e demais): ${f(c.desp)}${FL.sel==='all'?' — total lançado em Despesas.':' — rateio proporcional ao valor desta venda, pois as despesas são gerais.'} Elas saem do que ficou com a empresa.`,
    caixa:`Caixa real = o que já entrou para a empresa (${f(c.empRec)}) menos as despesas (${f(c.desp)}) = ${f(c.caixa)}. Quando todas as parcelas forem pagas, o previsto é ${f(c.prevCaixa)}.`};
   return T[id]||`Da venda de ${f(c.V)}, tiram-se as comissões (${f(c.comm)}), sobram ${f(c.liq)}. A empresa fica com ${pe}% (${f(c.emp)}). Depois das despesas, o caixa real previsto da empresa é ${f(c.prevCaixa)}. Toque em qualquer etapa para ver a conta.`}
 function flowShell(){const b=$('finFlow');if(!b||FL.ready)return;FL.ready=true;
-  b.innerHTML=`<div class="flctl"><label>Venda<select id="flSel"></select></label><label>Corretagem %<input id="flPc" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label><label>Gerência + diretoria %<input id="flPg" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label><label>Empresa fica com %<input id="flPe" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label></div><div class="flkp" id="flKp"></div><div class="flbox" id="flBox"></div><p class="hint flnote" id="flDet"></p>`;
+  b.innerHTML=`<div class="flctl"><label>Venda<select id="flSel"></select></label><label>Corretagem %<input id="flPc" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label><label>Gerência + diretoria %<input id="flPg" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label><label>Empresa fica com %<input id="flPe" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label></div><label class="flchk"><input type="checkbox" id="flSoc"> Mostrar também a parte dos sócios</label><div class="flkp" id="flKp"></div><div class="flbox" id="flBox"></div><p class="hint flsw">Deslize para o lado para ver o fluxo inteiro →</p><p class="hint flnote" id="flDet"></p>`;
   $('flPc').value=FL.pc;$('flPg').value=FL.pg;$('flPe').value=FL.pe;
   const save=()=>{try{localStorage.setItem('cp_flow',JSON.stringify({pc:FL.pc,pg:FL.pg,pe:FL.pe}))}catch(_){}};
   const num=(id,k)=>$(id).addEventListener('input',()=>{const v=parseFloat(String($(id).value).replace(',','.'));if(isNaN(v)||v<0||v>100)return;if(k!=='pe'&&(k==='pc'?v+FL.pg:FL.pc+v)>=100)return;FL[k]=v;save();renderFlow()});
@@ -2847,16 +2866,18 @@ function flowShell(){const b=$('finFlow');if(!b||FL.ready)return;FL.ready=true;
   $('flSel').addEventListener('change',()=>{FL.sel=$('flSel').value;FL.hi='';renderFlow()});
   const pick=e=>{const g=e.target.closest&&e.target.closest('.fln2');if(!g)return;FL.hi=FL.hi===g.dataset.id?'':g.dataset.id;renderFlow(true)};
   $('flBox').addEventListener('click',pick);$('flBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
-  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const o=$('flBox').clientWidth<640?'v':'h';if(o!==FL.orient)renderFlow(true)},150)})}
+  $('flSoc').addEventListener('change',()=>{FL.soc=$('flSoc').checked;renderFlow(true)});
+  const hov=id=>{const bx=$('flBox');bx.classList.toggle('hov',!!id);bx.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('rel',!!id&&(p.dataset.a===id||p.dataset.b===id)));const rel=new Set([id]);bx.querySelectorAll('.lkb.rel').forEach(p=>{rel.add(p.dataset.a);rel.add(p.dataset.b)});bx.querySelectorAll('.nd').forEach(g=>g.classList.toggle('rel',rel.has(g.dataset.n)))};
+  $('flBox').addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('.nd');hov(g?g.dataset.n:'')});$('flBox').addEventListener('mouseleave',()=>hov(''));$('flBox').addEventListener('focusin',e=>{const g=e.target.closest&&e.target.closest('.nd');hov(g?g.dataset.n:'')});$('flBox').addEventListener('focusout',()=>hov(''))}
 function renderFlow(still){const card=$('finFlowCard');if(!card||!finOK()||$('viewFin').hidden||!finUnlocked)return;flowShell();
   const so=$('flSel'),cur=FL.sel;so.textContent='';const o0=document.createElement('option');o0.value='all';o0.textContent='Todas as vendas assinadas';so.appendChild(o0);
   for(const r of RECS.filter(r=>r.status==='Assinado'||r.status==='Gerado').sort((a,b)=>(parseInt(a.unidade,10)||0)-(parseInt(b.unidade,10)||0))){const o=document.createElement('option');o.value=r.id;o.textContent='Un. '+(r.unidade||'—')+' · '+(r.nome||'')+(r.status==='Gerado'?' (aguardando assinatura)':'');so.appendChild(o)}
   if([...so.options].some(o=>o.value===cur))so.value=cur;else{FL.sel='all';so.value='all'}
-  const c=flowCalc(),box=$('flBox'),vert=box.clientWidth<640;FL.orient=vert?'v':'h';
+  const c=flowCalc(),box=$('flBox');$('flSoc').checked=FL.soc;
   const K=$('flKp');K.textContent='';
   for(const [l,v,s,cl] of [['Previsto para o caixa da empresa',flFm(c.emp),FL.pe+'% do que sobra após comissões',''],['Já entrou no caixa da empresa',flFm(c.empRec),c.emp>0?Math.round(c.empRec/c.emp*100)+'% do previsto':'—','ok'],['Caixa real (após despesas)',flFm(c.caixa),'previsto: '+flFm(c.prevCaixa),c.caixa<0?'bad':'']]){const d=elx('div','flk '+cl);d.append(elx('div','l',l),elx('div','n',v),elx('div','s',s));K.appendChild(d)}
   if(!c.V){box.innerHTML='<p class="hint">Nenhuma venda assinada ainda. Quando houver, o fluxo aparece aqui.</p>';$('flDet').textContent='';return}
-  box.innerHTML=flowDraw(c,vert);box.classList.toggle('flv',vert);$('flDet').textContent=flowText(FL.hi,c);
+  box.innerHTML=flowDraw(c);box.classList.toggle('anim',!still);$('flDet').textContent=flowText(FL.hi,c);
   if(!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const els=[...box.querySelectorAll('text.t2')],t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);els.forEach(el=>{el.textContent=flFm((+el.dataset.v)*e)});if(k<1)requestAnimationFrame(step);else els.forEach(el=>{el.textContent=flFm(+el.dataset.v)})};requestAnimationFrame(step)}}
 
 /* ===== Relatório financeiro detalhado ===== */
@@ -5414,7 +5435,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.29.1 (13/12/2026)';
+const APP_VER='3.30.0 (13/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
