@@ -4506,14 +4506,20 @@ const G3=(()=>{
   function overview(){mapSel=null;fly({tx:LOTES.w/2,tz:LOTES.h/2,dist:900,pitch:.95,yaw:.35})}
   function goLot(n,quick){const L=LOTES.u[n];if(!L)return;fly({tx:L.c[0],tz:L.c[1],dist:110,pitch:.72},quick?1:900)}
   function bind(){
+    if(cv.__bd)return;cv.__bd=1;
     const ptr=new Map();let moved=0,last=null,pinch=null;
-    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];cancelAnimationFrame(anim);if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}});
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];cancelAnimationFrame(anim);if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],a:Math.atan2(b[1]-a[1],b[0]-a[0]),t:Date.now(),mv:0}}});
     cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
-      if(ptr.size===2&&pinch&&!WK.on){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];cam.dist=Math.max(25,Math.min(2200,cam.dist*pinch.d/d));pan(m[0]-pinch.m[0],m[1]-pinch.m[1]);pinch={d,m};moved=99;need();return}
+      if(ptr.size===2&&pinch&&!WK.on){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let da=ang-pinch.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;const dmy=m[1]-pinch.m[1];
+        cam.dist=Math.max(25,Math.min(2200,cam.dist*pinch.d/d));cam.yaw-=da;cam.pitch=Math.max(.07,Math.min(1.5,cam.pitch+dmy*.005));
+        pinch.mv+=Math.abs(d-pinch.d)+Math.abs(da)*60+Math.abs(dmy)+Math.abs(m[0]-pinch.m[0]);pinch.d=d;pinch.m=m;pinch.a=ang;moved=99;need();return}
       const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);
       if(WK.on){WK.oy-=dx*.006;WK.op=Math.max(-.45,Math.min(.6,WK.op+dy*.004));need();return}
-      if(e.shiftKey||e.buttons===2||e.ctrlKey){pan(dx,dy)}else{cam.yaw-=dx*.006;cam.pitch=Math.max(.07,Math.min(1.5,cam.pitch+dy*.005))}need()});
-    const up=e=>{if(ptr.has(e.pointerId)){ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(e.type==='pointerup'&&moved<7&&ptr.size===0&&!WK.on){{const rc=cv.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top,hb=PRES&&HB.find(h=>Math.hypot(h.x-mx,h.y-my)<=h.r+4);if(hb&&onPoi){onPoi(hb.i);return}}const p=pick(e.clientX,e.clientY);if(p){const n=lotAt(p[0],p[1]);if(n){selectUnit(n,false);goLot(n)}}}}};
+      if(e.shiftKey||e.buttons===2||e.ctrlKey||e.pointerType==='touch'){pan(dx,dy)}else{cam.yaw-=dx*.006;cam.pitch=Math.max(.07,Math.min(1.5,cam.pitch+dy*.005))}need()});
+    const up=e=>{if(ptr.has(e.pointerId)){const pz=pinch;if(e.type==='pointerup'&&pz&&pz.mv<14&&Date.now()-pz.t<350&&!WK.on){cancelAnimationFrame(anim);fly({dist:Math.min(2200,cam.dist*2)},350);ptr.delete(e.pointerId);pinch=null;moved=99;return}
+      ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
+      if(e.type==='pointerup'&&e.pointerType==='touch'&&moved<7&&ptr.size===0&&!WK.on){const now=Date.now(),lt=bind.lt;if(lt&&now-lt.t<320&&Math.hypot(e.clientX-lt.x,e.clientY-lt.y)<30){bind.lt=null;const p=pick(e.clientX,e.clientY);fly(p?{tx:p[0],tz:p[1],dist:Math.max(25,cam.dist*.5)}:{dist:Math.max(25,cam.dist*.5)},350);return}bind.lt={t:now,x:e.clientX,y:e.clientY}}
+      if(e.type==='pointerup'&&moved<7&&ptr.size===0&&!WK.on){{const rc=cv.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top,hb=PRES&&HB.find(h=>Math.hypot(h.x-mx,h.y-my)<=h.r+4);if(hb&&onPoi){onPoi(hb.i);return}}const p=pick(e.clientX,e.clientY);if(p){const n=lotAt(p[0],p[1]);if(n){selectUnit(n,false);goLot(n)}}}}};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
     cv.addEventListener('wheel',e=>{e.preventDefault();if(WK.on)return;cam.dist=Math.max(25,Math.min(2200,cam.dist*Math.exp(e.deltaY*.0012)));need()},{passive:false});
     const NAV={k:{},raf:0,t:0};
@@ -5315,7 +5321,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.27.0 (12/12/2026)';
+const APP_VER='3.28.0 (12/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
