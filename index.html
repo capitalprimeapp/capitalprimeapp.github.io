@@ -2802,12 +2802,11 @@ function flowNodes(c){
    {id:'ent',t:'Entrada',v:c.E,s:['recebido '+flFm(c.recE)],p:pr(c.recE,c.E),h:{c:1,r:0},vv:{x:'L',y:1}},
    {id:'cart',t:'Carteira (parcelas)',v:c.C,s:[c.nP?(c.n===1?c.nP+'x de '+flFm(c.vp):c.nP+' parcelas'):'sem parcelas','recebido '+flFm(c.recP)],p:pr(c.recP,c.C),h:{c:1,r:2},vv:{x:'R',y:1}},
    {id:'com',t:'Comissões',v:-c.comm,s:['Corretagem '+pc+'% · '+flFm(c.cor),'Ger./dir. '+pg+'% · '+flFm(c.ger)],h:{c:2,r:0},vv:{x:'L',y:2}},
-   {id:'base',t:'Base de divisão',v:c.liq,s:['entrada líq. '+flFm(c.entLiq),'carteira '+flFm(c.cartLiq)],h:{c:3,r:1},vv:{x:'C',y:3}},
-   {id:'emp',t:'Empresa · '+pe+'%',v:c.emp,s:['já no caixa '+flFm(c.empRec),'25% de cada parcela'.replace('25',String(pe))],p:pr(c.empRec,c.emp),h:{c:4,r:0},vv:{x:'L',y:4}},
-   {id:'soc',t:'Sócios · '+(100-pe)+'%',v:c.soc,s:['já repassado '+flFm(c.socRec)],p:pr(c.socRec,c.soc),h:{c:4,r:2},vv:{x:'R',y:4}},
-   {id:'desp',t:'Despesas',v:-c.desp,s:['plantão, marketing,','tráfego, aluguel…'],h:{c:5,r:0},vv:{x:'C',y:5}},
-   {id:'caixa',t:'Caixa real da empresa',v:c.caixa,s:['previsto: '+flFm(c.prevCaixa)],k:'end',h:{c:6,r:0},vv:{x:'C',y:6}}]}
-const FL_EDGES=[['venda','ent'],['venda','cart'],['ent','com'],['com','base'],['cart','base'],['base','emp'],['base','soc'],['emp','desp'],['desp','caixa']];
+   {id:'base',t:'Sobra após comissões',v:c.liq,s:['entrada líq. '+flFm(c.entLiq),'carteira '+flFm(c.cartLiq)],h:{c:3,r:1},vv:{x:'C',y:3}},
+   {id:'emp',t:'Empresa · '+pe+'%',v:c.emp,s:['já no caixa '+flFm(c.empRec),'25% de cada parcela'.replace('25',String(pe))],p:pr(c.empRec,c.emp),h:{c:4,r:1},vv:{x:'C',y:4}},
+   {id:'desp',t:'Despesas',v:-c.desp,s:['plantão, marketing,','tráfego, aluguel…'],h:{c:5,r:1},vv:{x:'C',y:5}},
+   {id:'caixa',t:'Caixa real da empresa',v:c.caixa,s:['previsto: '+flFm(c.prevCaixa)],k:'end',h:{c:6,r:1},vv:{x:'C',y:6}}]}
+const FL_EDGES=[['venda','ent'],['venda','cart'],['ent','com'],['com','base'],['cart','base'],['base','emp'],['emp','desp'],['desp','caixa']];
 function flowDraw(c,vert){
   const N=flowNodes(c),pos={};let W,H;
   if(!vert){const w=150,h=100,cs=186,rs=124;W=7*cs-36;H=3*rs-24;for(const n of N)pos[n.id]={x:n.h.c*cs,y:n.h.r*rs,w,h}}
@@ -2834,12 +2833,11 @@ function flowText(id,c){const f=flFm,pe=FL.pe,pc=FL.pc,pg=FL.pg;
    ent:`A entrada prevista é ${f(c.E)}. Já entrou ${f(c.recE)}${c.E>0?' ('+Math.round(c.recE/c.E*100)+'%)':''}. É dela que saem primeiro as comissões.`,
    cart:`A carteira soma ${f(c.C)}${c.nP?` em ${c.nP} parcela${c.nP>1?'s':''}${c.vp?' de '+f(c.vp)+(c.n===1?'':' (média)'):''}`:''}. Já foram recebidas ${c.nPag} (${f(c.recP)}). A empresa fica com ${pe}% de cada parcela${c.vp?': '+f(c.vp*pe/100)+' por parcela':''}.`,
    com:`Comissões saem da venda: corretagem ${pc}% = ${f(c.cor)} e gerência e diretoria ${pg}% = ${f(c.ger)}. Total ${f(c.comm)} (${pc+pg}% de ${f(c.V)}). São descontadas primeiro da entrada.`,
-   base:`Sobra para dividir ${f(c.liq)}: ${f(c.entLiq)} vindos da entrada (já sem comissões) + ${f(c.cartLiq)} da carteira.`,
-   emp:`A empresa fica com ${pe}% de ${f(c.liq)} = ${f(c.emp)}. Já entrou no caixa ${f(c.empRec)}; falta entrar ${f(Math.max(0,c.emp-c.empRec))} (conforme as parcelas forem pagas).`,
-   soc:`Os sócios dividem os outros ${100-pe}% = ${f(c.soc)}. Já liberado até agora: ${f(c.socRec)}.`,
+   base:`Depois das comissões sobram ${f(c.liq)}: ${f(c.entLiq)} vindos da entrada (já sem comissões) + ${f(c.cartLiq)} da carteira.`,
+   emp:`A empresa fica com ${pe}% de ${f(c.liq)} = ${f(c.emp)} (o restante é dos sócios). Já entrou no caixa ${f(c.empRec)}; falta entrar ${f(Math.max(0,c.emp-c.empRec))} (conforme as parcelas forem pagas).`,
    desp:`Despesas da empresa (plantão, marketing, gestão de tráfego, aluguel da chácara e demais): ${f(c.desp)}${FL.sel==='all'?' — total lançado em Despesas.':' — rateio proporcional ao valor desta venda, pois as despesas são gerais.'} Elas saem do que ficou com a empresa.`,
    caixa:`Caixa real = o que já entrou para a empresa (${f(c.empRec)}) menos as despesas (${f(c.desp)}) = ${f(c.caixa)}. Quando todas as parcelas forem pagas, o previsto é ${f(c.prevCaixa)}.`};
-  return T[id]||`Da venda de ${f(c.V)}, tiram-se as comissões (${f(c.comm)}), sobram ${f(c.liq)}. A empresa fica com ${pe}% (${f(c.emp)}) e os sócios com ${100-pe}% (${f(c.soc)}). Depois das despesas, o caixa real previsto da empresa é ${f(c.prevCaixa)}. Toque em qualquer etapa para ver a conta.`}
+  return T[id]||`Da venda de ${f(c.V)}, tiram-se as comissões (${f(c.comm)}), sobram ${f(c.liq)}. A empresa fica com ${pe}% (${f(c.emp)}). Depois das despesas, o caixa real previsto da empresa é ${f(c.prevCaixa)}. Toque em qualquer etapa para ver a conta.`}
 function flowShell(){const b=$('finFlow');if(!b||FL.ready)return;FL.ready=true;
   b.innerHTML=`<div class="flctl"><label>Venda<select id="flSel"></select></label><label>Corretagem %<input id="flPc" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label><label>Gerência + diretoria %<input id="flPg" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label><label>Empresa fica com %<input id="flPe" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label></div><div class="flkp" id="flKp"></div><div class="flbox" id="flBox"></div><p class="hint flnote" id="flDet"></p>`;
   $('flPc').value=FL.pc;$('flPg').value=FL.pg;$('flPe').value=FL.pe;
@@ -5416,7 +5414,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.29.0 (13/12/2026)';
+const APP_VER='3.29.1 (13/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
