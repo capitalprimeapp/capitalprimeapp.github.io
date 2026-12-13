@@ -1778,7 +1778,20 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 .flbox.hov .nd:not(.rel){opacity:.28}.flbox.hov .lkb:not(.rel){opacity:.1}.flbox.hov .lkb.rel{opacity:.8}.flbox.hov .lkd:not(.rel){opacity:0}
 .flchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:0 0 10px;cursor:pointer}.flchk input{width:16px;height:16px;accent-color:var(--accent)}.flsw{display:none;margin:6px 2px 0;font-size:12px}
 .flnote{margin:10px 2px 0;font-size:13.5px;line-height:1.5;color:var(--fg)}
-@media (max-width:700px){.flctl{grid-template-columns:1fr 1fr 1fr;gap:8px}.flctl label:first-child{grid-column:1/-1}.flctl label{font-size:11px}.flkp{gap:6px}.flk{padding:8px}.flk .l{font-size:10.5px}.flk .n{font-size:15px}.flk .s{font-size:10px}}
+@media (max-width:700px){.flctl{grid-template-columns:1fr 1fr 1fr;gap:8px}.flctl label:first-child{grid-column:1/-1}.flctl label{font-size:11px}}
+.fm{display:flex;flex-direction:column;padding:2px 4px}
+.fms{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;cursor:pointer;outline:none;transition:border-color .15s,background .15s}.fms:hover,.fms:focus-visible,.fms.sel{border-color:var(--gold);background:var(--accent-soft)}
+.fm .fh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.fm .fh span{font-size:14px;font-weight:600;color:var(--muted)}.fm .fv{font-size:21px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}.fm .fs{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.c-gold{color:var(--gold)}.c-ai{color:var(--ai)}.c-ok{color:var(--ok)}.c-err{color:var(--err)}
+.fseg{display:flex;height:12px;border-radius:7px;overflow:hidden;margin:10px 0 8px;background:var(--line)}.fseg i.a,.fleg i.a{background:var(--ai)}.fseg i.b,.fleg i.b{background:color-mix(in srgb,var(--ai) 38%,var(--surface))}.fleg{display:flex;gap:16px;font-size:12px;color:var(--muted)}.fleg span{display:flex;align-items:center;gap:6px}.fleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.fsplit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.fsplit .fv{display:block;margin:2px 0 8px}
+.fbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 6px}.fbar.big{height:18px;border-radius:9px;margin:10px 0 4px}.fbar i{display:block;height:100%;border-radius:inherit}.fbar i.ai{background:var(--ai)}.fbar i.gold{background:var(--gold)}.fbar i.okb{background:color-mix(in srgb,var(--ok) 28%,var(--surface));position:relative}.fbar i.errb{background:color-mix(in srgb,var(--err) 28%,var(--surface));position:relative}.fbar i u{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:inherit;text-decoration:none}.fbar i.errb u{background:var(--err)}
+.fcon{position:relative;height:74px;display:flex;align-items:center;justify-content:center}.fcon .fmt{position:absolute;inset:0 0 0 0;width:100%;height:100%}.fmt polygon{opacity:.35}.fmt.red polygon{fill:var(--err)}.fmt.green polygon{fill:var(--ok)}.fmt.amber polygon{fill:var(--warn)}
+.fcon>.nd{position:relative;cursor:pointer;outline:none;max-width:92%}.fmp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:7px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 2px 8px rgba(0,0,0,.08)}.fmp b{font-size:14px}.fmp span{font-size:11.5px;color:var(--muted);line-height:1.3}.fmp.red b{color:var(--err)}.fmp.green b{color:var(--ok)}.fmp.amber b{color:var(--warn)}.fcon>.nd:hover .fmp,.fcon>.nd:focus-visible .fmp,.fcon>.nd.sel .fmp{border-color:var(--gold)}
+.fms.fend{border-color:var(--ok)}.fms.fend.bad{border-color:var(--err)}
+@media (prefers-reduced-motion:no-preference){.flbox.anim .fm>*{animation:flfade .5s ease-out both}.flbox.anim .fm>*:nth-child(2){animation-delay:.08s}.flbox.anim .fm>*:nth-child(3){animation-delay:.16s}.flbox.anim .fm>*:nth-child(4){animation-delay:.24s}.flbox.anim .fm>*:nth-child(5){animation-delay:.32s}.flbox.anim .fm>*:nth-child(6){animation-delay:.4s}.flbox.anim .fm>*:nth-child(7){animation-delay:.48s}.flbox.anim .fm>*:nth-child(8){animation-delay:.56s}}
+@media (max-width:700px){.flkp{grid-template-columns:1fr;gap:8px}.flk{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:10px 14px}.flk .l{grid-column:1;font-size:13px}.flk .n{grid-column:2;grid-row:1/3;font-size:20px;margin:0;text-align:right}.flk .s{grid-column:1;font-size:11.5px}}
+.flbox.flv{border:0;background:transparent;padding:0}
 </style>
 <script>
 (function(){var t=null;try{t=localStorage.getItem('cp_theme')}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();
@@ -2892,6 +2905,23 @@ function flowDrawV(c){
     lines.forEach((l,i)=>{svg+=`<text class="t3" text-anchor="${anc}" x="${tx}" y="${ty+45+i*12}">${ex(l)}</text>`});
     svg+=`</g>`}
   return svg+'</svg>'}
+function flowDrawM(c){
+  const f=flFm,ex=escH,V=Math.max(c.V,1),P=v=>Math.max(3,Math.min(100,v/V*100)),R=(a,b)=>b>0?Math.max(0,Math.min(1,a/b)):0;
+  const pL=P(c.liq),pE=P(c.emp),pC=P(Math.max(0,c.caixa)),pP=P(Math.max(0,c.prevCaixa));
+  const sel=id=>FL.hi===id?' sel':'';
+  const trap=(a,b,cls)=>`<svg class="fmt ${cls}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 ${a},0 ${b},30 0,30"/></svg>`;
+  const pill=(txt,sub,cls)=>`<div class="fmp ${cls}"><b>${ex(txt)}</b>${sub?`<span>${ex(sub)}</span>`:''}</div>`;
+  let h=`<div class="fm">`;
+  h+=`<div class="fms nd${sel('venda')}" data-n="venda" tabindex="0" role="button"><div class="fh"><span>Venda total</span><b class="fv c-gold" data-v="${c.V}">${ex(f(c.V))}</b></div><div class="fs">${ex(c.lab)}</div><div class="fseg"><i class="a" style="width:${R(c.E,c.V)*100}%"></i><i class="b" style="width:${R(c.C,c.V)*100}%"></i></div><div class="fleg"><span><i class="a"></i>Entrada</span><span><i class="b"></i>Carteira</span></div></div>`;
+  h+=`<div class="fsplit"><div class="fms nd${sel('ent')}" data-n="ent" tabindex="0" role="button"><div class="fs">Entrada</div><b class="fv c-ai" data-v="${c.E}">${ex(f(c.E))}</b><div class="fbar"><i class="ai" style="width:${R(c.recE,c.E)*100}%"></i></div><div class="fs">recebido ${ex(f(c.recE))}</div></div>`;
+  h+=`<div class="fms nd${sel('cart')}" data-n="cart" tabindex="0" role="button"><div class="fs">Carteira${c.nP?' · '+(c.n===1?c.nP+'x de '+ex(f(c.vp)):c.nP+' parcelas'):''}</div><b class="fv c-ai" data-v="${c.C}">${ex(f(c.C))}</b><div class="fbar"><i class="ai" style="width:${R(c.recP,c.C)*100}%"></i></div><div class="fs">recebido ${ex(f(c.recP))}</div></div></div>`;
+  h+=`<div class="fcon">${trap(100,pL,'red')}<div class="nd${sel('com')}" data-n="com" tabindex="0" role="button">${pill('− Comissões '+f(c.comm),'corretagem '+FL.pc+'% ('+f(c.cor)+') + gerência/diretoria '+FL.pg+'% ('+f(c.ger)+')','red')}</div></div>`;
+  h+=`<div class="fms nd${sel('base')}" data-n="base" tabindex="0" role="button"><div class="fh"><span>Sobra após comissões</span><b class="fv c-gold" data-v="${c.liq}">${ex(f(c.liq))}</b></div><div class="fbar big"><i class="gold" style="width:${pL}%"></i></div></div>`;
+  h+=`<div class="fcon">${trap(pL,pE,'green')}<div class="nd${sel('emp')}" data-n="emp" tabindex="0" role="button">${pill(FL.pe+'% fica na empresa',FL.soc?'o restante ('+(100-FL.pe)+'%, '+f(c.soc)+') é dos sócios':'','green')}</div></div>`;
+  h+=`<div class="fms nd${sel('emp')}" data-n="emp" tabindex="0" role="button"><div class="fh"><span>Empresa · ${FL.pe}%</span><b class="fv c-ok" data-v="${c.emp}">${ex(f(c.emp))}</b></div><div class="fbar big"><i class="okb" style="width:${pE}%"><u style="width:${R(c.empRec,c.emp)*100}%"></u></i></div><div class="fs">já no caixa ${ex(f(c.empRec))}${c.emp>0?' ('+Math.round(c.empRec/c.emp*100)+'%)':''}</div></div>`;
+  h+=`<div class="fcon">${trap(pE,Math.max(pC,pP),'amber')}<div class="nd${sel('desp')}" data-n="desp" tabindex="0" role="button">${pill('− Despesas '+f(c.desp),'plantão, marketing, tráfego, aluguel…','amber')}</div></div>`;
+  h+=`<div class="fms fend nd${sel('caixa')}${c.caixa<0?' bad':''}" data-n="caixa" tabindex="0" role="button"><div class="fh"><span>Caixa real da empresa</span><b class="fv ${c.caixa<0?'c-err':'c-ok'}" data-v="${c.caixa}">${ex(f(c.caixa))}</b></div><div class="fbar big"><i class="${c.caixa<0?'errb':'okb'}" style="width:${pP}%"><u style="width:${R(Math.max(0,c.caixa),Math.max(c.prevCaixa,1))*100}%"></u></i></div><div class="fs">previsto ${ex(f(c.prevCaixa))} quando tudo for recebido</div></div>`;
+  return h+`</div>`}
 function flowText(id,c){const f=flFm,pe=FL.pe,pc=FL.pc,pg=FL.pg;
   const T={
    venda:`Valor total da venda: ${f(c.V)}. Ele entra de duas formas: uma entrada (${f(c.E)}) e a carteira de parcelas (${f(c.C)}).`,
@@ -2911,7 +2941,7 @@ function flowShell(){const b=$('finFlow');if(!b||FL.ready)return;FL.ready=true;
   const num=(id,k)=>$(id).addEventListener('input',()=>{const v=parseFloat(String($(id).value).replace(',','.'));if(isNaN(v)||v<0||v>100)return;if(k!=='pe'&&(k==='pc'?v+FL.pg:FL.pc+v)>=100)return;FL[k]=v;save();renderFlow()});
   num('flPc','pc');num('flPg','pg');num('flPe','pe');
   $('flSel').addEventListener('change',()=>{FL.sel=$('flSel').value;FL.hi='';renderFlow()});
-  const pick=e=>{const g=e.target.closest&&e.target.closest('.fln2');if(!g)return;FL.hi=FL.hi===g.dataset.id?'':g.dataset.id;renderFlow(true)};
+  const pick=e=>{const g=e.target.closest&&e.target.closest('.nd');if(!g)return;FL.hi=FL.hi===g.dataset.n?'':g.dataset.n;renderFlow(true)};
   $('flBox').addEventListener('click',pick);$('flBox').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
   let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const o=$('flBox').clientWidth<640?'v':'h';if(o!==FL.orient)renderFlow(true)},150)});
   $('flSoc').addEventListener('change',()=>{FL.soc=$('flSoc').checked;renderFlow(true)});
@@ -2925,8 +2955,8 @@ function renderFlow(still){const card=$('finFlowCard');if(!card||!finOK()||$('vi
   const K=$('flKp');K.textContent='';
   for(const [l,v,s,cl] of [['Previsto para o caixa da empresa',flFm(c.emp),FL.pe+'% do que sobra após comissões',''],['Já entrou no caixa da empresa',flFm(c.empRec),c.emp>0?Math.round(c.empRec/c.emp*100)+'% do previsto':'—','ok'],['Caixa real (após despesas)',flFm(c.caixa),'previsto: '+flFm(c.prevCaixa),c.caixa<0?'bad':'']]){const d=elx('div','flk '+cl);d.append(elx('div','l',l),elx('div','n',v),elx('div','s',s));K.appendChild(d)}
   if(!c.V){box.innerHTML='<p class="hint">Nenhuma venda assinada ainda. Quando houver, o fluxo aparece aqui.</p>';$('flDet').textContent='';return}
-  const vert=box.clientWidth<640;FL.orient=vert?'v':'h';box.innerHTML=vert?flowDrawV(c):flowDraw(c);box.classList.toggle('flv',vert);box.classList.toggle('anim',!still);$('flDet').textContent=flowText(FL.hi,c);
-  if(!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const els=[...box.querySelectorAll('text.t2')],t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);els.forEach(el=>{el.textContent=flFm((+el.dataset.v)*e)});if(k<1)requestAnimationFrame(step);else els.forEach(el=>{el.textContent=flFm(+el.dataset.v)})};requestAnimationFrame(step)}}
+  const vert=box.clientWidth<640;FL.orient=vert?'v':'h';box.innerHTML=vert?flowDrawM(c):flowDraw(c);box.classList.toggle('flv',vert);box.classList.toggle('anim',!still);$('flDet').textContent=flowText(FL.hi,c);
+  if(!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const els=[...box.querySelectorAll('text.t2,.fv')],t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);els.forEach(el=>{el.textContent=flFm((+el.dataset.v)*e)});if(k<1)requestAnimationFrame(step);else els.forEach(el=>{el.textContent=flFm(+el.dataset.v)})};requestAnimationFrame(step)}}
 
 /* ===== Relatório financeiro detalhado ===== */
 const fmtD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -5483,7 +5513,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.30.1 (13/12/2026)';
+const APP_VER='3.30.2 (13/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
