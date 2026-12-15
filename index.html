@@ -1292,6 +1292,43 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
 #mapInfo tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 94%,var(--gold))}
 #mapInfo tr:last-child td{border-bottom:0}
 #mapInfo.has{animation:miIn .3s cubic-bezier(.2,.7,.2,1)}
+#mapInfo .mi-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding-right:40px}
+#mapInfo .mi-k{width:100%;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:650}
+#mapInfo .mi-hd h3{font-size:34px;line-height:1;margin:0}
+#mapInfo .mi-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+#mapInfo .mi-st{margin-top:8px}
+.mi-tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:14px 0 10px}
+.mi-tl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 11px;border:1px solid var(--line);border-radius:14px;background:var(--bg);transition:border-color .2s,background .2s,transform .2s;min-width:0}
+.mi-tl:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));transform:translateY(-1px)}
+.mi-tl:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mi-tl.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
+.mi-tl span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.mi-tl b{font-family:'Montserrat',var(--font);font-size:15.5px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.mi-tl i{font-style:normal;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi-tl i em{width:8px;height:8px;border-radius:50%;flex:none}
+.mis{border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--surface);overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.mis.on{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));box-shadow:0 10px 24px -22px color-mix(in srgb,var(--gold) 70%,#000)}
+.mis-h{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px}
+.mis-h:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:14px}
+.mis-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--gold) 13%,transparent);flex:none;transition:background .25s,color .25s}
+.mis.on .mis-ic{background:var(--gold);color:#fff}
+.mis-t{flex:1;min-width:0;font-weight:600;font-size:14.5px;display:flex;flex-direction:column}
+.mis-t small{font-weight:450;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mis-ch{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .3s cubic-bezier(.2,.7,.2,1);flex:none;margin-right:4px}
+.mis.on .mis-ch{transform:rotate(-135deg) translate(-2px,-2px);border-color:var(--gold)}
+.mis-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1)}
+.mis.on .mis-b{grid-template-rows:1fr}
+.mis-in{overflow:hidden;min-height:0;padding:0 12px;opacity:0;transition:opacity .25s,padding .35s}
+.mis.on .mis-in{opacity:1;padding:0 12px 12px}
+.mis-in table{margin:6px 0 4px!important;font-size:12.5px}.mis-in td,.mis-in th{padding:5px 6px!important}.mis-in th{font-size:10px!important}.mi-tw{overflow-x:auto;margin:0 -2px}
+.mi-ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}.mi-ul li{margin:3px 0}
+.mi-ft{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.mi-all{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:6px 2px}.mi-all:hover{text-decoration:underline}
+.mi-ft .primary{flex:1;min-width:200px}
+@media (prefers-reduced-motion:reduce){.mis-b,.mis-in,.mis-ch,.mi-tl{transition:none}}
+.lmBd .mi-tl,.lmBd .mis{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.13)}.lmBd .mi-tl.on,.lmBd .mis.on{border-color:var(--gold);background:rgba(212,160,74,.12)}
+.lmBd .mi-tl b,.lmBd .mis-t{color:#f1ede6}.lmBd .mi-tl span,.lmBd .mi-tl i,.lmBd .mis-t small,.lmBd .mi-ul{color:#aab2bc}.lmBd .mi-hd h3{font-size:26px}.lmBd .mi-tls{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+
 @keyframes miIn{from{opacity:0;transform:translateX(10px)}}
 .mi-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 10px}
 .mi-empty b{font-size:15.5px}.mi-empty>span:last-child{font-size:13px;color:var(--muted);max-width:30ch}
@@ -4001,24 +4038,36 @@ function unitStatus(n){{const vm=VM[+n];if(vm)return vm.tipo==='reserva'?'Reserv
 const medTxt=a=>a&&a.length?a.map(x=>(x[1]?'~':'')+nf.format(x[0])+' m').join(' + '):'—';
 function medHTML(n){const L=LOTES.u[n],m=L&&L.m;if(!m)return '';
   const row=(l,a)=>`<tr><th>${l}</th><td>${medTxt(a)}</td></tr>`;
-  return `<div class="meds"><h4>Medidas do terreno</h4><table>${row('Frente',m.f)}${row('Fundo',m.fu)}${row('Lateral esquerda',m.le)}${row('Lateral direita',m.ld)}</table><div class="hint">Lateral vista da rua, olhando para o lote. Medidas conforme a planta; “~” = calculada pelo desenho (diferença de poucos centímetros).</div></div>`}
-function infoHTML(n){const u=unitInfo(n),st=unitStatus(n),col=catColorOf(n);
-  let h=`<h3>Unidade ${n}</h3><div><b>${num2(u.a)} m²</b> · <span class="badge" style="background:${col}">${u.loc==='frente'?'Frente à Municipal':'Dentro do loteamento'}</span></div>`;
-  h+=medHTML(n);
-  const vm=VM[+n];if(vm){const dt=vm.data?new Date(vm.data).toLocaleDateString('pt-BR'):'';h+=`<div style="margin-top:8px"><span class="badge" style="background:${vm.tipo==='reserva'?'#d9a400':'#d0312d'}">${vm.tipo==='reserva'?'Reservada':'Vendida'}</span> <span class="hint">${vm.tipo==='reserva'?'reserva':'contrato em papel'}${dt?' · registrado em '+dt:''}</span></div>`}else if(st)h+=`<div style="margin-top:8px"><span class="badge" style="background:#d0312d">Vendida</span> <span class="hint">contrato ${st==='Assinado'?'assinado':'gerado'}</span></div>`;
-  if(u.c.known){h+=`<div class="hint" style="margin-top:8px">Categoria da tabela: ${u.c.label}</div><div style="margin-top:4px">À vista: <b>${money(u.c.base)}</b></div><table><tr><th>Prazo</th><th>Entrada</th><th>Parcela</th><th>Total</th></tr>${u.ofr.map(o=>`<tr><td>${o.m}x</td><td>${money(o.ent)}</td><td>${money(o.par)}</td><td>${money(o.tot)}</td></tr>`).join('')}</table>`;
-    h+=`<div class="hint">À vista parcelado: ${money(u.c.base)} sem juros, com ${avRegra(u.c)} (${money(avEntFor(u.c))}) e saldo em até ${AV_MAX}x.</div><div class="hint">A entrada pode ser parcelada em até ${ENT_MAX_N}x.</div>`;
-    h+=`<div class="hint" style="margin-top:6px">Total = à vista + ${money(PRICE_STEP)} por ano de prazo. Reajuste anual pelo IPCA.</div>`}
+  return `<table>${row('Frente',m.f)}${row('Fundo',m.fu)}${row('Lateral esquerda',m.le)}${row('Lateral direita',m.ld)}</table><div class="hint">Lateral vista da rua, olhando para o lote. Medidas conforme a planta; “~” = calculada pelo desenho (diferença de poucos centímetros).</div>`}
+let MIS=(()=>{try{return JSON.parse(localStorage.getItem('cp_mis')||'{}')}catch(e){return {}}})();
+const miSave=()=>{try{localStorage.setItem('cp_mis',JSON.stringify(MIS))}catch(e){}};
+const MI_IC={val:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 10v4M17.5 10v4"/>',med:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',rel:'<path d="M2 19l6-9 4 5 3-4 7 8z"/>'};
+function miSec(k,t,prev,body){const o=!!MIS[k];return `<section class="mis${o?' on':''}" data-k="${k}"><button type="button" class="mis-h" aria-expanded="${o}"><span class="mis-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${MI_IC[k]}</svg></span><span class="mis-t">${t}<small>${prev}</small></span><span class="mis-ch" aria-hidden="true"></span></button><div class="mis-b"><div class="mis-in">${body}</div></div></section>`}
+function infoHTML(n){const u=unitInfo(n),st=unitStatus(n),col=catColorOf(n),L=LOTES.u[n],m=L&&L.m,sl=L&&L.s;
+  let h=`<div class="mi-hd"><span class="mi-k">Unidade</span><h3>${n}</h3><div class="mi-sub"><b>${num2(u.a)} m²</b><span class="badge" style="background:${col}">${u.loc==='frente'?'Frente à Municipal':'Dentro do loteamento'}</span></div></div>`;
+  const vm=VM[+n];if(vm){const dt=vm.data?new Date(vm.data).toLocaleDateString('pt-BR'):'';h+=`<div class="mi-st"><span class="badge" style="background:${vm.tipo==='reserva'?'#d9a400':'#d0312d'}">${vm.tipo==='reserva'?'Reservada':'Vendida'}</span> <span class="hint">${vm.tipo==='reserva'?'reserva':'contrato em papel'}${dt?' · registrado em '+dt:''}</span></div>`}else if(st)h+=`<div class="mi-st"><span class="badge" style="background:#d0312d">Vendida</span> <span class="hint">contrato ${st==='Assinado'?'assinado':'gerado'}</span></div>`;
+  const kM=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':money(v).replace(/^R\$\s*/,'').replace(/,\d\d$/,''),m1=a=>a&&a.length?(a.length>1?medTxt(a):(a[0][1]?'~':'')+(+a[0][0]).toLocaleString('pt-BR',{maximumFractionDigits:1})+' m'):'—';const tile=(k,lab,v,x)=>`<button type="button" class="mi-tl" data-k="${k}"><span>${lab}</span><b>${v}</b>${x?`<i>${x}</i>`:''}</button>`;
+  h+=`<div class="mi-tls">`+(u.c.known?tile('val','À vista · R$',kM(u.c.base),u.ofr.length?u.ofr[u.ofr.length-1].m+'x de '+kM(u.ofr[u.ofr.length-1].par):''):'')+(m?tile('med','Frente',m1(m.f),'fundo '+m1(m.fu)):'')+(sl?tile('rel','Inclinação','~'+String(sl[0]).replace('.',',')+'%',`<em style="background:${SLOPE_COL(sl[0])}"></em>${slopeTxt(sl[0])}`):'')+`</div>`;
+  if(u.c.known){const mz=v=>money(v).replace(/,00$/,'');let b=`<div class="hint">Categoria da tabela: ${u.c.label}</div><div class="mi-tw"><table><tr><th>Prazo</th><th>Entrada</th><th>Parcela</th><th>Total</th></tr><tr><td>À vista</td><td>—</td><td>—</td><td>${mz(u.c.base)}</td></tr>${u.ofr.map(o=>`<tr><td>${o.m}x</td><td>${mz(o.ent)}</td><td>${mz(o.par)}</td><td>${mz(o.tot)}</td></tr>`).join('')}</table></div>`;
+    b+=`<ul class="mi-ul"><li>À vista parcelado: ${money(u.c.base)} sem juros, com ${avRegra(u.c)} (${money(avEntFor(u.c))}) e saldo em até ${AV_MAX}x.</li><li>A entrada pode ser parcelada em até ${ENT_MAX_N}x.</li><li>Total = à vista + ${money(PRICE_STEP)} por ano de prazo. Reajuste anual pelo IPCA.</li></ul>`;
+    h+=miSec('val','Valores e condições',`${money(u.c.base)} à vista · 36x e 48x`,b)}
   else h+=`<div class="hint" style="margin-top:8px">${u.c.label}.</div>`;
-  {const L=LOTES.u[n],s=L&&L.s;h+=s?`<div style="margin-top:10px"><span class="badge" style="background:${SLOPE_COL(s[0])}">Inclinação ~${String(s[0]).replace('.',',')}% · ${slopeTxt(s[0])}</span><div class="hint" style="margin-top:4px">Cota de ${String(s[1]).replace('.',',')} a ${String(s[2]).replace('.',',')} m · terreno desce para ${s[3]}.${s[4]?' Estimativa com poucos pontos de referência.':''} Valores estimados pelas curvas de nível; confirme com o topógrafo.</div></div>`:`<div class="hint" style="margin-top:10px">Sem dados de relevo para este lote.</div>`}
-  h+=`<div class="row" style="margin-top:12px"><button type="button" class="primary" id="mapUse">Novo contrato com esta unidade</button></div>`;return h}
+  if(m)h+=miSec('med','Medidas do terreno',`frente ${medTxt(m.f)} · fundo ${medTxt(m.fu)}`,medHTML(n));
+  h+=miSec('rel','Relevo e inclinação',sl?`~${String(sl[0]).replace('.',',')}% · ${slopeTxt(sl[0])} · desce para ${sl[3]}`:'sem dados',sl?`<div><span class="badge" style="background:${SLOPE_COL(sl[0])}">Inclinação ~${String(sl[0]).replace('.',',')}% · ${slopeTxt(sl[0])}</span></div><div class="hint" style="margin-top:6px">Cota de ${String(sl[1]).replace('.',',')} a ${String(sl[2]).replace('.',',')} m · terreno desce para ${sl[3]}.${sl[4]?' Estimativa com poucos pontos de referência.':''} Valores estimados pelas curvas de nível; confirme com o topógrafo.</div>`:`<div class="hint">Sem dados de relevo para este lote.</div>`);
+  h+=`<div class="mi-ft"><button type="button" class="mi-all" id="miAll">${Object.values(MIS).some(Boolean)?'Recolher tudo':'Mostrar tudo'}</button><button type="button" class="primary" id="mapUse">Novo contrato com esta unidade</button></div>`;return h}
+function miWire(box){const sync=()=>{const a=box.querySelector('#miAll');if(a)a.textContent=[...box.querySelectorAll('.mis')].some(x=>x.classList.contains('on'))?'Recolher tudo':'Mostrar tudo';box.querySelectorAll('.mi-tl').forEach(t=>{const s=box.querySelector(`.mis[data-k="${t.dataset.k}"]`);t.classList.toggle('on',!!s&&s.classList.contains('on'))})};
+  const set=(sec,o)=>{sec.classList.toggle('on',o);sec.querySelector('.mis-h').setAttribute('aria-expanded',o);MIS[sec.dataset.k]=o;miSave()};
+  box.addEventListener('click',e=>{const h=e.target.closest('.mis-h'),t=e.target.closest('.mi-tl'),a=e.target.closest('#miAll');
+    if(h){const sec=h.parentNode;set(sec,!sec.classList.contains('on'))}
+    else if(t){const sec=box.querySelector(`.mis[data-k="${t.dataset.k}"]`);if(sec){const o=!sec.classList.contains('on');set(sec,o);if(o)setTimeout(()=>sec.scrollIntoView({block:'nearest',behavior:'smooth'}),180)}}
+    else if(a){const all=[...box.querySelectorAll('.mis')],o=!all.some(x=>x.classList.contains('on'));all.forEach(x=>set(x,o))}else return;sync()});sync()}
 function resetInfo(){const m=$('mapInfo');m.classList.remove('has');m.innerHTML='<div class="mi-empty"><span class="mi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><b>Selecione uma unidade na planta.</b><span>Toque em um lote para ver metragem, valores, prazos e inclinação.</span></div>'}
 function closeInfo(){mapSel=null;resetInfo();paintMap()}
 function regHTML(n){if(!(fullOK()||PERF==='gerente')||!dbh)return '';
   if(RECS.some(r=>String(parseInt(r.unidade,10))===String(n)&&(r.status==='Assinado'||r.status==='Gerado')))return '';
   const on=VM[+n]&&VM[+n].tipo!=='reserva';
   return `<label class="vmbox" data-n="${n}" style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="vmSold" ${on?'checked':''} style="width:20px;height:20px"><span><b>Unidade vendida</b><span class="hint" style="display:block">Marque se já foi vendida (ex.: contrato em papel). Fica vermelha e indisponível.</span></span></label><div class="hint" id="vmMsg"></div>`}
-function showInfo(n){$('mapInfo').innerHTML=infoHTML(n)+regHTML(n);$('mapInfo').classList.add('has');{const x=elx('button','mclose','✕');x.type='button';x.setAttribute('aria-label','Fechar detalhes');x.addEventListener('click',closeInfo);$('mapInfo').insertBefore(x,$('mapInfo').firstChild);}const b=$('mapUse');if(b)b.addEventListener('click',async()=>{if(unitStatus(n)&&!await okDlg('A unidade '+n+' já consta como '+(unitStatus(n)==='Reservada'?'reservada':'vendida')+'. Criar um novo contrato mesmo assim?','Criar contrato'))return;if(editingId){clearClient();}$('unidade').value=String(n);$('unidade').dispatchEvent(new Event('input'));showTab('new')})}
+function showInfo(n){$('mapInfo').innerHTML=infoHTML(n)+regHTML(n);$('mapInfo').classList.add('has');miWire($('mapInfo'));{const x=elx('button','mclose','✕');x.type='button';x.setAttribute('aria-label','Fechar detalhes');x.addEventListener('click',closeInfo);$('mapInfo').insertBefore(x,$('mapInfo').firstChild);}const b=$('mapUse');if(b)b.addEventListener('click',async()=>{if(unitStatus(n)&&!await okDlg('A unidade '+n+' já consta como '+(unitStatus(n)==='Reservada'?'reservada':'vendida')+'. Criar um novo contrato mesmo assim?','Criar contrato'))return;if(editingId){clearClient();}$('unidade').value=String(n);$('unidade').dispatchEvent(new Event('input'));showTab('new')})}
 let flatOnly=false;const SLOPE_COL=s=>s==null?'#9aa0a6':flatOnly&&s>=15?'#d5d8dc':s<15?'#3d9a5a':s<20?'#e6c935':s<30?'#d9503f':'#8e2a3a';
 const slopeTxt=s=>s<15?'leve':s<20?'moderada':s<30?'forte':'muito forte';
 function lotColors(n){const st=unitStatus(n),L=LOTES.u[n],cc=catColorOf(n);
@@ -4981,7 +5030,7 @@ void main(){vec3 d=normalize(F+R*q.x*k.x*k.y+U*q.y*k.x);float h=d.y;
     const ph=document.createElement('div');ph.className='lmPh';card.appendChild(ph);
     const inf=document.createElement('div');inf.className='lmInfo';
     const hd=document.createElement('button');hd.type='button';hd.className='lmHd';hd.innerHTML='<span>Village Acapulco</span><i>⌄</i>';hd.addEventListener('click',()=>inf.classList.toggle('shut'));
-    const bd=document.createElement('div');bd.className='lmBd';bd.innerHTML=h;
+    const bd=document.createElement('div');bd.className='lmBd';bd.innerHTML=h;if(bd.querySelector('.mis'))miWire(bd);
     const ft=document.createElement('div');ft.className='lmFt';
     const bk=document.createElement('button');bk.type='button';bk.className='lmBack';bk.textContent='⊖  Voltar ao mapa';bk.addEventListener('click',()=>{card.hidden=true;if(mapSel)closeInfo();poiSel=-1;nm();G3.overview()});
     const rt=document.createElement('label');rt.className='lmRot';rt.innerHTML='<span>Rotacionar Câmera</span><input type="checkbox"><i></i>';const ck=rt.querySelector('input');ck.checked=rot;ck.addEventListener('change',()=>{rot=ck.checked;G3.setRot(rot)});
@@ -5546,7 +5595,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.32.1 (15/12/2026)';
+const APP_VER='3.33.0 (15/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
