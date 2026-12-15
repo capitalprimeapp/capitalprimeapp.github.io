@@ -4068,7 +4068,7 @@ function infoHTML(n){const u=unitInfo(n),st=unitStatus(n),col=catColorOf(n),L=LO
   h+=miSec('rel',sl?`<span class="badge" style="background:${SLOPE_COL(sl[0])}">Inclinação ~${String(sl[0]).replace('.',',')}% · ${slopeTxt(sl[0])}</span>`:'Relevo',sl?`<div class="hint">Cota de ${String(sl[1]).replace('.',',')} a ${String(sl[2]).replace('.',',')} m · terreno desce para ${sl[3]}.${sl[4]?' Estimativa com poucos pontos de referência.':''} Valores estimados pelas curvas de nível; confirme com o topógrafo.</div>`:`<div class="hint">Sem dados de relevo para este lote.</div>`);
   h+=`<button type="button" class="primary mi-go" id="mapUse">Novo contrato com esta unidade</button>`;return h}
 function miSec(k,t,body){const o=!!MIS[k];return `<section class="mis${o?' on':''}" data-k="${k}"><button type="button" class="mis-h" aria-expanded="${o}"><span class="mis-t">${t}</span><span class="mis-ch" aria-hidden="true"></span></button><div class="mis-b"><div class="mis-in">${body}</div></div></section>`}
-function miWire(box){box.addEventListener('click',e=>{const h=e.target.closest('.mis-h');if(!h||!box.contains(h))return;const sec=h.parentNode,o=!sec.classList.contains('on');sec.classList.toggle('on',o);h.setAttribute('aria-expanded',o);MIS[sec.dataset.k]=o;miSave()})}
+function miWire(box){if(box.__miw)return;box.__miw=1;box.addEventListener('click',e=>{const h=e.target.closest('.mis-h');if(!h||!box.contains(h))return;const sec=h.parentNode,o=!sec.classList.contains('on');sec.classList.toggle('on',o);h.setAttribute('aria-expanded',o);MIS[sec.dataset.k]=o;miSave()})}
 function closeInfo(){mapSel=null;resetInfo();paintMap()}
 function regHTML(n){if(!(fullOK()||PERF==='gerente')||!dbh)return '';
   if(RECS.some(r=>String(parseInt(r.unidade,10))===String(n)&&(r.status==='Assinado'||r.status==='Gerado')))return '';
@@ -5603,7 +5603,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.35.0 (15/12/2026)';
+const APP_VER='3.35.1 (15/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
