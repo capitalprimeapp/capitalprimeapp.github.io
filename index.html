@@ -1451,6 +1451,12 @@ label{font-size:12px;margin-bottom:3px}
 .mscard{padding-bottom:calc(80px + env(safe-area-inset-bottom));animation:sheetUp .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
 .msback{animation:vFade .25s both}
+.mscard{max-height:calc(100dvh - 56px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;padding-top:0}
+.mshd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:18px 4px 12px;margin:0 -2px 4px;background:var(--surface);border-bottom:1px solid var(--line)}
+.msgrip{position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--line)}
+.mshd b{flex:1;font-family:'Montserrat',var(--font);font-size:18px;font-weight:600;padding-left:6px}
+.msx{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--gold) 14%,transparent);transition:background .2s}
+.msx:active{background:color-mix(in srgb,var(--gold) 28%,transparent)}.msx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .msitem{min-height:50px!important;padding:10px 10px}
 #asFab{bottom:calc(64px + env(safe-area-inset-bottom))!important;padding:9px!important}
 /* Títulos e textos */
@@ -1850,7 +1856,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 
   <nav class="tabs" id="tabs" hidden aria-label="Navegação principal"><button type="button" class="tab on" id="tabDash">Painel</button><span class="tsep" data-g="Vendas" aria-hidden="true"></span><button type="button" class="tab" id="tabNew">Novo contrato</button><button type="button" class="tab" id="tabSim">Simulação</button><button type="button" class="tab" id="tabList">Contratos<span class="cnt" id="cnt">0</span></button><button type="button" class="tab" id="tabMap">Planta</button><button type="button" class="tab" id="tabDes" hidden>Desistências</button><button type="button" class="tab" id="tabEmp" hidden>Empreendimentos</button><span class="tsep" data-g="Financeiro" aria-hidden="true"></span><button type="button" class="tab" id="tabFin" hidden>Financeiro</button><button type="button" class="tab" id="tabComm" hidden>Comissões</button><button type="button" class="tab" id="tabPix" hidden>Pix</button><span class="tsep" data-g="Operação" aria-hidden="true"></span><button type="button" class="tab" id="tabAg" hidden>Agendamentos</button><button type="button" class="tab" id="tabRol" hidden>Roleta</button><button type="button" class="tab" id="tabHist" hidden>Histórico</button><button type="button" class="tab" id="tabDoc" hidden>Documentação</button><span class="tsep" data-g="Plantão" aria-hidden="true"></span><button type="button" class="tab" id="tabDesp" hidden>Despesas</button><span class="tsep" data-g="Gestão" aria-hidden="true"></span><button type="button" class="tab" id="tabEq" hidden>Equipe</button></nav>
   <nav id="mnav" aria-label="Navegação principal" hidden></nav>
-  <div id="msheet" hidden><div class="msback" id="msback"></div><div class="mscard" role="dialog" aria-label="Mais opções"><div id="msitems"></div></div></div>
+  <div id="msheet" hidden><div class="msback" id="msback"></div><div class="mscard" role="dialog" aria-label="Mais opções"><div class="mshd"><span class="msgrip" aria-hidden="true"></span><b>Menu</b><button type="button" class="msx" id="msx" aria-label="Fechar menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="msitems"></div></div></div>
   <div id="viewDash" hidden>
     <section class="dhero" id="dHero" aria-label="Boas-vindas">
       <div class="dh-l"><h2 id="dHi">Painel · Village Acapulco</h2><div class="dsub" id="dDt"></div><div class="dqa" id="dQa"></div></div>
@@ -2747,13 +2753,13 @@ function buildNav(){const nav=$('mnav');if(!nav)return;const on=!$('tabs').hidde
   const rest=['des','desp','pix','sim','ag','rol','map','emp','fin','comm','hist','eq','doc'].filter(tabVis);const slot=rest.length>2?[rest[0]]:rest;const more=rest.length>2?rest.slice(1):[];
   const mk=k=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.setAttribute('aria-label',MN_LB[k]);if(k==='new'){b.className='mnew';const f=elx('span','fab');f.appendChild(mnIcon(k));b.append(f,elx('span',null,'Novo'))}else{b.appendChild(mnIcon(k));b.appendChild(elx('span',null,k==='more'?'Mais':MN_LB[k]))}
     if(k==='list'){const c=$('cnt');if(c&&+c.textContent>0)b.appendChild(elx('span','mbadge',c.textContent))}
-    b.addEventListener('click',()=>{if(k==='more'){toggleSheet(true,more)}else{toggleSheet(false);showTab(k)}});nav.appendChild(b)};
+    b.addEventListener('click',()=>{if(k==='more'){toggleSheet($('msheet').hidden,more)}else{toggleSheet(false);showTab(k)}});nav.appendChild(b)};
   ['dash','list','new'].filter(tabVis).forEach(mk);slot.forEach(mk);if(more.length)mk('more');
   nav.dataset.more=more.join(',');markNav()}
 function markNav(){const nav=$('mnav');if(!nav||nav.hidden)return;const more=(nav.dataset.more||'').split(',').filter(Boolean);nav.querySelectorAll('button').forEach(b=>{const k=b.dataset.k,on=k===curTab||(k==='more'&&more.includes(curTab));b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function toggleSheet(open,items){const s=$('msheet');if(!open){s.hidden=true;return}const box=$('msitems');box.textContent='';
   for(const k of items){const b=document.createElement('button');b.type='button';b.className='msitem'+(k===curTab?' on':'');const i=elx('span','mi');i.appendChild(mnIcon(k));b.append(i,elx('span',null,MN_LB[k]));b.addEventListener('click',()=>{s.hidden=true;showTab(k)});box.appendChild(b)}s.hidden=false}
-$('msback').addEventListener('click',()=>toggleSheet(false));addEventListener('keydown',e=>{if(e.key==='Escape')toggleSheet(false)});
+$('msback').addEventListener('click',()=>toggleSheet(false));$('msx').addEventListener('click',()=>toggleSheet(false));{const hd=document.querySelector('.mshd');let y0=null;hd.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});hd.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>50)toggleSheet(false);y0=null})}addEventListener('keydown',e=>{if(e.key==='Escape')toggleSheet(false)});
 function fixSeps(){const want=new Map();let any=false,pend=null;for(const c of $('tabs').children){if(c.classList.contains('tsep')){want.set(c,true);pend=any?c:null}else if(!c.hidden){if(pend){want.set(pend,false);pend=null}any=true}}for(const [c,h] of want)if(c.hidden!==h)c.hidden=h}
 new MutationObserver(()=>{fixSeps();buildNav()}).observe($('tabs'),{attributes:true,attributeFilter:['hidden'],subtree:true});
 new MutationObserver(()=>{if(!$('tabs').hidden)buildNav()}).observe($('cnt'),{childList:true,characterData:true,subtree:true});
@@ -5595,7 +5601,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.33.0 (15/12/2026)';
+const APP_VER='3.33.1 (15/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
