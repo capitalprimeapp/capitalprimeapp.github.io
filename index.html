@@ -4609,7 +4609,7 @@ const G3=(()=>{
   function setSun(min){sunCalc(min);$('g3SunV').textContent=fmtT(min);shadow();need()}
   const APC={planta:[.80,.82,.78],sat:[.15,.22,.14],proj:[.15,.26,.17]};
   function arrs(n){for(let i=0;i<3;i++)i<n?gl.enableVertexAttribArray(i):gl.disableVertexAttribArray(i)}
-  function matrices(){const as=cv.width/cv.height;const P=persp(Math.PI/4,as,Math.max(1,cam.dist/60),40000);eye=camEye();const V=look(eye,[cam.tx,cam.ty,cam.tz],[0,1,0]);MVP=mul(P,V);return MVP}
+  function matrices(){const as=cv.width/cv.height;const P=persp(Math.PI/4,as,Math.max(1,cam.dist/60),40000);eye=camEye();{const mg=WK.on?.5:Math.max(2.5,cam.dist*.035);let g=Y(hAt(eye[0],eye[2]));for(const[ox,oz]of[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]])g=Math.max(g,Y(hAt(eye[0]+ox,eye[2]+oz)));const mn=g+mg;if(eye[1]<mn){eye[1]=mn;if(!WK.on){const sp=(mn-cam.ty)/cam.dist;if(sp<1)cam.pitch=Math.max(cam.pitch,Math.asin(Math.max(-1,sp)))}}}const V=look(eye,[cam.tx,cam.ty,cam.tz],[0,1,0]);MVP=mul(P,V);return MVP}
   function proj(x,y,z){const m=MVP,cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<=0)return null;return [(cx/cw*.5+.5)*cv.width,(1-(cy/cw*.5+.5))*cv.height,cw]}
   let _cy=null;function compUpd(){const c=$('g3Comp');if(!c)return;if(c.hidden!==WK.on)c.hidden=WK.on;const y=cam.yaw;if(y===_cy)return;_cy=y;$('g3CompR').style.transform='rotate('+(y*180/Math.PI).toFixed(2)+'deg)';let q=y%(2*Math.PI);if(q>Math.PI)q-=2*Math.PI;if(q<-Math.PI)q+=2*Math.PI;c.classList.toggle('n',Math.abs(q)<.02)}
   function draw(){raf=0;if(!ready||!dirty||$('m3d').hidden)return;dirty=false;size();compUpd();gl.viewport(0,0,cv.width,cv.height);const hz=SUN.hor;gl.clearColor(hz[0],hz[1],hz[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -5546,7 +5546,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.32.0 (14/12/2026)';
+const APP_VER='3.32.1 (15/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
