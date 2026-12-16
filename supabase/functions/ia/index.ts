@@ -122,11 +122,11 @@ const DESP_SCHEMA = { type: 'OBJECT', properties: {
   valor: { type: 'NUMBER', nullable: true, description: 'valor total pago em reais, com ponto decimal; null se não ficou claro' },
   categoria: { type: 'STRING', enum: CATS },
   descricao: { type: 'STRING', description: 'resumo curto do gasto, ex.: "Café da manhã no mercado"' },
-  data: { type: 'STRING', description: 'AAAA-MM-DD; vazio se não for dito (use vazio para hoje)' },
+  data: { type: 'STRING', description: 'AAAA-MM-DD. Em foto de cupom/nota/comprovante: a data de emissão ou do pagamento impressa no papel (datas brasileiras são DD/MM/AAAA). Na mensagem/áudio: a data dita ("ontem", "dia 3"). Vazio só se não houver data nenhuma.' },
   transcricao: { type: 'STRING', description: 'se veio áudio, o que foi dito, palavra por palavra; senão vazio' } },
   required: ['entendeu', 'valor', 'categoria', 'descricao', 'data', 'transcricao'] };
 async function geminiDespesa(key, hoje, texto, mime, b64, forcar) {
-  const parts = [{ text: 'Você anota despesas de plantões de vendas de uma incorporadora (almoço, café da manhã, janta, água, lanche, aluguel do sítio/chácara, combustível, material). Hoje é ' + hoje + ' (AAAA-MM-DD). Interprete a mensagem, o áudio (transcreva) ou a foto do comprovante e preencha os campos em português do Brasil. Em comprovante, use o valor TOTAL pago. Não invente: se o valor não estiver claro, valor=null. Se não houver despesa, entendeu=false.' }];
+  const parts = [{ text: 'Você anota despesas de plantões de vendas de uma incorporadora (almoço, café da manhã, janta, água, lanche, aluguel do sítio/chácara, combustível, material). Hoje é ' + hoje + ' (AAAA-MM-DD). Interprete a mensagem, o áudio (transcreva) ou a foto do comprovante e preencha os campos em português do Brasil. Em comprovante, use o valor TOTAL pago e a DATA impressa nele (cupons podem ser antigos: nunca troque pela data de hoje). Não invente: se o valor não estiver claro, valor=null. Se não houver despesa, entendeu=false.' }];
   if (texto) parts.push({ text: 'Mensagem: ' + texto });
   if (b64) parts.push({ inlineData: { mimeType: mime, data: b64 } });
   let ultimo = 'sem resposta';

@@ -5624,7 +5624,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.36.1 (16/12/2026)';
+const APP_VER='3.37.0 (16/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6145,7 +6145,7 @@ function startApp(){if(appOn)return;appOn=true;try{aiInit()}catch(e){}try{initRa
 
 /* ===== Despesas do plantão (v3.6): o Diretor manda texto, foto do comprovante ou áudio ===== */
 const DESP_CATS=['Alimentação','Água e bebidas','Aluguel do sítio','Combustível e transporte','Material e estrutura','Outros'];
-let DESP=[],dpOn=false,dpFile=null,dpAud=null,dpRec=null,dpDraft=null,dpBusy=false,dpMes='',dpWho='';
+let DESP=[],dpOn=false,dpFile=null,dpAud=null,dpRec=null,dpDraft=null,dpBusy=false,dpMes='',dpWho='',dpMesF='';
 const dpWrite=()=>DIR||PERF==='diretor'||isOwnerV||PERF==='admin';/* Diretor e Advisors lançam; cada um só apaga o que o banco permite */
 const dpAll=()=>isOwnerV||PERF==='admin';/* Advisor vê as de todos; o Diretor só as dele */
 function dpMsg(t){const m=$('dpMsg');if(m)m.textContent=t||''}
@@ -6211,6 +6211,8 @@ async function dpSend(){if(dpBusy||!dpWrite())return;const txt=$('dpTxt').value.
   try{
     if(dpFile)try{img=await dpImg(dpFile)}catch(e){dpMsg('Não consegui abrir essa foto. Tente outra.');return}
     const tk=window.cpToken?await window.cpToken():null;
+    /* foto: em paralelo, a leitura de comprovantes traz a data impressa no cupom/nota (para lançar cupons antigos na data certa) */
+    let ocrP=null;if(tk&&img&&!dpAud)ocrP=Promise.race([fnCall('ia',{ocr:{mime:'image/jpeg',b64:img.b64}},tk).then(x=>x.json()).then(j=>j&&j.ocr||null).catch(()=>null),new Promise(z=>setTimeout(()=>z(null),20000))]);
     if(tk){const corpo={texto:txt};if(dpAud){corpo.mime=dpAud.mime;corpo.b64=dpAud.b64}else if(img){corpo.mime='image/jpeg';corpo.b64=img.b64}
       for(let tent=0;tent<2&&!r;tent++){why='';diag='';
         try{const rs=await fnCall('ia',{despesa:corpo},tk);let j=null;try{j=await rs.json()}catch(_){}if(j&&j.despesa){r=j.despesa;ia=true}else if(j&&j.semChave)why='chave';else if(j&&(j.erro==='limite'||rs.status===429))why='limite';else if(rs.status===400||rs.status===404)why='antiga';else if(rs.status===401||rs.status===403)why='acesso';else{why='falha';diag=(j&&j.diag)||('HTTP '+rs.status)}}catch(e){why='rede'}
@@ -6220,6 +6222,9 @@ async function dpSend(){if(dpBusy||!dpWrite())return;const txt=$('dpTxt').value.
         if(o&&+o.valor>0){const nm=String(o.recebedor||'').trim();r={entendeu:false,valor:+o.valor,categoria:'Outros',descricao:nm?('Compra - '+nm).slice(0,120):'',data:/^\d{4}-\d{2}-\d{2}$/.test(o.data||'')?o.data:fmtD(new Date()),transcricao:''};ia=true;dpMsg('Li a foto. Confira o valor, o que foi e a data.')}}catch(_){}}}
     if(!r){r=txt?dpParse(txt):{entendeu:false,valor:null,categoria:'Outros',descricao:'',data:fmtD(new Date()),transcricao:''};
       if(!ia&&(dpAud||img)&&!txt){const M={chave:'A IA ainda não foi ativada: falta colar a chave do Gemini em Configurações (avise o Advisor).',antiga:'A função de IA no Supabase está desatualizada: o Advisor precisa fazer o Deploy da função ia.',limite:'A IA atingiu o limite gratuito por agora. Tente em um minuto.',acesso:'Seu acesso não permite usar a IA.',rede:'Sem conexão com a IA agora.',falha:'A IA não respondeu agora'+(diag?' ('+diag+')':'')+'.'};dpMsg((M[why]||M.falha)+' Preencha o valor e a descrição.')}else if(!ia&&why==='limite')dpMsg('A IA atingiu o limite por agora; confira os dados.')}
+    let dCup='';if(ocrP&&r){const o=await ocrP,hj=fmtD(new Date()),ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&d<=hj&&d>='2020-01-01';
+      if(o&&ok(o.data)&&(!ok(r.data)||r.data===hj))r.data=o.data;if(o&&!(+r.valor>0)&&+o.valor>0)r.valor=+o.valor;
+      if(!ok(r.data))r.data=hj;if(r.data!==hj)dCup=r.data}
     dpDraft={r,img,aud:!!dpAud,txt,ia};
     if(r.entendeu&&+r.valor>0){const dd=dpDraft;dpDraft=null;await dpSave(dd,{valor:+r.valor,categoria:r.categoria,descricao:(r.descricao||dd.txt||'Despesa').slice(0,120),data:r.data},true)}
     else{dpConf();if($('dpMsg').textContent==='Lendo…')dpMsg('Não deu para ter certeza do valor. Confira e confirme.')}
@@ -6247,9 +6252,9 @@ async function dpSave(d,f,auto){dpMsg('Salvando…');let arq=null;
     await dbh.collection('despesas').doc(did).set(doc);
     dpFile=null;dpAud=null;$('dpTxt').value='';dpPrev();dpToast(doc,did,arq);return true}
   catch(e){dpMsg('Não consegui salvar agora. Tente de novo.');return false}}
-function dpToast(doc,did,arq){dpMsg('');const m=$('dpMsg');m.textContent='';const t=elx('span',null,'Lançado: '+money(doc.valor)+' · '+doc.categoria+(doc.descricao?' · '+doc.descricao:'')+' ');const u=elx('button','dp-undo','Desfazer');u.type='button';
+function dpToast(doc,did,arq){dpMsg('');if(doc.data&&dpMes!=='all'&&!String(doc.data).startsWith(dpMes)){dpMes=dpMesF=String(doc.data).slice(0,7);try{renderDesp()}catch(e){}}const m=$('dpMsg');m.textContent='';const t=elx('span',null,'Lançado: '+money(doc.valor)+' · '+doc.categoria+(doc.descricao?' · '+doc.descricao:'')+(doc.data&&doc.data!==fmtD(new Date())?' · em '+dmyS(doc.data)+' (data do comprovante)':'')+' ');const u=elx('button','dp-undo','Desfazer');u.type='button';const aj=elx('button','dp-undo','Ajustar');aj.type='button';aj.addEventListener('click',()=>{const x=DESP.find(z=>z.id===did);if(x)dpEdit(x)});
   u.addEventListener('click',async()=>{u.disabled=true;try{await dbh.collection('despesas').doc(did).delete();if(arq){try{const A=await claude.use('assets');if(A)await A.delete(arq.id)}catch(e){}}m.textContent='Despesa desfeita.'}catch(e){u.disabled=false;m.textContent='Não consegui desfazer agora.'}});
-  m.append(t,u);m.classList.add('dp-ok');setTimeout(()=>m.classList.remove('dp-ok'),6000)}
+  m.append(t,u,aj);m.classList.add('dp-ok');setTimeout(()=>m.classList.remove('dp-ok'),6000)}
 function renderFinDesp(){const c=$('finDespCard');if(!c)return;const okd=fullOK()||dpWrite();c.hidden=!okd;if(!okd)return;
   const B=$('finDesp');B.textContent='';const R2=x=>Math.round(x*100)/100,cm=curMonth(),mes=DESP.filter(x=>String(x.data||'').startsWith(cm)),tm=R2(mes.reduce((a,x)=>a+(+x.valor||0),0)),tt=R2(DESP.reduce((a,x)=>a+(+x.valor||0),0));
   const by={};for(const x of mes)by[x.categoria||'Outros']=R2((by[x.categoria||'Outros']||0)+(+x.valor||0));const es=Object.entries(by).sort((a,b)=>b[1]-a[1]);
@@ -6432,7 +6437,7 @@ function dpEdit(x){const ov=document.createElement('div');ov.style.cssText='posi
   row.append(no,ok);bx.append(ti,lb('Descrição'),de,lb('Valor (R$)'),va,lb('Categoria'),ca,lb('Data'),dt,er,row);ov.appendChild(bx);document.body.appendChild(ov);de.focus()}
 function renderDesp(){try{renderFinDesp()}catch(_){}try{renderFlow(true)}catch(_){}if($('viewDesp').hidden)return;
   const w=dpWrite();$('dpComposer').hidden=!w;$('dpSub').textContent=w?'Escreva, segure o microfone para falar ou fotografe o comprovante. Ao soltar o áudio ou escolher a foto, a despesa já é lançada.':'Despesas dos plantões (almoço, água, aluguel do sítio e outras).';
-  const mset=new Set(DESP.map(x=>String(x.data||'').slice(0,7)).filter(Boolean));mset.add(curMonth());const ms=[...mset].sort().reverse();
+  const mset=new Set(DESP.map(x=>String(x.data||'').slice(0,7)).filter(Boolean));mset.add(curMonth());if(dpMesF)mset.add(dpMesF);const ms=[...mset].sort().reverse();
   const sm=$('dpMes');if(!dpMes||!mset.has(dpMes))dpMes=curMonth();sm.textContent='';{const o=document.createElement('option');o.value='all';o.textContent='Todos os meses';sm.appendChild(o)}for(const m of ms){const [y,mm]=m.split('-');const o=document.createElement('option');o.value=m;o.textContent=MESES[+mm-1]+' de '+y;sm.appendChild(o)}sm.value=dpMes;
   const sw=$('dpWho');sw.parentNode.hidden=!dpAll();if(dpAll()){const nm=[...new Set(DESP.map(x=>x.nome).filter(Boolean))];sw.textContent='';{const o=document.createElement('option');o.value='';o.textContent='Todos';sw.appendChild(o)}for(const n of nm){const o=document.createElement('option');o.value=n;o.textContent=n;sw.appendChild(o)}sw.value=nm.includes(dpWho)?dpWho:'';dpWho=sw.value}
   const L=DESP.filter(x=>(dpMes==='all'||String(x.data||'').startsWith(dpMes))&&(!dpAll()||!dpWho||x.nome===dpWho)).sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))||String(b.criadoEm||'').localeCompare(String(a.criadoEm||'')));
