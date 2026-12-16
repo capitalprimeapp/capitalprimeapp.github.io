@@ -1792,7 +1792,17 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
 .dp-cats .dp-bar i{background:inherit}
 #dpQuem .dp-cr span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
 .dp-leg{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--muted)}.dp-leg span{display:inline-flex;align-items:center;gap:7px}
-#dpList .rec{border-radius:16px;transition:border-color .15s,transform .15s}#dpList .rec:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+#dpList .rec{border-radius:16px;transition:border-color .15s,transform .15s}
+#dpList .dp-row{flex-wrap:wrap;align-items:center;padding:12px 16px}#dpList .dp-main{flex:1 1 260px}
+.dp-acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px}
+#dpList .dp-ac{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;color:var(--muted);border:1px solid transparent;transition:background .2s,color .2s,border-color .2s;min-height:30px}
+#dpList .dp-ac:hover{background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--fg)}#dpList .dp-ac:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#dpList .dp-ac-x:hover{color:var(--err);background:color-mix(in srgb,var(--err) 10%,transparent)}
+#dpList .dp-cpb{color:var(--accent);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}#dpList .dp-cpb[aria-expanded=true]{background:var(--gold);color:#fff;border-color:var(--gold)}
+.dp-chv{width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);transition:transform .25s}[aria-expanded=true]>.dp-chv{transform:rotate(-135deg) translate(-1px,-1px)}
+.dp-cp{flex:1 1 100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line);animation:vFade .25s both}
+.dp-cp img{display:block;max-width:min(100%,420px);max-height:360px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:var(--bg)}
+.dp-cpl{font-size:12.5px;font-weight:600;color:var(--accent)}#dpList .rec:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
 #dpDia .dp-scroll svg rect{filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
 .dp-filt select{border-radius:12px}
 @media (max-width:700px){#dpKpis{grid-template-columns:1fr 1fr}#dpKpis .kpi:nth-child(3){grid-column:1/-1}#viewDesp .dcard{padding:15px 14px}}
@@ -5614,7 +5624,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.36.0 (15/12/2026)';
+const APP_VER='3.36.1 (16/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6434,10 +6444,17 @@ function renderDesp(){try{renderFinDesp()}catch(_){}try{renderFlow(true)}catch(_
   $('dpCatsCard').hidden=!L.length;try{dpChartDia(L);dpChartCat(by,tot);dpChartQuem(L)}catch(e){}
   const B=$('dpList');B.textContent='';if(!L.length){B.appendChild(elx('p','hint','Nenhuma despesa neste período.'));return}
   for(const x of L){const r=elx('div','rec dp-row');const a=elx('div','dp-main');const tb=elx('b');const dt=elx('i','dp-dot');dt.style.background=dpCor(x.categoria);tb.append(dt,elx('span',null,x.descricao||'Despesa'));a.append(tb,elx('span','meta',dmyS(x.data)+' · '+(x.categoria||'Outros')+(dpAll()&&x.nome?' · '+x.nome:'')+(x.origem==='audio'?' · por áudio':x.origem==='foto'?' · por foto':'')));
-    const bd=elx('div','dp-val');bd.appendChild(elx('b',null,money(+x.valor||0)));
-    if(x.arq&&x.arq.id){const l=document.createElement('a');l.href=blobUrl(x.arq.id);l.target='_blank';l.rel='noopener';l.textContent='Ver comprovante';bd.appendChild(l)}
-    if(dpAll()||w){const ed=elx('button','dp-del','Editar');ed.type='button';ed.addEventListener('click',()=>dpEdit(x));bd.appendChild(ed)}
-    if(dpAll()||w){const del=elx('button','dp-del','Excluir');del.type='button';del.addEventListener('click',async()=>{if(!await okDlg('Excluir esta despesa de '+money(+x.valor||0)+'? Não dá para desfazer.','Excluir'))return;try{await dbh.collection('despesas').doc(x.id).delete();if(x.arq&&x.arq.id){try{const A=await claude.use('assets');if(A)await A.delete(x.arq.id)}catch(e){}}dpMsg('Despesa excluída.')}catch(e){dpMsg('Não consegui excluir agora.')}});bd.appendChild(del)}
+    const bd=elx('div','dp-val');bd.appendChild(elx('b',null,money(+x.valor||0)));const ac=elx('div','dp-acts');bd.appendChild(ac);let cp=null;
+    if(x.arq&&x.arq.id){const t=elx('button','dp-ac dp-cpb');t.type='button';t.setAttribute('aria-expanded','false');t.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg><span>Comprovante</span><i class="dp-chv"></i>';
+      t.addEventListener('click',async()=>{const o=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',o);r.classList.toggle('cpon',o);
+        if(o&&!cp){cp=elx('div','dp-cp');r.appendChild(cp);const isImg=/^image\//.test(x.arq.tipo||'')||/\.(jpe?g|png|webp|heic|gif)$/i.test(x.arq.nome||'');cp.appendChild(elx('span','hint','Carregando comprovante…'));
+          try{const u=window.cpBlobSigned?await window.cpBlobSigned(x.arq.id):blobUrl(x.arq.id);cp.textContent='';
+            if(isImg){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.title='Abrir em tamanho real';const im=new Image();im.alt='Comprovante: '+(x.descricao||'despesa');im.src=u;im.loading='lazy';a.appendChild(im);cp.appendChild(a)}
+            const lk=document.createElement('a');lk.href=u;lk.target='_blank';lk.rel='noopener';lk.className='dp-cpl';lk.textContent=isImg?'Abrir em tamanho real':'Abrir arquivo'+(x.arq.nome?' ('+x.arq.nome+')':'');cp.appendChild(lk)}
+          catch(e){cp.textContent='';cp.appendChild(elx('span','hint',navigator.onLine===false?'Sem internet: o comprovante abre quando o sinal voltar.':'Não consegui abrir o comprovante agora.'));cp.remove();cp=null;t.setAttribute('aria-expanded','false');r.classList.remove('cpon');dpMsg(navigator.onLine===false?'Sem internet: o comprovante abre quando o sinal voltar.':'Não consegui abrir o comprovante agora.')}}
+        else if(cp)cp.hidden=!o});ac.appendChild(t)}
+    if(dpAll()||w){const ed=elx('button','dp-ac','Editar');ed.type='button';ed.addEventListener('click',()=>dpEdit(x));ac.appendChild(ed)}
+    if(dpAll()||w){const del=elx('button','dp-ac dp-ac-x','Excluir');del.type='button';del.addEventListener('click',async()=>{if(!await okDlg('Excluir esta despesa de '+money(+x.valor||0)+'? Não dá para desfazer.','Excluir'))return;try{await dbh.collection('despesas').doc(x.id).delete();if(x.arq&&x.arq.id){try{const A=await claude.use('assets');if(A)await A.delete(x.arq.id)}catch(e){}}dpMsg('Despesa excluída.')}catch(e){dpMsg('Não consegui excluir agora.')}});ac.appendChild(del)}
     r.append(a,bd);B.appendChild(r)}}
 
 /* Prévia do celular (v2.13.1): só para quem pode usar "Ver como" */
