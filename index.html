@@ -4156,6 +4156,14 @@ function setView(v){if(v==='3d'){mapView='3d';for(const k of ['vLotes','vPlanta'
   document.querySelectorAll('.pin').forEach(p=>{const [x,y]=posOf(p.dataset.n);p.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+V.k+')')});
   $('vLotes').classList.toggle('on',v==='lotes');$('vPlanta').classList.toggle('on',v==='planta');$('vSat').classList.toggle('on',v==='sat');$('mapStage').classList.toggle('sat',v==='sat');$('mapStage').classList.toggle('lotes',v==='lotes');$('lotBar').hidden=v!=='lotes';paintLots()}
 
+/* ===== Receber fotos compartilhadas (WhatsApp etc. → Despesas) ===== */
+addEventListener('load',async function(){if(!/[?&]compartilhar=1/.test(location.search)||!('caches' in window))return;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  let files=[],txt='';try{const c=await caches.open('cp-share');for(const k of await c.keys()){const r=await c.match(k);if(/\/__share\/texto$/.test(k.url))txt=await r.text();else{const b=await r.blob();files.push(new File([b],decodeURIComponent(r.headers.get('X-Nome')||'comprovante.jpg'),{type:b.type||'image/jpeg'}))}await c.delete(k)}}catch(e){}
+  if(!files.length&&!txt)return;const t0=Date.now();
+  while(Date.now()-t0<90000){if(typeof dpWrite==='function'&&dpWrite()&&dbh&&$('tabs')&&!$('tabs').hidden)break;await new Promise(z=>setTimeout(z,500))}
+  if(!(typeof dpWrite==='function'&&dpWrite())){return}
+  showTab('desp');await new Promise(z=>setTimeout(z,600));
+  if(files.length>1)dpBatch(files);else if(files.length){dpFile=files[0];dpPrev();if(txt)$('dpTxt').value=txt.slice(0,300);dpSend()}else{$('dpTxt').value=txt.slice(0,300);dpMsg('Texto recebido. Confira e toque em Lançar.')}});
 /* ===== Planta e 3D sem internet ===== */
 addEventListener('load',function(){const b=$('offBtn');if(!b||!('caches' in window)||!('serviceWorker' in navigator)||!window.__OFF_IMGS)return;const L=window.__OFF_IMGS;b.hidden=false;let busy=false;
   const set=(t,st)=>{b.textContent=t;b.dataset.st=st};
@@ -5633,7 +5641,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.39.0 (17/12/2026)';
+const APP_VER='3.40.0 (17/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
