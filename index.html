@@ -2199,8 +2199,8 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
       <label class="dp-f" for="dpTxt"><span>O que você gastou?</span><textarea id="dpTxt" rows="2" maxlength="600" placeholder="Ex.: gastei R$ 120 no mercado com o café da manhã"></textarea></label>
       <div class="dp-btns">
         <button type="button" id="dpMic" class="dp-b dp-hold" aria-label="Segure para gravar o áudio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Segure para falar</span></button>
-        <label class="dp-b" for="dpFile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Foto do comprovante</span></label>
-        <input type="file" id="dpFile" accept="image/*" hidden aria-label="Foto do comprovante">
+        <label class="dp-b" for="dpFile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Fotos dos comprovantes</span></label>
+        <input type="file" id="dpFile" accept="image/*" multiple hidden aria-label="Fotos dos comprovantes">
         <button type="button" id="dpSend" class="primary">Lançar</button>
       </div>
       <div id="dpPrev" class="dp-prev" hidden></div>
@@ -5624,7 +5624,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.37.0 (16/12/2026)';
+const APP_VER='3.38.0 (17/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6145,6 +6145,13 @@ function startApp(){if(appOn)return;appOn=true;try{aiInit()}catch(e){}try{initRa
 
 /* ===== Despesas do plantão (v3.6): o Diretor manda texto, foto do comprovante ou áudio ===== */
 const DESP_CATS=['Alimentação','Água e bebidas','Aluguel do sítio','Combustível e transporte','Material e estrutura','Outros'];
+let DPB=null,DPQ=[];
+async function dpBatch(fs){if(dpBusy||DPB||!dpWrite())return;fs=fs.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));if(!fs.length){dpMsg('Escolha fotos dos comprovantes.');return}
+  const txt0=$('dpTxt').value;$('dpTxt').value='';DPB={ok:0,conf:0,err:0};const n=fs.length;
+  for(let i=0;i<n;i++){dpMsg('Lendo '+(i+1)+' de '+n+'…');dpFile=fs[i];dpPrev();const antes=DPB.ok+DPB.conf;try{await dpSend()}catch(e){}if(DPB.ok+DPB.conf===antes)DPB.err++}
+  const R=DPB;DPB=null;dpFile=null;dpPrev();$('dpTxt').value=txt0;
+  dpMsg(n+' comprovantes: '+R.ok+' lançado'+(R.ok===1?'':'s')+(R.conf?' · '+R.conf+' para conferir':'')+(R.err?' · '+R.err+' não deu para ler (mande de novo)':'')+'.');
+  if(DPQ.length){dpDraft=DPQ.shift();dpConf()}}
 let DESP=[],dpOn=false,dpFile=null,dpAud=null,dpRec=null,dpDraft=null,dpBusy=false,dpMes='',dpWho='',dpMesF='';
 const dpWrite=()=>DIR||PERF==='diretor'||isOwnerV||PERF==='admin';/* Diretor e Advisors lançam; cada um só apaga o que o banco permite */
 const dpAll=()=>isOwnerV||PERF==='admin';/* Advisor vê as de todos; o Diretor só as dele */
@@ -6154,7 +6161,7 @@ function dpFabUpd(){const f=$('dpFab');if(!f)return;f.hidden=!((DIR||PERF==='dir
 function dpInit(){if(dpOn||!dbh)return;dpOn=true;
   dbh.collection('despesas').onSnapshot(snap=>{DESP=snap.docs.map(x=>({id:x.id,...x.data()}));dpSched()},()=>dpMsg('Não consegui carregar as despesas agora.'));
   $('dpSend').addEventListener('click',dpSend);dpMicBind();$('dpXls').addEventListener('click',dpXls);dpRBind();
-  $('dpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)dpSetFile(f)});
+  $('dpFile').addEventListener('change',e=>{const fs=[...(e.target.files||[])];e.target.value='';if(fs.length>1)dpBatch(fs);else if(fs[0])dpSetFile(fs[0])});
   $('dpTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();dpSend()}});
   $('dpMes').addEventListener('change',()=>{dpMes=$('dpMes').value;renderDesp()});$('dpWho').addEventListener('change',()=>{dpWho=$('dpWho').value;renderDesp()})}
 function dpSetFile(f){if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)){dpMsg('Escolha uma foto do comprovante.');return}dpFile=f;dpPrev();if(!$('dpTxt').value.trim())dpSend()}
@@ -6226,7 +6233,8 @@ async function dpSend(){if(dpBusy||!dpWrite())return;const txt=$('dpTxt').value.
       if(o&&ok(o.data)&&(!ok(r.data)||r.data===hj))r.data=o.data;if(o&&!(+r.valor>0)&&+o.valor>0)r.valor=+o.valor;
       if(!ok(r.data))r.data=hj;if(r.data!==hj)dCup=r.data}
     dpDraft={r,img,aud:!!dpAud,txt,ia};
-    if(r.entendeu&&+r.valor>0){const dd=dpDraft;dpDraft=null;await dpSave(dd,{valor:+r.valor,categoria:r.categoria,descricao:(r.descricao||dd.txt||'Despesa').slice(0,120),data:r.data},true)}
+    if(r.entendeu&&+r.valor>0){const dd=dpDraft;dpDraft=null;const okS=await dpSave(dd,{valor:+r.valor,categoria:r.categoria,descricao:(r.descricao||dd.txt||'Despesa').slice(0,120),data:r.data},true);if(DPB&&okS)DPB.ok++}
+    else if(DPB){DPQ.push(dpDraft);dpDraft=null;DPB.conf++}
     else{dpConf();if($('dpMsg').textContent==='Lendo…')dpMsg('Não deu para ter certeza do valor. Confira e confirme.')}
   }finally{dpBusy=false;$('dpSend').disabled=false}}
 function dpConf(){const d=dpDraft,B=$('dpConf');B.textContent='';B.hidden=false;const r=d.r;
@@ -6240,10 +6248,11 @@ function dpConf(){const d=dpDraft,B=$('dpConf');B.textContent='';B.hidden=false;
   const g=elx('div','dp-g');g.append(f('Valor (R$)',iv),f('Categoria',sc));B.appendChild(g);B.append(f('O que foi',id),f('Data',it));
   if(d.img){const c=elx('span','dp-chip');const im=document.createElement('img');im.alt='';im.src=URL.createObjectURL(d.img.blob);c.append(im,elx('span',null,'A foto do comprovante será guardada'));B.appendChild(c)}
   const ac=elx('div','dp-ac');const ok=elx('button','primary','Confirmar despesa');ok.type='button';const no=elx('button',null,'Cancelar');no.type='button';ac.append(ok,no);B.appendChild(ac);
-  no.addEventListener('click',()=>{dpDraft=null;B.hidden=true;B.textContent='';dpMsg('')});
+  const nx=()=>{if(DPQ.length){dpDraft=DPQ.shift();dpConf()}};if(DPQ.length)B.appendChild(elx('p','hint','Depois desta, faltam '+DPQ.length+' para conferir.'));
+  no.addEventListener('click',()=>{dpDraft=null;B.hidden=true;B.textContent='';dpMsg('');nx()});
   ok.addEventListener('click',async()=>{const v=parseMoney(iv.value);if(!(v>0)){dpMsg('Informe o valor gasto.');iv.focus();return}
     if(!id.value.trim()){dpMsg('Diga o que foi o gasto.');id.focus();return}
-    ok.disabled=true;const done=await dpSave(d,{valor:v,categoria:sc.value,descricao:id.value.trim(),data:it.value},false);if(done){dpDraft=null;B.hidden=true;B.textContent=''}else ok.disabled=false})}
+    ok.disabled=true;const done=await dpSave(d,{valor:v,categoria:sc.value,descricao:id.value.trim(),data:it.value},false);if(done){dpDraft=null;B.hidden=true;B.textContent='';nx()}else ok.disabled=false})}
 async function dpSave(d,f,auto){dpMsg('Salvando…');let arq=null;
   try{if(d.img){let A=null;try{A=await claude.use('assets')}catch(e){}if(A){const up=await A.upload(d.img.blob);arq={id:up.id,nome:'comprovante.jpg',tipo:'image/jpeg'}}}
     const now=new Date(),did=(myId||'x')+'-'+now.getTime();
