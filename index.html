@@ -3923,8 +3923,8 @@ function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;cons
     if(list.length>5)g.appendChild(elx('div','hint','+ '+(list.length-5)+' no total'));A.appendChild(g)}
   if(!any)A.appendChild(elx('div','okline','Nenhum contrato aguardando assinatura ✓'));
   // últimas vendas
-  {const R=$('dRec');R.innerHTML='';const NS0=null;const last=signed.slice().sort((x,y)=>String(y.dataAss||'').localeCompare(String(x.dataAss||''))).slice(0,6);
-   if(!last.length)R.appendChild(elx('p','empty','Nenhuma venda assinada ainda.'));
+  {const R=$('dRec');R.innerHTML='';const NS0=null;const vP=VA||(isOwnerV?'dono':PERF),soMinhas=vP==='corretor'||vP==='atendimento';{const h=$('dRecCard').querySelector('h3');if(h)h.textContent=soMinhas?'Minhas últimas vendas':'Últimas vendas'}const last=signed.filter(r=>!soMinhas||isMine(r)).sort((x,y)=>String(y.dataAss||'').localeCompare(String(x.dataAss||''))).slice(0,6);
+   if(!last.length)R.appendChild(elx('p','empty',soMinhas?'Nenhuma venda sua assinada ainda.':'Nenhuma venda assinada ainda.'));
    for(const r of last){const v=parseMoney(r.preco);const b=elx('button','att');b.type='button';b.append(elx('span',null,lbl(r)),elx('span',null,(isNaN(v)?'':money(v)+' · ')+(COR&&myCom(r)!=null?'comissão '+money(myCom(r))+' · ':'')+(r.dataAss?dmyS(r.dataAss):'')));b.addEventListener('click',goRec(r,false));R.appendChild(b)}}
   $('dMesCard').classList.toggle('wide',!fullOK());$('dMineCard').hidden=!COR;
   const NS='http://www.w3.org/2000/svg';
@@ -5684,7 +5684,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.42.2 (18/12/2026)';
+const APP_VER='3.42.3 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
