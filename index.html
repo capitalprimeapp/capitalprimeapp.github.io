@@ -659,7 +659,7 @@ button.att:hover{background:var(--accent-soft)}button.att span:last-child{color:
   input[type=checkbox],input[type=radio]{min-height:0}
   h2{font-size:15px}
   .kpis>:last-child:nth-child(odd){grid-column:span 2}
-  #catChips{display:flex!important;gap:6px;overflow-x:auto;width:100%;order:5;padding-bottom:6px;scrollbar-width:none}#catChips .chip{flex:0 0 auto;white-space:nowrap}
+  #catChips{display:flex!important;gap:6px;overflow-x:auto;width:100%;order:5;padding-bottom:6px;scrollbar-width:none}#catChips .chip{flex:0 0 auto;white-space:nowrap}#catChips{touch-action:pan-x;cursor:grab;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}#catChips.drag{cursor:grabbing;scroll-behavior:auto}#catChips.drag .chip{pointer-events:none}#catChips::-webkit-scrollbar{display:none}#catChips.fr{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}#catChips.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}#catChips.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
   .mapbar{gap:8px}.mapbar>.seg{order:1}.mapbar #mapMinus,.mapbar #mapPlus,.mapbar #mapReset{order:2}.mapbar #mapQ{order:3;flex:1 1 100%;width:100%;max-width:none}#catChips{order:4!important}
   .lothint{display:none}.mapbar>span[style*='flex:1']{display:none}
   #mapInfo:not(.has){display:none}
@@ -4270,6 +4270,14 @@ addEventListener('load',async function(){if(!/[?&]compartilhar=1/.test(location.
   if(!(typeof dpWrite==='function'&&dpWrite())){return}
   showTab('desp');await new Promise(z=>setTimeout(z,600));
   if(files.length>1)dpBatch(files);else if(files.length){dpFile=files[0];dpPrev();if(txt)$('dpTxt').value=txt.slice(0,300);dpSend()}else{$('dpTxt').value=txt.slice(0,300);dpMsg('Texto recebido. Confira e toque em Lançar.')}});
+/* ===== faixa de categorias da planta: arrastar com o mouse, rolar com a roda, bordas que indicam que tem mais ===== */
+addEventListener('load',function(){const c=$('catChips');if(!c)return;const edge=()=>{const o=c.scrollWidth-c.clientWidth>4;c.classList.toggle('fl',o&&c.scrollLeft>4);c.classList.toggle('fr',o&&c.scrollLeft<c.scrollWidth-c.clientWidth-4)};
+  let x0=0,s0=0,dn=false,mv=false;c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dn=true;mv=false;x0=e.clientX;s0=c.scrollLeft});
+  addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientX-x0;if(Math.abs(d)>5){mv=true;c.classList.add('drag')}if(mv)c.scrollLeft=s0-d});
+  addEventListener('pointerup',()=>{if(!dn)return;dn=false;setTimeout(()=>c.classList.remove('drag'),0)});
+  c.addEventListener('click',e=>{if(mv){e.preventDefault();e.stopPropagation();mv=false}},true);
+  c.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&c.scrollWidth>c.clientWidth){e.preventDefault();c.scrollLeft+=e.deltaY}},{passive:false});
+  c.addEventListener('scroll',edge,{passive:true});addEventListener('resize',edge);new MutationObserver(ms=>{if(!ms.some(m=>m.target!==c||m.type==='childList'))return;edge();const on=c.querySelector('.chip.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}).observe(c,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});setTimeout(edge,500)});
 /* ===== Planta e 3D sem internet ===== */
 addEventListener('load',function(){const b=$('offBtn');if(!b||!('caches' in window)||!('serviceWorker' in navigator)||!window.__OFF_IMGS)return;const L=window.__OFF_IMGS;b.hidden=false;let busy=false;
   const set=(t,st)=>{b.textContent=t;b.dataset.st=st};
@@ -5748,7 +5756,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.43.1 (18/12/2026)';
+const APP_VER='3.43.2 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
