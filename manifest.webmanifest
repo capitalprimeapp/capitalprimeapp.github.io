@@ -23,7 +23,13 @@
       ".jpeg",
       ".png",
       ".webp",
-      ".heic"
+      ".heic",
+      "application/pdf",
+      ".pdf",
+      ".doc",
+      ".docx",
+      ".xls",
+      ".xlsx"
      ]
     }
    ]

@@ -1,4 +1,6 @@
--- v3.45 · Financeiro: aportes de sócios, contas a pagar e notas para confirmar (o perfil Financeiro passa a ver e confirmar despesas; Gerente vê). SÓ TROCA AS DUAS FUNÇÕES DE ACESSO: não apaga nem altera dados. Pode rodar mais de uma vez.
+-- v3.46 · (1) Financeiro: aportes de sócios, contas a pagar e notas para confirmar (o perfil Financeiro passa a ver e confirmar despesas; Gerente vê).
+--         (2) Conversas: bate-papo entre duas pessoas (só as duas leem e escrevem; Planta 3D fica fora).
+-- SÓ TROCA AS DUAS FUNÇÕES DE ACESSO: não apaga nem altera dados. Pode rodar mais de uma vez.
 -- Igual à v3.6 (despesas) + as coleções 'aportes' e 'contas'.
 
 -- 1) quem LÊ (aportes e contas: quem tem acesso ao Financeiro — Advisor, Gerente/Diretor e Financeiro; corretor NÃO)
@@ -8,6 +10,10 @@ language sql stable security definer set search_path = public as $$
     when auth.uid() is null then false
     when c like 'data/users/%' then c = 'data/users/' || auth.uid()::text
     when c in ('usuarios', 'perfis') then true
+    when starts_with(c, 'conv~') then c ~ '^conv~[0-9a-f-]{36}~[0-9a-f-]{36}$'
+                                      and position('~' || auth.uid()::text in c) > 0
+                                      and coalesce(public.cp_perfil(), 'planta') <> 'planta'
+    when starts_with(c, 'cxin~') then c = 'cxin~' || auth.uid()::text and public.cp_perfil() is not null
     else coalesce(
       case c
         when 'comm_people'  then public.cp_perfil() in ('dono','admin')
@@ -29,6 +35,12 @@ language sql stable security definer set search_path = public as $$
     when auth.uid() is null then false
     when c like 'data/users/%' then c = 'data/users/' || auth.uid()::text
     when c = 'usuarios' then public.cp_is_owner()
+    when starts_with(c, 'conv~') then c ~ '^conv~[0-9a-f-]{36}~[0-9a-f-]{36}$'
+                                      and position('~' || auth.uid()::text in c) > 0
+                                      and starts_with(p, c || '/' || auth.uid()::text || '-')
+                                      and coalesce(public.cp_perfil(), 'planta') <> 'planta'
+    when starts_with(c, 'cxin~') then public.cp_perfil() is not null
+                                      and (c = 'cxin~' || auth.uid()::text or p = c || '/' || auth.uid()::text)
     when c = 'perfis' then public.cp_is_owner()
                            or (p = 'perfis/' || auth.uid()::text and public.cp_perfil() is not null)
     when c = 'pagamento' then public.cp_is_owner()

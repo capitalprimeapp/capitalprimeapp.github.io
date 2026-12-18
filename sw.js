@@ -1,4 +1,4 @@
-const C='cp-app-3-45-1-18-12-2026-';
+const C='cp-app-3-46-0-18-12-2026-';
 const IC='cp-img-v1',LC='cp-lib-v1',IMGS=["img/4deffda16f.jpg", "img/6b3ddc4536.jpg", "img/a4f06438fa.jpg", "img/aa4d513ca1.jpg", "img/c2a5c6bbba.jpg", "img/c401819bb5.jpg", "img/venda.mp3"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'])).catch(()=>{}),
   caches.open(IC).then(async c=>{for(const u of IMGS){try{if(!(await c.match(u))){const x=await fetch(u);if(x.ok)await c.put(u,x)}}catch(_){}}})]))});
@@ -14,7 +14,7 @@ self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.
 const CDN=/^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('fetch',e=>{const r=e.request;
   if(r.method==='POST'&&new URL(r.url).pathname.endsWith('/compartilhar')){e.respondWith((async()=>{try{const fd=await r.formData();const c=await caches.open('cp-share');for(const k of await c.keys())await c.delete(k);
-      let i=0;for(const f of fd.getAll('f')){if(f&&f.size){await c.put('./__share/'+(i++),new Response(f,{headers:{'Content-Type':f.type||'image/jpeg','X-Nome':encodeURIComponent(f.name||'comprovante.jpg')}}))}}
+      let i=0;for(const f of fd.getAll('f')){if(f&&f.size){await c.put('./__share/'+(i++),new Response(f,{headers:{'Content-Type':f.type||'application/octet-stream','X-Nome':encodeURIComponent(f.name||'comprovante.jpg')}}))}}
       const t=[fd.get('title'),fd.get('text')].filter(Boolean).join(' ').trim();if(t)await c.put('./__share/texto',new Response(t));}catch(_){}
     return Response.redirect('./index.html?compartilhar=1',303)})());return}
   if(r.method!=='GET')return;

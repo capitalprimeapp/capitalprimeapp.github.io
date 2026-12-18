@@ -123,10 +123,18 @@ const DESP_SCHEMA = { type: 'OBJECT', properties: {
   categoria: { type: 'STRING', enum: CATS },
   descricao: { type: 'STRING', description: 'resumo curto do gasto, ex.: "Café da manhã no mercado"' },
   data: { type: 'STRING', description: 'AAAA-MM-DD. Em foto de cupom/nota/comprovante: a data de emissão ou do pagamento impressa no papel (datas brasileiras são DD/MM/AAAA). Na mensagem/áudio: a data dita ("ontem", "dia 3"). Vazio só se não houver data nenhuma.' },
-  transcricao: { type: 'STRING', description: 'se veio áudio, o que foi dito, palavra por palavra; senão vazio' } },
-  required: ['entendeu', 'valor', 'categoria', 'descricao', 'data', 'transcricao'] };
+  transcricao: { type: 'STRING', description: 'se veio áudio, o que foi dito, palavra por palavra; senão vazio' },
+  estabelecimento: { type: 'STRING', description: 'nome de quem recebeu (loja, posto, restaurante, cartório, pessoa do Pix), como está impresso; vazio se não houver' },
+  catConfianca: { type: 'STRING', enum: ['alta', 'baixa'], description: 'baixa se o comprovante não mostra o que foi comprado (ex.: Pix para pessoa física, maquininha sem descrição, mercado com itens de tipos diferentes)' },
+  valorConfianca: { type: 'STRING', enum: ['alta', 'baixa'], description: 'baixa se o total está borrado, cortado, há mais de um total possível ou você não tem certeza dos centavos' },
+  motivoDuvida: { type: 'STRING', description: 'se alguma confiança for baixa: uma frase curta dizendo o que ficou em dúvida; senão vazio' } },
+  required: ['entendeu', 'valor', 'categoria', 'descricao', 'data', 'transcricao', 'estabelecimento', 'catConfianca', 'valorConfianca', 'motivoDuvida'] };
 async function geminiDespesa(key, hoje, texto, mime, b64, forcar) {
-  const parts = [{ text: 'Você anota despesas de plantões de vendas de uma incorporadora (almoço, café da manhã, janta, água, lanche, aluguel do sítio/chácara, combustível, material). Hoje é ' + hoje + ' (AAAA-MM-DD). Interprete a mensagem, o áudio (transcreva) ou a foto do comprovante e preencha os campos em português do Brasil. Em comprovante, use o valor TOTAL pago e a DATA impressa nele (cupons podem ser antigos: nunca troque pela data de hoje). Não invente: se o valor não estiver claro, valor=null. Se não houver despesa, entendeu=false.' }];
+  const parts = [{ text: 'Você anota despesas de plantões de vendas de uma incorporadora (almoço, café da manhã, janta, água, lanche, aluguel do sítio/chácara, combustível, material). Hoje é ' + hoje + ' (AAAA-MM-DD). Interprete a mensagem, o áudio (transcreva) ou a foto do comprovante e preencha os campos em português do Brasil. Em comprovante, use o valor TOTAL pago e a DATA impressa nele (cupons podem ser antigos: nunca troque pela data de hoje). Não invente: se o valor não estiver claro, valor=null. Se não houver despesa, entendeu=false. ' +
+    'Categorias: Alimentação (restaurante, lanchonete, padaria, mercado com comida, marmita, café da manhã); Água e bebidas (água, galão, gelo, refrigerante); Aluguel do sítio (só aluguel do sítio/chácara do plantão); ' +
+    'Combustível e transporte (posto, Uber, pedágio, estacionamento); Material e estrutura (banner, placa, tenda, papelaria, material de construção, ferramentas); Limpeza e manutenção (roçada, capina, limpeza, conserto, produtos de limpeza, diarista); ' +
+    'Jurídico e documentação (advogado, cartório, certidão, protocolo, prefeitura, taxas e guias); Marketing e anúncios (anúncios, impulsionamento, fotógrafo, vídeo, drone); Outros (só se nada acima servir). ' +
+    'Leia o nome do estabelecimento e os itens para decidir. Seja honesto na confiança: prefira marcar baixa e explicar a dúvida do que chutar.' }];
   if (texto) parts.push({ text: 'Mensagem: ' + texto });
   if (b64) parts.push({ inlineData: { mimeType: mime, data: b64 } });
   let ultimo = 'sem resposta';
@@ -137,7 +145,7 @@ async function geminiDespesa(key, hoje, texto, mime, b64, forcar) {
     const tc = m.includes('gemini-3') ? { thinkingLevel: 'minimal' } : { thinkingBudget: 0 };
     let r = null;
     for (const cfg of [{ ...tc }, null]) {
-      const gc = { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA, maxOutputTokens: 400 };
+      const gc = { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA, maxOutputTokens: 600 };
       if (cfg) gc.thinkingConfig = cfg;
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -145,7 +153,7 @@ async function geminiDespesa(key, hoje, texto, mime, b64, forcar) {
       });
       if (r.status !== 400) break;
     }
-    if (r.status === 503 || r.status === 500) { await new Promise(z => setTimeout(z, 600)); r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA, maxOutputTokens: 400 } }) }) }
+    if (r.status === 503 || r.status === 500) { await new Promise(z => setTimeout(z, 600)); r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: DESP_SCHEMA, maxOutputTokens: 600 } }) }) }
     if (r.status === 429) { const e = new Error('limite'); e.code = 429; throw e }
     if (!r.ok) { ultimo = m + ' ' + r.status; continue }
     const j = await r.json();
