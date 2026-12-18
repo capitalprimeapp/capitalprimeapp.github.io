@@ -1313,7 +1313,9 @@ button.ddrop b{font-size:17px}button.ddrop .ddrop-s{font-size:13.5px;color:var(-
 .po-t{display:flex;flex-direction:column;gap:1px;min-width:0}.po-t .pc-l{color:var(--muted)}.po-t b{font-size:15px;word-break:break-all}
 .po-cp{flex:none;min-height:34px!important;padding:5px 12px 5px 9px!important;font-size:13px;gap:6px;display:inline-flex;align-items:center;border-radius:999px!important;color:var(--accent)}
 .po-cp.ok{background:var(--accent-soft);border-color:var(--gold)}.po-ic{display:grid;place-items:center}
-.po-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.po-act button{flex:1 1 180px}
+.po-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.po-who b,.po-who span,.po-t b{overflow-wrap:anywhere}.po-who>div{min-width:0}
+@media (min-width:760px){.pixopen{max-width:860px!important;width:100%}.po-body{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start}.po-body .po-qr{margin:0}.po-side{min-width:0}.po-side .po-act{margin-top:12px}}.po-act button{flex:1 1 180px}
 .pixedit{max-width:460px;margin:18px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
 @media (prefers-reduced-motion:reduce){.pixcard{transform:none!important;transition:none}.po-qw{animation:none}}
 @media (max-width:480px){.pixcard{padding:18px 18px 16px;gap:12px}.pc-bk b{font-size:17px}.pc-k{font-size:16px!important}.pixopen{padding:16px 14px 18px}}
@@ -3674,7 +3676,7 @@ function vaSet(k){if(!vaCan())return;if(!VAREAL)VAREAL={p:PERF,o:isOwnerV};
   if(!k||!PERFS[k]){VA=null;PERF=VAREAL.p;isOwnerV=VAREAL.o}else{VA=k;PERF=k;isOwnerV=false}
   const s=$('vaSel');if(s)s.value=VA||'';vaApply()}
 function vaInit(){const w=$('vaWrap'),s=$('vaSel');if(!w||!s)return;const show=vaCan()&&!!$('tabs')&&!$('tabs').hidden;w.hidden=!show;{const pb=$('btnPhone');if(pb)pb.hidden=!show||window.self!==window.top||innerWidth<=700}if(!show||s.options.length)return;
-  const opts=[['','Advisor'],['admin','Advisor sem Equipe'],['gerente','Gerente'],['corretor','Corretor'],['atendimento','Atendimento'],['financeiro','Financeiro'],['planta','Planta 3D'],['diretor','Diretor']];
+  const opts=[['','Advisor'],['diretor','Diretor'],['gerente','Gerente'],['corretor','Corretor'],['financeiro','Financeiro'],['atendimento','Atendimento'],['planta','Planta 3D']];
   for(const [v,l] of opts){const o=document.createElement('option');o.value=v;o.textContent=l;s.appendChild(o)}
   s.addEventListener('change',()=>vaSet(s.value))}
 (function(){const o=chip;chip=function(){const r=o.apply(this,arguments);try{vaInit()}catch(_){}try{dpFabUpd()}catch(_){}return r}})();
@@ -5682,7 +5684,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.42.1 (18/12/2026)';
+const APP_VER='3.42.2 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -5733,11 +5735,11 @@ function renderPix(){const B=$('pixBox');if(!B)return;B.textContent='';const px=
     const who=elx('div','po-who');who.append(bancoBadge(px.banco,40),(()=>{const d=elx('div');d.append(elx('b',null,px.banco),elx('span',null,px.titular));return d})());top.append(back,who);card.appendChild(top);
     const q=pixQr(px,Math.min(300,Math.max(200,innerWidth-110)));const qb=elx('div','po-qr');
     if(q){const fr=elx('div','po-frame');['tl','tr','bl','br'].forEach(c=>fr.appendChild(elx('i','cn '+c)));const w=elx('div','po-qw');w.appendChild(q);fr.appendChild(w);qb.appendChild(fr);qb.appendChild(elx('p','hint','Aponte a câmera do app do banco para pagar')) }else{qb.appendChild(elx('p','hint','QR Code ainda não cadastrado para esta chave. Use a chave Pix abaixo ou peça ao advisor para enviar o QR Code.'))}
-    card.appendChild(qb);
+    const bodyG=elx('div','po-body'),side=elx('div','po-side');bodyG.append(qb,side);card.appendChild(bodyG);
     const rows=[['Favorecido',px.titular],['Banco',px.banco],['Agência',px.agencia],['Conta',px.conta],['Chave Pix ('+px.tipo+')',px.chave]];const lst=elx('div','po-rows');
     for(const [l,v] of rows){const r=elx('div','po-row');const t=elx('div','po-t');t.append(elx('span','pc-l',l),elx('b',null,v));const cb=elx('button','po-cp');cb.type='button';cb.setAttribute('aria-label','Copiar '+l);const lab=elx('span',null,'Copiar'),ic=elx('span','po-ic');ic.innerHTML=ICP;cb.append(ic,lab);cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(v)}catch(_){const x=document.createElement('textarea');x.value=v;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(__){}x.remove()}lab.textContent='Copiado!';cb.classList.add('ok');setTimeout(()=>{lab.textContent='Copiar';cb.classList.remove('ok')},1400)});r.append(t,cb);lst.appendChild(r)}
-    card.appendChild(lst);
-    const act=elx('div','po-act');const c1=elx('button','primary','Copiar chave Pix');c1.type='button';c1.addEventListener('click',()=>pixCopy(px.chave,c1));const c2=elx('button',null,'Copiar dados da conta');c2.type='button';c2.addEventListener('click',()=>pixCopy(pixTxt(px),c2));act.append(c1,c2);card.appendChild(act);B.appendChild(card)}
+    side.appendChild(lst);
+    const act=elx('div','po-act');const c1=elx('button','primary','Copiar chave Pix');c1.type='button';c1.addEventListener('click',()=>pixCopy(px.chave,c1));const c2=elx('button',null,'Copiar dados da conta');c2.type='button';c2.addEventListener('click',()=>pixCopy(pixTxt(px),c2));act.append(c1,c2);side.appendChild(act);B.appendChild(card)}
   if(fullOK()){const dt=document.createElement('details');dt.className='pixedit';const sm=document.createElement('summary');sm.textContent='Alterar dados do Pix da empresa';sm.style.cssText='cursor:pointer;font-weight:600';dt.appendChild(sm);
     const fld=(lb,val,ph)=>{const l=document.createElement('label');l.style.cssText='display:block;margin:10px 0 0;font-weight:600';l.textContent=lb;const i=document.createElement('input');i.value=val||'';i.placeholder=ph||'';i.style.cssText='display:block;width:100%;margin-top:4px;font-weight:400';l.appendChild(i);dt.appendChild(l);return i};
     const lb=document.createElement('label');lb.style.cssText='display:block;margin:10px 0 0;font-weight:600';lb.textContent='Banco';const sb=document.createElement('select');sb.style.cssText='display:block;width:100%;margin-top:4px;font-weight:400';for(const b of BANCOS){const o=document.createElement('option');o.value=b[0];o.textContent=b[0];sb.appendChild(o)}sb.value=px.banco;lb.appendChild(sb);dt.appendChild(lb);
