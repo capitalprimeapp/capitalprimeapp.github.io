@@ -681,7 +681,7 @@ button.att:hover{background:var(--accent-soft)}button.att span:last-child{color:
 #repOv{position:fixed;inset:0;z-index:9000;background:rgba(10,8,5,.55);overflow:auto;padding:14px}#repOv[hidden]{display:none}
 .repcard{background:#fff;color:#1a1713;max-width:980px;margin:0 auto;border-radius:12px;padding:16px 18px 24px;font-size:13px}
 .rpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #ddd}.rpbar select,.rpbar input{width:auto;padding:6px 8px}.rpgrow{flex:1}
-#repNav,#repPer{display:inline-flex;gap:6px;align-items:center}#g3Seg,#lmLay,#g3Help{display:none!important}.offc[data-st=ok]{color:var(--ok)!important;border-color:color-mix(in srgb,var(--ok) 45%,var(--line))!important}.offc[data-st=get]{color:var(--accent)!important;border-color:color-mix(in srgb,var(--gold) 55%,var(--line))!important}.offc[data-st=run]{opacity:.85}.offc[data-st=bad]{color:var(--err)!important}#g3Seg button.ld{position:relative;color:transparent!important}#g3Seg button.ld::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:g3spin .7s linear infinite}@keyframes g3spin{to{transform:rotate(360deg)}}#vSat,#g3Seg [data-m="sat"]{display:none!important}
+#repNav,#repPer{display:inline-flex;gap:6px;align-items:center}#g3Seg,#lmLay,#g3Help,#btnCfg{display:none!important}.offc[data-st=ok]{color:var(--ok)!important;border-color:color-mix(in srgb,var(--ok) 45%,var(--line))!important}.offc[data-st=get]{color:var(--accent)!important;border-color:color-mix(in srgb,var(--gold) 55%,var(--line))!important}.offc[data-st=run]{opacity:.85}.offc[data-st=bad]{color:var(--err)!important}#g3Seg button.ld{position:relative;color:transparent!important}#g3Seg button.ld::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:g3spin .7s linear infinite}@keyframes g3spin{to{transform:rotate(360deg)}}#vSat,#g3Seg [data-m="sat"]{display:none!important}
 .empg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
 .empc{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:16px;cursor:pointer;color:var(--fg);font:inherit}.empc:hover{border-color:var(--gold)}
 .empc h3{margin:0 0 4px;font-size:17px}.empc .em{color:var(--muted);font-size:13px;margin:2px 0}.empc.ec2{padding:0!important;overflow:hidden;display:flex;flex-direction:column}.ec2 .ecv{position:relative;height:178px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--accent-soft),var(--surface-2,var(--bg)))}.ec2 .ecv svg.pl{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}.ec2 .ecv .empst{position:absolute;top:10px;left:10px;z-index:2;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}.ec2 .ini{width:86px;height:86px;border-radius:22px;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;letter-spacing:.02em;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}.ec2 .ebd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px;flex:1}.ec2 .ebd h3{margin:0}.ec2 .epct{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}.ec2 .epct b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}.ec2 .epct b small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}.ec2 .epct span{font-size:13px;color:var(--muted)}.ec2 .ebar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:var(--line);margin:9px 0 8px}.ec2 .ebar i{display:block;height:100%}.ec2 .efoot{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}.ec2 .efoot b{color:var(--fg);font-weight:700}.ec2 .egau{display:grid;justify-items:center;gap:2px;margin-top:6px}.ec2 .egau b{font-size:24px;line-height:1}.ec2 .egau small{color:var(--muted);font-size:12px}.ec2 .epill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin-top:8px;align-self:center}.ec2 .epill:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--muted)}.ec2 .elg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}.ec2 .elg span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
@@ -1140,7 +1140,26 @@ body:has(#dpFab:not([hidden])) #asFab{bottom:84px}@media (max-width:700px){body:
 .aiin{flex:none;display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--surface)}
 .aiin textarea{flex:1;resize:none;min-height:42px;height:42px;max-height:110px;margin:0;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:12px;padding:9px 11px;font:15px var(--font);background:var(--bg);color:var(--fg);outline:none}
 #asMic{width:42px;padding:0!important;display:grid;place-items:center;background:var(--accent-soft)!important;color:var(--accent)!important;border:1px solid var(--accent)!important;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}#asMic.rec{background:#d0312d!important;color:#fff!important;border-color:#d0312d!important;animation:aip 1.1s ease-in-out infinite}@keyframes aip{50%{opacity:.6}}#asMic.busy{opacity:.55}
-.aiin textarea:focus{border-color:var(--accent)}.aiin button{height:42px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font:600 14px var(--font);padding:0 15px;cursor:pointer}.aiin button:disabled{opacity:.5}
+.aiin textarea:focus{border-color:var(--accent)}
+.aiin.wa{align-items:flex-end;gap:8px}
+.aipill{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;background:var(--bg);border:1px solid var(--line-strong);border-radius:24px;padding:3px 6px 3px 4px;transition:border-color .2s}
+.aipill:focus-within{border-color:var(--accent)}
+.aiin.wa .aipill textarea{border:0!important;background:transparent!important;border-radius:0;padding:9px 6px;min-height:40px;height:40px}
+.aiin.wa .aiclip{flex:none;width:38px;height:40px!important;padding:0!important;display:grid;place-items:center;background:transparent!important;color:var(--muted)!important;border-radius:50%!important;transform:rotate(-40deg)}
+.aiin.wa .aiclip:hover{color:var(--accent)!important}
+.aiin.wa #asMic,.aiin.wa #asGo{width:46px!important;height:46px!important;border-radius:50%!important;padding:0!important;display:grid;place-items:center;flex:none}
+.aiin.wa #asGo{background:var(--accent)!important;color:var(--accent-fg)!important}
+.aiin.wa #asMic[hidden],.aiin.wa #asGo[hidden]{display:none!important}
+.aiatt{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 10px 0;border-top:1px solid var(--line);background:var(--surface)}.aiatt[hidden]{display:none}
+.aiac{position:relative;flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.aiac img,.aiac .aiext{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.aiext{display:grid;place-items:center;font:700 12px var(--font);color:var(--accent);background:color-mix(in srgb,var(--gold) 12%,var(--bg))}
+.aiac small{font-size:10.5px;color:var(--muted);max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aiac button{position:absolute;top:-4px;right:0;width:22px;height:22px;border-radius:50%;border:0;background:#1b1407;color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0}
+.aimg{display:flex;flex-wrap:wrap;gap:6px}.aimg img{width:110px;height:110px;object-fit:cover;border-radius:10px;display:block}
+.aifile{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:10px;background:rgba(0,0,0,.14);max-width:220px}.aifile .aiext{width:34px;height:34px;border-radius:8px;font-size:10px;flex:none}.aifile span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.aitx{margin-top:6px}
+.aiform{display:flex;flex-direction:column;gap:8px;margin-top:10px;white-space:normal}.aiform label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600}.aiform input,.aiform select{min-height:38px;font-size:14px;margin:0}.aiin button{height:42px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font:600 14px var(--font);padding:0 15px;cursor:pointer}.aiin button:disabled{opacity:.5}
 @media (max-width:700px){#asFab{bottom:calc(78px + env(safe-area-inset-bottom));right:12px;padding:12px}#asFab span{display:none}#asBox{right:0;left:0;bottom:0;width:100%;height:78vh;height:78dvh;border-radius:18px 18px 0 0}.aiin textarea{font-size:16px}}
 
 /* ===== Navegação em grupos (v2.10) ===== */
@@ -3587,7 +3606,7 @@ function aiApplySim(a){initSim();
   $('simUn').value=SIM.un;renderSim();const p=SIM.last;return p?simText()+(p.warn&&p.warn.length?'\n\n⚠ '+p.warn.join(' '):''):''}
 function aiAdd(cls,txt){const m=elx('div','aim '+cls,txt);const b=$('asMsgs');b.appendChild(m);b.scrollTop=b.scrollHeight;return m}
 function aiBtns(m,list){const r=elx('div','aiact');for(const [l,f,p] of list){const b=elx('button',p?'p':null,l);b.type='button';b.addEventListener('click',f);r.appendChild(b)}m.appendChild(r);$('asMsgs').scrollTop=1e9}
-async function aiSend(txt){txt=(txt||'').trim();if(!txt||AI.busy)return;
+async function aiSend(txt){txt=(txt||'').trim();if(AI.busy)return;if(AI.att&&AI.att.length){const fs=AI.att.splice(0);aiAttPaint();return aiAnexos(txt,fs)}if(!txt)return;
   const sg=$('asSug');if(sg)sg.remove();aiAdd('u',txt);$('asTx').value='';$('asTx').style.height='auto';
   AI.busy=true;$('asGo').disabled=true;const w=aiAdd('a dots','Digitando…');
   try{if(await aiIntent(txt,w)){w.remove();AI.hist.push({r:'u',t:txt});AI.busy=false;$('asGo').disabled=false;return}
@@ -3606,7 +3625,7 @@ async function aiSend(txt){txt=(txt||'').trim();if(!txt||AI.busy)return;
 
 /* ---- a assistente também lança despesa, preenche contrato e ouve por voz ---- */
 const AIR={st:'idle'};
-function aiMicPaint(){const b=$('asMic');if(!b)return;b.classList.toggle('rec',AIR.st==='rec');b.classList.toggle('busy',AIR.st==='busy'||AIR.st==='start');b.setAttribute('aria-label',AIR.st==='rec'?'Parar de gravar':'Falar com a assistente');b.title=AIR.st==='rec'?'Solte ou toque para enviar':'Segure para falar (ou toque para começar e toque de novo para parar)'}
+function aiMicPaint(){const b=$('asMic');if(!b)return;setTimeout(aiSendMode,0);b.classList.toggle('rec',AIR.st==='rec');b.classList.toggle('busy',AIR.st==='busy'||AIR.st==='start');b.setAttribute('aria-label',AIR.st==='rec'?'Parar de gravar':'Falar com a assistente');b.title=AIR.st==='rec'?'Solte ou toque para enviar':'Segure para falar (ou toque para começar e toque de novo para parar)'}
 async function aiRecStart(){if(AIR.st!=='idle'||AI.busy)return;
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){aiAdd('a','Este aparelho não grava áudio aqui. Digite a mensagem.');return}
   AIR.st='start';aiMicPaint();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){AIR.st='idle';aiMicPaint();aiAdd('a','Libere o microfone no navegador para falar comigo.');return}
@@ -3643,20 +3662,65 @@ function aiInit(){if(CHAT_OFF||AI.on||!window.cpHosted)return;AI.on=true;
   const fab=elx('button',null);fab.id='asFab';fab.type='button';fab.setAttribute('aria-label','Abrir a assistente virtual');
   fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M10 12h.01M13 12h.01M16 12h.01"/></svg><span>Assistente</span>';
   const box=elx('div');box.id='asBox';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Assistente virtual');
-  const hd=elx('div','aihd');const tt=elx('div');tt.append(elx('b',null,'Assistente Capital Prime'),elx('small',null,'Faz orçamentos, lança despesas e preenche contratos'));const x=elx('button',null,'×');x.type='button';x.setAttribute('aria-label','Fechar');hd.append(tt,x);
+  const hd=elx('div','aihd');const tt=elx('div');tt.append(elx('b',null,'Assistente Capital Prime'),elx('small',null,'Orçamentos, despesas, contratos e documentos'));const x=elx('button',null,'×');x.type='button';x.setAttribute('aria-label','Fechar');hd.append(tt,x);
   const ms=elx('div','aimsgs');ms.id='asMsgs';ms.setAttribute('aria-live','polite');
   const sg=elx('div','aisug');sg.id='asSug';for(const q of ['Faz um orçamento: unidade 48, entrada de 20 mil e o resto em 20x','Lança uma despesa: 120 reais de almoço do plantão','Quantos contratos eu assinei neste mês?']){const b=elx('button',null,q);b.type='button';b.addEventListener('click',()=>aiSend(q));sg.appendChild(b)}
-  const fm=elx('form','aiin');const ta=elx('textarea');ta.id='asTx';ta.rows=1;ta.placeholder='Escreva aqui…';ta.setAttribute('aria-label','Mensagem');const go=elx('button',null,'Enviar');go.id='asGo';go.type='submit';const mic=elx('button',null);mic.id='asMic';mic.type='button';mic.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';fm.append(mic,ta,go);
+  const fm=elx('form','aiin');const ta=elx('textarea');ta.id='asTx';ta.rows=1;ta.placeholder='Escreva aqui…';ta.setAttribute('aria-label','Mensagem');const go=elx('button',null,'Enviar');go.id='asGo';go.type='submit';const mic=elx('button',null);mic.id='asMic';mic.type='button';mic.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';const clip=elx('button','aiclip');clip.type='button';clip.setAttribute('aria-label','Anexar arquivo ou foto');clip.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>';
+  const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.hidden=true;fi.id='asFile';fi.accept='image/*,application/pdf,.txt,.csv';
+  clip.addEventListener('click',()=>fi.click());fi.addEventListener('change',()=>{for(const f of fi.files)if(AI.att.length<12)AI.att.push(f);fi.value='';aiAttPaint();ta.focus()});
+  go.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.9.9 0 0 0-1.3 1L4 11l9 1-9 1-1.9 6.4a.9.9 0 0 0 1.3 1z"/></svg>';go.setAttribute('aria-label','Enviar');
+  const att=elx('div','aiatt');att.id='asAtt';att.hidden=true;
+  const pill=elx('div','aipill');pill.append(clip,ta);fm.append(pill,mic,go,fi);fm.classList.add('wa');
   mic.addEventListener('contextmenu',e=>e.preventDefault());
   mic.addEventListener('pointerdown',e=>{e.preventDefault();try{mic.setPointerCapture(e.pointerId)}catch(_){}if(AIR.st==='rec'){AIR.ignoreUp=true;aiRecStop();return}AIR.down=Date.now();aiRecStart()});
   mic.addEventListener('pointerup',()=>{if(AIR.ignoreUp){AIR.ignoreUp=false;return}if(Date.now()-(AIR.down||0)>=600){if(AIR.st==='rec')aiRecStop();else if(AIR.st==='start')AIR.stopReady=true}});
-  box.append(hd,ms,sg,fm);document.body.append(fab,box);
+  box.append(hd,ms,sg,att,fm);AI.att=AI.att||[];document.body.append(fab,box);
   aiAdd('a','Oi! Toque no microfone e fale, ou escreva. Eu faço orçamento e simulação, lanço despesa e preencho o contrato com os dados do cliente. Exemplos: "orçamento da unidade 48, entrada de 20 mil e o resto em 20x" ou "gastei 120 reais no almoço do plantão".');
   const open=()=>{box.hidden=false;fab.hidden=true;setTimeout(()=>ta.focus(),50)},close=()=>{box.hidden=true;fab.hidden=false};
   fab.addEventListener('click',open);x.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
   fm.addEventListener('submit',e=>{e.preventDefault();aiSend(ta.value)});
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiSend(ta.value)}});
-  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px'})}
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px';aiSendMode()});aiSendMode();
+  box.addEventListener('dragover',e=>{e.preventDefault()});box.addEventListener('drop',e=>{e.preventDefault();for(const f of (e.dataTransfer&&e.dataTransfer.files)||[])if(AI.att.length<12)AI.att.push(f);aiAttPaint()});
+  ta.addEventListener('paste',e=>{const fs=[...((e.clipboardData&&e.clipboardData.files)||[])];if(fs.length){e.preventDefault();for(const f of fs)if(AI.att.length<12)AI.att.push(f);aiAttPaint()}})}
+function aiSendMode(){const ta=$('asTx'),go=$('asGo'),mic=$('asMic');if(!ta||!go||!mic)return;const has=!!ta.value.trim()||(AI.att&&AI.att.length>0);go.hidden=!has;mic.hidden=has&&AIR.st!=='rec'}
+function aiAttPaint(){const b=$('asAtt');if(!b)return;b.textContent='';b.hidden=!AI.att.length;
+  AI.att.forEach((f,i)=>{const c=elx('div','aiac');if(/^image\//.test(f.type)){const im=document.createElement('img');im.alt='';im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);c.appendChild(im)}else c.appendChild(elx('span','aiext',(f.name.split('.').pop()||'arq').slice(0,4).toUpperCase()));
+    c.appendChild(elx('small',null,f.name));const x=elx('button',null,'×');x.type='button';x.setAttribute('aria-label','Remover '+f.name);x.addEventListener('click',()=>{AI.att.splice(i,1);aiAttPaint()});c.appendChild(x);b.appendChild(c)});aiSendMode()}
+function aiUserAnexos(txt,fs){const m=elx('div','aim u');const g=elx('div','aimg');for(const f of fs){if(/^image\//.test(f.type)){const im=document.createElement('img');im.alt=f.name;im.src=URL.createObjectURL(f);g.appendChild(im)}else{const d=elx('div','aifile');d.append(elx('span','aiext',(f.name.split('.').pop()||'arq').slice(0,4).toUpperCase()),elx('span',null,f.name));g.appendChild(d)}}m.appendChild(g);if(txt)m.appendChild(elx('div','aitx',txt));const b=$('asMsgs');b.appendChild(m);b.scrollTop=b.scrollHeight}
+const DOC_KW=[['Matrícula e registro',/matr[ií]cula|registro|escritura/],['Antecedentes da posse',/posse|antecedente|cess[aã]o/],['Licenças e aprovações',/licen[cç]a|aprova|alvar[aá]|cetesb|prefeitura/],['Projetos e memoriais',/projeto|memorial|planta|urban/],['Topografia e levantamento',/topogr|levantamento|curva|georref/],['Contratos e modelos',/contrato|modelo|minuta/],['Certidões e tributos',/certid|iptu|itr|tribut|imposto|negativa/]];
+async function aiAnexos(txt,fs){aiUserAnexos(txt,fs);const sg=$('asSug');if(sg)sg.remove();$('asTx').value='';$('asTx').style.height='auto';aiSendMode();
+  const t=(txt||'').toLowerCase(),imgs=fs.filter(f=>/^image\//.test(f.type)),outros=fs.filter(f=>!/^image\//.test(f.type));
+  const isDesp=/despes|nota|cupom|gast|compra|recibo|lan[cç]/.test(t),isDoc=/document|arquiv|guard|salv|pasta|empreendimento|matr[ií]cula|certid|licen[cç]a|projeto|memorial|escritura|contrato/.test(t),isRec=/recebiment|pagamento do cliente|pix do cliente|comprovante de pagamento|entrada do cliente|parcela/.test(t);
+  if(isDesp&&!isDoc&&imgs.length){if(outros.length)aiAdd('a','Só consigo ler fotos como despesa. '+outros.length+' arquivo(s) que não são foto ficaram de fora.');return aiDespFotos(imgs,txt)}
+  if(isDoc||(!imgs.length&&outros.length))return aiDocCard(txt,fs);
+  if(isRec){const m=aiAdd('a','Comprovante de recebimento de cliente vai pelo Comprovante inteligente do Financeiro, que já dá baixa no contrato certo.');aiBtns(m,[['Abrir o Financeiro',()=>{$('asBox').hidden=true;$('asFab').hidden=false;showTab('fin')},1]]);return}
+  const m=aiAdd('a','O que faço com '+(fs.length===1?'este arquivo':'estes '+fs.length+' arquivos')+'?');
+  aiBtns(m,[['Lançar como despesa',()=>{m.querySelector('.aiact').remove();aiDespFotos(imgs,txt)},1],['Guardar em Documentação',()=>{m.querySelector('.aiact').remove();aiDocCard(txt,fs)}]])}
+async function aiDespFotos(fs,txt){if(!dpWrite()){aiAdd('a','Seu perfil não lança despesas.');return}if(!fs.length)return;
+  AI.busy=true;const w=aiAdd('a dots','Lendo '+(fs.length===1?'o comprovante':fs.length+' comprovantes')+'…');const iv=setInterval(()=>{const m=$('dpMsg');if(m&&/^Lendo/.test(m.textContent))w.textContent=m.textContent},400);
+  window.__dpCap=[];window.__dpLast=null;try{await dpBatch(fs)}catch(e){}clearInterval(iv);const cap=window.__dpCap||[],R=window.__dpLast||{ok:cap.length,conf:0,err:0};window.__dpCap=null;w.remove();AI.busy=false;
+  const L=cap.map((c,i)=>(cap.length>1?(i+1)+'. ':'')+money(+c.doc.valor||0)+' · '+c.doc.categoria+' ('+(c.doc.tipoCusto==='fixo'?'fixo':'variável')+') · '+dmyS(c.doc.data)+(c.doc.descricao?' · '+c.doc.descricao:''));
+  let msg=cap.length?('✓ Lancei '+(cap.length===1?'a despesa':cap.length+' despesas')+':\n'+L.join('\n')):'Não consegui lançar sozinho.';
+  if(R.conf)msg+='\n\n'+R.conf+' ficou'+(R.conf===1?'':'ram')+' para você conferir o valor (já está aberta em Despesas).';if(R.err)msg+='\n\n'+R.err+' foto(s) não deu para ler. Mande de novo.';
+  const m=aiAdd('a',msg);const bt=[];if(cap.length&&cap.length<=3)cap.forEach((c,i)=>bt.push([cap.length===1?'Ajustar':'Ajustar '+(i+1),()=>{const x=DESP.find(z=>z.id===c.did);if(x)dpEdit(x)}]));
+  bt.push([R.conf?'Conferir em Despesas':'Ver despesas',()=>{$('asBox').hidden=true;$('asFab').hidden=false;showTab('desp')},1]);aiBtns(m,bt)}
+function aiDocCard(txt,fs){if(!isOwnerV){aiAdd('a','Guardar documentos é só para a diretoria (Advisor).');return}
+  const okF=fs.filter(f=>docOkType(f)&&f.size<=15*1024*1024),bad=fs.filter(f=>!okF.includes(f));
+  if(!okF.length){aiAdd('a','Não consigo guardar '+(fs.length===1?'esse arquivo':'esses arquivos')+' aqui (aceito fotos, PDF e texto, até 15 MB). Para Word/Excel, guarde no Drive e cole o link em Documentação.');return}
+  const t=(txt||'').toLowerCase(),E=empAll(),emp=E.find(e=>t.includes(String(e.nome||'').toLowerCase().split(' ').slice(-1)[0]))||E[0],cat=(DOC_KW.find(([c,re])=>re.test(t)||okF.some(f=>re.test(f.name.toLowerCase())))||['Outros'])[0];
+  const mm=/(?:como|chamad[oa]|nome)\s+["“]?([^"”\n]{3,60})/i.exec(txt||'');const nome0=mm?mm[1].trim():okF[0].name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,80);
+  const m=aiAdd('a','Vou guardar '+(okF.length===1?'o arquivo':okF.length+' arquivos')+' na Documentação. Confira:'+(bad.length?'\n('+bad.length+' não pode'+(bad.length===1?'':'m')+' ser guardado'+(bad.length===1?'':'s')+' aqui: só fotos, PDF e texto até 15 MB.)':''));
+  const f=elx('div','aiform');const lab=(l,el)=>{const x=elx('label');x.append(elx('span',null,l),el);return x};
+  const nm=document.createElement('input');nm.value=nome0;nm.maxLength=120;const ce=document.createElement('select');for(const c of DOC_CATS){const o=document.createElement('option');o.textContent=c;ce.appendChild(o)}ce.value=cat;
+  const es=document.createElement('select');for(const e of E){const o=document.createElement('option');o.value=e.id;o.textContent=e.nome||e.id;es.appendChild(o)}es.value=emp.id;
+  f.append(lab('Nome do documento',nm),lab('Categoria',ce),lab('Empreendimento',es));m.appendChild(f);
+  aiBtns(m,[['Guardar',async()=>{const bs=m.querySelectorAll('.aiact button');bs.forEach(b=>b.disabled=true);let A=null;try{A=await claude.use('assets')}catch(e){}
+      if(!A){m.appendChild(elx('p','hint','O envio de arquivos não está disponível agora.'));bs.forEach(b=>b.disabled=false);return}
+      try{const arq=[];for(const fl of okF){const up=await A.upload(fl);arq.push({id:up.id,nome:fl.name,tipo:up.contentType||fl.type,size:fl.size})}
+        const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await dbh.collection('documentos').doc(id).set({nome:nm.value.trim()||nome0,categoria:ce.value,obs:txt?('Pedido: '+txt).slice(0,300):'',validade:'',arquivos:arq,link:'',emp:es.value,em:new Date().toISOString(),via:'assistente'});
+        f.remove();m.querySelector('.aiact').remove();m.appendChild(elx('div','aitx','✓ Guardado em Documentação · '+(es.options[es.selectedIndex].textContent)+' · '+ce.value+': "'+(nm.value.trim()||nome0)+'".'));aiBtns(m,[['Abrir Documentação',()=>{$('asBox').hidden=true;$('asFab').hidden=false;showTab('doc')},1]])}
+      catch(e){m.appendChild(elx('p','hint','Não consegui guardar agora. Tente de novo.'));bs.forEach(b=>b.disabled=false)}},1],['Cancelar',()=>{f.remove();m.querySelector('.aiact').remove();m.appendChild(elx('div','aitx','Tudo bem, não guardei.'))}]])}
 function aiHide(){const f=$('asFab'),b=$('asBox');if(f)f.hidden=true;if(b)b.hidden=true}
 /* ===== Ver como: o Advisor confere a tela de cada perfil ===== */
 const VA_TABS=['Dash','New','List','Des','Map','Emp','Sim','Pix','Desp','Fin','Ag','Rol','Comm','Hist','Doc','Eq'];
@@ -5684,7 +5748,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.42.3 (18/12/2026)';
+const APP_VER='3.43.0 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6209,7 +6273,7 @@ let DPB=null,DPQ=[];
 async function dpBatch(fs){if(dpBusy||DPB||!dpWrite())return;fs=fs.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));if(!fs.length){dpMsg('Escolha fotos dos comprovantes.');return}
   const txt0=$('dpTxt').value;$('dpTxt').value='';DPB={ok:0,conf:0,err:0};const n=fs.length;
   for(let i=0;i<n;i++){dpMsg('Lendo '+(i+1)+' de '+n+'…');dpFile=fs[i];dpPrev();const antes=DPB.ok+DPB.conf;try{await dpSend()}catch(e){}if(DPB.ok+DPB.conf===antes)DPB.err++}
-  const R=DPB;DPB=null;dpFile=null;dpPrev();$('dpTxt').value=txt0;
+  const R=DPB;DPB=null;dpFile=null;dpPrev();$('dpTxt').value=txt0;window.__dpLast=R;
   dpMsg(n+' comprovantes: '+R.ok+' lançado'+(R.ok===1?'':'s')+(R.conf?' · '+R.conf+' para conferir':'')+(R.err?' · '+R.err+' não deu para ler (mande de novo)':'')+'.');
   if(DPQ.length){dpDraft=DPQ.shift();dpConf()}}
 let DESP=[],dpOn=false,dpFile=null,dpAud=null,dpRec=null,dpDraft=null,dpBusy=false,dpMes='',dpWho='',dpMesF='';
@@ -6322,7 +6386,7 @@ async function dpSave(d,f,auto){dpMsg('Salvando…');let arq=null;
     await dbh.collection('despesas').doc(did).set(doc);
     dpFile=null;dpAud=null;$('dpTxt').value='';dpPrev();dpToast(doc,did,arq);return true}
   catch(e){dpMsg('Não consegui salvar agora. Tente de novo.');return false}}
-function dpToast(doc,did,arq){dpMsg('');if(doc.data&&dpMes!=='all'&&!String(doc.data).startsWith(dpMes)){dpMes=dpMesF=String(doc.data).slice(0,7);try{renderDesp()}catch(e){}}const m=$('dpMsg');m.textContent='';const t=elx('span',null,'Lançado: '+money(doc.valor)+' · '+doc.categoria+' ('+(doc.tipoCusto==='fixo'?'fixo':'variável')+')'+(doc.descricao?' · '+doc.descricao:'')+(doc.data&&doc.data!==fmtD(new Date())?' · em '+dmyS(doc.data)+' (data do comprovante)':'')+' ');const u=elx('button','dp-undo','Desfazer');u.type='button';const aj=elx('button','dp-undo','Ajustar');aj.type='button';aj.addEventListener('click',()=>{const x=DESP.find(z=>z.id===did);if(x)dpEdit(x)});
+function dpToast(doc,did,arq){if(window.__dpCap)window.__dpCap.push({doc,did});dpMsg('');if(doc.data&&dpMes!=='all'&&!String(doc.data).startsWith(dpMes)){dpMes=dpMesF=String(doc.data).slice(0,7);try{renderDesp()}catch(e){}}const m=$('dpMsg');m.textContent='';const t=elx('span',null,'Lançado: '+money(doc.valor)+' · '+doc.categoria+' ('+(doc.tipoCusto==='fixo'?'fixo':'variável')+')'+(doc.descricao?' · '+doc.descricao:'')+(doc.data&&doc.data!==fmtD(new Date())?' · em '+dmyS(doc.data)+' (data do comprovante)':'')+' ');const u=elx('button','dp-undo','Desfazer');u.type='button';const aj=elx('button','dp-undo','Ajustar');aj.type='button';aj.addEventListener('click',()=>{const x=DESP.find(z=>z.id===did);if(x)dpEdit(x)});
   u.addEventListener('click',async()=>{u.disabled=true;try{await dbh.collection('despesas').doc(did).delete();if(arq){try{const A=await claude.use('assets');if(A)await A.delete(arq.id)}catch(e){}}m.textContent='Despesa desfeita.'}catch(e){u.disabled=false;m.textContent='Não consegui desfazer agora.'}});
   m.append(t,u,aj);m.classList.add('dp-ok');setTimeout(()=>m.classList.remove('dp-ok'),6000)}
 let CUSTO_FIXO_CATS=['Aluguel do sítio'];
