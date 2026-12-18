@@ -2114,6 +2114,9 @@ body.hv .fd .fd-v{filter:blur(8px);user-select:none}
   .fd-fft{grid-template-columns:1fr 1fr}.fd-frg{grid-column:1/-1}.fd-fc b{font-size:17px}
   .fd-seg{width:100%;display:flex}.fd-seg button{flex:1;text-align:center;padding:7px 4px!important;font-size:12.5px!important;white-space:nowrap}
   .fd-kr{gap:10px}.fd-k{padding:12px 12px 10px}.fd-kv{font-size:19px}.fd-ks{font-size:10.5px}.fd-rgs{grid-template-columns:repeat(3,minmax(0,1fr))}.fd-big{font-size:22px}.fd-hm{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fd-hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fd-add{min-height:44px;padding:0 18px!important;border-radius:999px!important;white-space:nowrap}
+@keyframes fdPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}#finRecCard.fd-pulse{animation:fdPulse 1s ease-out 2}
+@media (max-width:700px){.fd-hr{width:100%}.fd-hr .fd-seg{flex:1 1 100%}.fd-add{width:100%}}
 @media print{.fd{display:none!important}}
 </style>
 <script>
@@ -2412,12 +2415,9 @@ body.hv .fd .fd-v{filter:blur(8px);user-select:none}
     <div class="pendn" id="finPendN" hidden></div>
     <section class="fd" id="finDash" aria-label="Painel financeiro"></section>
     <div class="kpis fin4" id="finKpis"></div>
-    <div id="finPend"></div>
-    <div class="dcard" id="finFlowCard" style="margin-top:14px"><h3>Fluxo do dinheiro</h3><div id="finFlow"></div></div>
-    <div class="dcard" id="finDespCard" style="margin-top:14px"><h3>Custos e contas a pagar</h3><div id="finDesp"></div><div id="finContas"></div></div>
-    <div class="dcard" id="finRecCard" style="margin-top:14px"><h3>Recebimentos</h3>
+    <div class="dcard" id="finRecCard" style="margin:0 0 14px"><h3>Recebimentos</h3>
     <div id="finSmartSlot"></div>
-    <details class="rec" id="finForm" style="display:block;margin:0"><summary style="cursor:pointer;font-weight:600">+ Adicionar entrada de dinheiro</summary>
+    <details class="rec" id="finForm" style="display:block;margin:0" open><summary style="cursor:pointer;font-weight:600">+ Adicionar entrada de dinheiro</summary>
       <form id="finF" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;align-items:end">
         <label>Tipo<select id="finT"><option value="parcela">Parcela</option><option value="entrada">Entrada</option><option value="taxa">Taxa do assinante da área</option><option value="aporte">Aporte de sócio</option><option value="outro">Outra entrada de dinheiro</option></select></label>
         <label id="finDL" hidden>Descrição<input id="finDs" maxlength="80" placeholder="Ex.: devolução, rendimento" autocomplete="off"></label>
@@ -2428,6 +2428,9 @@ body.hv .fd .fd-v{filter:blur(8px);user-select:none}
         <button type="submit" class="primary">Registrar</button>
       </form><p class="hint" id="finMsg" style="margin:8px 0 0"></p>
       <div id="finLan" class="finlan"></div></details></div>
+    <div id="finPend"></div>
+    <div class="dcard" id="finFlowCard" style="margin-top:14px"><h3>Fluxo do dinheiro</h3><div id="finFlow"></div></div>
+    <div class="dcard" id="finDespCard" style="margin-top:14px"><h3>Custos e contas a pagar</h3><div id="finDesp"></div><div id="finContas"></div></div>
     <div class="dcard" style="margin-top:14px"><h3>Mês a mês</h3><div id="finMes"></div></div>
     <details class="findet" id="finDet"><summary>Detalhe por contrato</summary>
     <div class="tcard"><table class="rt" id="finTab"><thead><tr class="rh"><th>Un.</th><th>Cliente</th><th class="r">Valor</th><th class="r">Entrada prevista</th><th class="r">Entrada recebida</th><th class="r">Entrada a receber</th><th class="r">Carteira</th><th>Parcelas</th></tr></thead><tbody></tbody></table></div>
@@ -5994,7 +5997,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.49.0 (18/12/2026)';
+const APP_VER='3.49.1 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6618,7 +6621,8 @@ function fdRender(){const B=$('finDash');if(!B||!finOK()||!finUnlocked)return;co
   /* topo: título, período e caixa */
   const hd=elx('div','fd-hd');const ti=elx('div','fd-ti');ti.append(elx('h2',null,'Painel financeiro'),elx('span',null,D.M.length+' contrato'+(D.M.length===1?'':'s')+' assinado'+(D.M.length===1?'':'s')+' · atualizado em '+dmyS(D.today)));
   const seg=elx('div','lseg fd-seg');seg.setAttribute('role','group');seg.setAttribute('aria-label','Período dos números');for(const [k,l] of [['mes','Este mês'],['3m','3 meses'],['12m','12 meses'],['tudo','Tudo']]){const b=elx('button',k===FD.per?'on':'',l);b.type='button';b.setAttribute('aria-pressed',k===FD.per);b.addEventListener('click',()=>{FD.per=k;try{localStorage.setItem('cp_fdper',k)}catch(e){}fdRender()});seg.appendChild(b)}
-  hd.append(ti,seg);B.appendChild(hd);
+  const ab=elx('button','primary fd-add','+ Adicionar entrada');ab.type='button';ab.addEventListener('click',()=>{const d=$('finForm');if(d)d.open=true;const c=$('finRecCard');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('fd-pulse');void c.offsetWidth;c.classList.add('fd-pulse')}setTimeout(()=>{try{$('finT').focus({preventScroll:true})}catch(e){}},450)});
+  const hr=elx('div','fd-hr');hr.append(seg,ab);hd.append(ti,hr);B.appendChild(hd);
   /* 1) funil: do vendido ao caixa */
   const fn=elx('div','fd-p fd-fun');B.appendChild(fn);fdFunil(fn,D,F);
   /* 2) números do período */
