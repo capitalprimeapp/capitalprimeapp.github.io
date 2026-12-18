@@ -681,7 +681,7 @@ button.att:hover{background:var(--accent-soft)}button.att span:last-child{color:
 #repOv{position:fixed;inset:0;z-index:9000;background:rgba(10,8,5,.55);overflow:auto;padding:14px}#repOv[hidden]{display:none}
 .repcard{background:#fff;color:#1a1713;max-width:980px;margin:0 auto;border-radius:12px;padding:16px 18px 24px;font-size:13px}
 .rpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #ddd}.rpbar select,.rpbar input{width:auto;padding:6px 8px}.rpgrow{flex:1}
-#repNav,#repPer{display:inline-flex;gap:6px;align-items:center}#g3Seg,#lmLay,#g3Help,#btnCfg{display:none!important}.offc[data-st=ok]{color:var(--ok)!important;border-color:color-mix(in srgb,var(--ok) 45%,var(--line))!important}.offc[data-st=get]{color:var(--accent)!important;border-color:color-mix(in srgb,var(--gold) 55%,var(--line))!important}.offc[data-st=run]{opacity:.85}.offc[data-st=bad]{color:var(--err)!important}#g3Seg button.ld{position:relative;color:transparent!important}#g3Seg button.ld::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:g3spin .7s linear infinite}@keyframes g3spin{to{transform:rotate(360deg)}}#vSat,#g3Seg [data-m="sat"]{display:none!important}
+#repNav,#repPer{display:inline-flex;gap:6px;align-items:center}#g3Seg,#lmLay,#g3Help,#btnCfg{display:none!important}body:has(#phoneOv) #vaBar{display:none!important}#mapKpi{display:none!important}.offc[data-st=ok]{color:var(--ok)!important;border-color:color-mix(in srgb,var(--ok) 45%,var(--line))!important}.offc[data-st=get]{color:var(--accent)!important;border-color:color-mix(in srgb,var(--gold) 55%,var(--line))!important}.offc[data-st=run]{opacity:.85}.offc[data-st=bad]{color:var(--err)!important}#g3Seg button.ld{position:relative;color:transparent!important}#g3Seg button.ld::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:g3spin .7s linear infinite}@keyframes g3spin{to{transform:rotate(360deg)}}#vSat,#g3Seg [data-m="sat"]{display:none!important}
 .empg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
 .empc{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:16px;cursor:pointer;color:var(--fg);font:inherit}.empc:hover{border-color:var(--gold)}
 .empc h3{margin:0 0 4px;font-size:17px}.empc .em{color:var(--muted);font-size:13px;margin:2px 0}.empc.ec2{padding:0!important;overflow:hidden;display:flex;flex-direction:column}.ec2 .ecv{position:relative;height:178px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--accent-soft),var(--surface-2,var(--bg)))}.ec2 .ecv svg.pl{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}.ec2 .ecv .empst{position:absolute;top:10px;left:10px;z-index:2;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}.ec2 .ini{width:86px;height:86px;border-radius:22px;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;letter-spacing:.02em;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)}.ec2 .ebd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px;flex:1}.ec2 .ebd h3{margin:0}.ec2 .epct{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}.ec2 .epct b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}.ec2 .epct b small{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}.ec2 .epct span{font-size:13px;color:var(--muted)}.ec2 .ebar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:var(--line);margin:9px 0 8px}.ec2 .ebar i{display:block;height:100%}.ec2 .efoot{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}.ec2 .efoot b{color:var(--fg);font-weight:700}.ec2 .egau{display:grid;justify-items:center;gap:2px;margin-top:6px}.ec2 .egau b{font-size:24px;line-height:1}.ec2 .egau small{color:var(--muted);font-size:12px}.ec2 .epill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin-top:8px;align-self:center}.ec2 .epill:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--muted)}.ec2 .elg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}.ec2 .elg span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
@@ -3738,8 +3738,8 @@ function vaApply(){corrUI();const ok=vaTabs();for(const k of VA_TABS){const b=$(
   if(PERF==='planta'&&VA){showTab('map')}else if(!$('tab'+k)||$('tab'+k).hidden)showTab('dash');else showTab(cur)}
 function vaSet(k){if(!vaCan())return;if(!VAREAL)VAREAL={p:PERF,o:isOwnerV};
   if(!k||!PERFS[k]){VA=null;PERF=VAREAL.p;isOwnerV=VAREAL.o}else{VA=k;PERF=k;isOwnerV=false}
-  const s=$('vaSel');if(s)s.value=VA||'';vaApply()}
-function vaInit(){const w=$('vaWrap'),s=$('vaSel');if(!w||!s)return;const show=vaCan()&&!!$('tabs')&&!$('tabs').hidden;w.hidden=!show;{const pb=$('btnPhone');if(pb)pb.hidden=!show||window.self!==window.top||innerWidth<=700}if(!show||s.options.length)return;
+  const s=$('vaSel');if(s)s.value=VA||'';vaApply();{const fr=document.querySelector('#phoneOv iframe');if(fr&&window.self===window.top)fr.src=location.pathname+'?pv=1'+(VA?'&va='+encodeURIComponent(VA):'')}}
+function vaInit(){const w=$('vaWrap'),s=$('vaSel');if(!w||!s)return;const show=vaCan()&&!!$('tabs')&&!$('tabs').hidden;{const q=new URLSearchParams(location.search).get('va');if(show&&q&&PERFS[q]&&!VA&&!window.__vaQ){window.__vaQ=1;setTimeout(()=>vaSet(q),0)}}w.hidden=!show;{const pb=$('btnPhone');if(pb)pb.hidden=!show||window.self!==window.top||innerWidth<=700}if(!show||s.options.length)return;
   const opts=[['','Advisor'],['diretor','Diretor'],['gerente','Gerente'],['corretor','Corretor'],['financeiro','Financeiro'],['atendimento','Atendimento'],['planta','Planta 3D']];
   for(const [v,l] of opts){const o=document.createElement('option');o.value=v;o.textContent=l;s.appendChild(o)}
   s.addEventListener('change',()=>vaSet(s.value))}
@@ -3953,8 +3953,8 @@ function renderProj(C,signed,cm){const D=vgvData();
     const bx=elx('div','pjbox');const t=(l,v,s)=>{const d=elx('div','vtile');d.append(elx('div','l',l),elx('div','n',money(Math.round(v*100)/100)),elx('div','s',s));return d};
     bx.append(t('Mínimo',lo,D.nA+' un. à vista'),t('Máximo',hi,D.nA+' un. em '+MAX_PARC+'x'));C.appendChild(bx);
     C.appendChild(elx('p','hint','Estimativa: cliente da empresa, 1 vendedor por venda, uma comissão de gerente e de anunciante por venda, com as taxas e pessoas cadastradas na aba Comissões.'))}}
-function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;const COR=isCorr();$('dVgv').hidden=COR;if(!COR){try{renderVgv()}catch(e){}}
-  const firm=RECS.filter(r=>r.status==='Assinado'||r.status==='Gerado'),signed=RECS.filter(r=>r.status==='Assinado');
+function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;const COR=isCorr(),BASE=COR?RECS.filter(r=>isMine(r)):RECS;$('dVgv').hidden=COR;if(!COR){try{renderVgv()}catch(e){}}
+  const firm=BASE.filter(r=>r.status==='Assinado'||r.status==='Gerado'),signed=BASE.filter(r=>r.status==='Assinado');
   const units=new Set(firm.map(r=>normU(r.unidade)).filter(Boolean)),nv=Math.min(100,units.size);
   const tot=firm.reduce((a,r)=>{const v=parseMoney(r.preco);return a+(isNaN(v)?0:v)},0);
   const cm=curMonth(),pm=(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})();
@@ -3967,7 +3967,7 @@ function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;cons
   let ritmo=null;if(ds.length){const [y0,m0]=ds[0].split('-').map(Number),n0=new Date();const meses=Math.max(1,(n0.getFullYear()-y0)*12+(n0.getMonth()+1-m0)+1);ritmo={avg:firm.length/meses,meses}}
   const livres=100-nv,fim=ritmo&&ritmo.avg>0&&livres>0?Math.ceil(livres/ritmo.avg):null;
   const fimTx=fim==null?(livres?'ainda sem histórico':'todas vendidas'):fim>24?`esgota em ~${Math.round(fim/12)} anos no ritmo atual`:`esgota em ~${fim} ${fim===1?'mês':'meses'} no ritmo atual`;
-  const aguard=RECS.filter(r=>r.status==='Gerado').length;
+  const aguard=BASE.filter(r=>r.status==='Gerado').length;
   if(COR){K.append(kp('Unidades vendidas',[String(nv),' / 100'],`${Math.round(nv)}% do loteamento`,nv),kp('Disponíveis',String(100-nv),'unidades livres'),
     kp('Valor vendido (R$)',nf.format(tot),firm.length?`ticket médio ${money(tot/firm.length)}`:'sem vendas ainda'),
     kp('Vendas no mês',String(inM(cm)),`mês anterior: ${inM(pm)}`))}
@@ -3981,7 +3981,7 @@ function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;cons
   const A=$('dAtt');A.innerHTML='';const groups=[];
   const lbl=r=>`Un. ${r.unidade||'?'} · ${r.nome||'(sem nome)'}`;
   const goRec=(r,open)=>()=>{$('q').value=r.nome||r.unidade||'';$('fSt').value='';if(open)OPENCOMP.add(r.id);renderList();showTab('list')};
-  groups.push(['Aguardando assinatura',RECS.filter(r=>r.status==='Gerado').map(r=>({t:lbl(r),s:'contrato gerado',f:goRec(r,false)}))]);
+  groups.push(['Aguardando assinatura',BASE.filter(r=>r.status==='Gerado').map(r=>({t:lbl(r),s:'contrato gerado',f:goRec(r,false)}))]);
   let any=false;for(const [tit,list] of groups){if(!list.length)continue;any=true;const g=elx('div','attg');const h=elx('b',null,tit);h.append(elx('span','pill',String(list.length)));g.appendChild(h);
     for(const it of list.slice(0,5)){const b=elx('button','att');b.type='button';b.append(elx('span',null,it.t),elx('span',null,it.s));b.addEventListener('click',it.f);g.appendChild(b)}
     if(list.length>5)g.appendChild(elx('div','hint','+ '+(list.length-5)+' no total'));A.appendChild(g)}
@@ -5748,7 +5748,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.43.0 (18/12/2026)';
+const APP_VER='3.43.1 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6658,7 +6658,7 @@ function close(){if(!ov)return;ov.classList.remove('on');const o=ov;ov=null;setT
 function esc(e){if(e.key==='Escape')close()}
 b.addEventListener('click',()=>{if(ov){close();return}
 ov=document.createElement('div');ov.id='phoneOv';
-ov.innerHTML='<div class="pvback"></div><div class="pvwrap"><div class="pvbar"><b>Prévia no celular</b><span class="pvsz"><button type="button" data-w="360,740">Pequeno</button><button type="button" data-w="390,844" class="on">Padrão</button><button type="button" data-w="430,932">Grande</button></span><button type="button" class="pvx" aria-label="Fechar">✕</button></div><div class="pvdev"><iframe title="Prévia no celular" src="'+location.pathname+'?pv=1"></iframe></div></div>';
+ov.innerHTML='<div class="pvback"></div><div class="pvwrap"><div class="pvbar"><b>Prévia no celular</b><span class="pvsz"><button type="button" data-w="360,740">Pequeno</button><button type="button" data-w="390,844" class="on">Padrão</button><button type="button" data-w="430,932">Grande</button></span><button type="button" class="pvx" aria-label="Fechar">✕</button></div><div class="pvdev"><iframe title="Prévia no celular" src="'+location.pathname+'?pv=1'+(typeof VA!=='undefined'&&VA?'&va='+encodeURIComponent(VA):'')+'"></iframe></div></div>';
 document.body.appendChild(ov);requestAnimationFrame(()=>ov&&ov.classList.add('on'));
 const dev=ov.querySelector('.pvdev');
 function size(w,h){dev.style.width=w+'px';dev.style.height=Math.min(h,innerHeight-90)+'px'}
