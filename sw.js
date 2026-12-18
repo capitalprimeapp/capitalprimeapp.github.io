@@ -1,4 +1,4 @@
-const C='cp-app-3-41-4-18-12-2026-';
+const C='cp-app-3-41-5-18-12-2026-';
 const IC='cp-img-v1',LC='cp-lib-v1',IMGS=["img/4deffda16f.jpg", "img/6b3ddc4536.jpg", "img/a4f06438fa.jpg", "img/aa4d513ca1.jpg", "img/c2a5c6bbba.jpg", "img/c401819bb5.jpg", "img/venda.mp3"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'])).catch(()=>{}),
   caches.open(IC).then(async c=>{for(const u of IMGS){try{if(!(await c.match(u))){const x=await fetch(u);if(x.ok)await c.put(u,x)}}catch(_){}}})]))});
