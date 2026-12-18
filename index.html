@@ -1154,7 +1154,7 @@ body:has(#dpFab:not([hidden])) #asFab{bottom:84px}@media (max-width:700px){body:
   .wrap>*{grid-column:2;min-width:0}
   .wrap>header.top{grid-column:1/-1;margin-bottom:22px}
   .wrap>#tabs:not([hidden]){grid-column:1;grid-row:2/span 60;position:sticky;top:18px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;margin:0;padding:10px 8px 14px;max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:thin;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 40px -28px rgba(0,0,0,.55)}
-  .tabs .tab{display:flex;align-items:center;gap:11px;text-align:left;margin:0;padding:10px 12px;border:0;border-radius:12px;font-size:14px;position:relative;transition:background-color .2s ease,color .2s ease,transform .2s ease}
+  .tabs .tab{display:flex;align-items:center;gap:11px;text-align:left;margin:0;padding:10px 12px;border:0;border-radius:12px;font-size:14px;position:relative;transition:background-color .2s ease,color .2s ease,transform .2s ease}.tab[hidden],.tsep[hidden],#tabs [hidden]{display:none!important}
   .tabs .tab svg.ti{display:block;width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
   .tabs .tab:hover{background:var(--accent-soft);transform:translateX(2px)}
   .tabs .tab.on{background:var(--accent-soft);color:var(--accent);border:0}
@@ -5680,7 +5680,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.41.5 (18/12/2026)';
+const APP_VER='3.41.6 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
