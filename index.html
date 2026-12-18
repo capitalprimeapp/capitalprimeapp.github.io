@@ -5983,7 +5983,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.48.0 (18/12/2026)';
+const APP_VER='3.48.1 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6628,7 +6628,7 @@ function fdRender(){const B=$('finDash');if(!B||!finOK()||!finUnlocked)return;co
 function fdFunil(p,D,F){
   const V=F.V,cash=F.cash,comP=Math.min(F.comm,cash),liq=Math.max(0,cash-comP),emp=F.empRec;
   fdTitle(p,'Do vendido ao caixa','Como o valor das vendas chega até a empresa · todas as vendas assinadas');
-  const st=[{n:'Vendido',d:'valor total dos contratos assinados',v:V},{n:'Já entrou',d:'entradas e parcelas recebidas',v:cash,out:V-cash,ol:'ainda vai entrar'},{n:'Depois das comissões',d:'corretagem e gerência já descontadas',v:liq,out:comP,ol:'comissões'},{n:'Ficou para a empresa',d:FL.pe+'% do que sobra · o resto é dos sócios',v:emp,out:liq-emp,ol:'sócios'}];
+  const st=[{n:'Vendido',d:'valor total dos contratos assinados',v:V},{n:'Já entrou',d:'entradas e parcelas recebidas',v:cash,out:V-cash,ol:'ainda vai entrar'},{n:'Depois das comissões',d:'corretagem e gerência já descontadas',v:liq,out:comP,ol:'comissões'},{n:'Ficou para a empresa',d:FL.pe+'% do que sobra depois das comissões',v:emp}];
   const w=elx('div','fd-fw');const fz=elx('div','fd-fz');const ls=elx('div','fd-fl');w.append(fz,ls);p.appendChild(w);
   const mx=Math.max(1,V),cols=['var(--fd-c1)','var(--fd-c2)','var(--fd-c3)','var(--fd-c4)'];
   st.forEach((s,i)=>{const pct=s.v/mx*100,nx=i<st.length-1?st[i+1].v/mx*100:pct;
