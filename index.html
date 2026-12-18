@@ -908,9 +908,12 @@ body.hv .kpi .n,body.hv .vgv .vn,body.hv .vtile .n,body.hv .vbl b,body.hv .rt td
 .vawrap{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:999px;padding:0 4px 0 12px;min-height:38px;background:var(--surface);font-size:13px;color:var(--muted);font-weight:600}
 .vawrap select{border:0!important;background:none!important;box-shadow:none!important;min-height:34px;padding:0 8px;font-size:13px;font-weight:700;color:var(--accent);width:auto;max-width:170px;cursor:pointer}
 body.va .vawrap{border-color:var(--gold);background:var(--accent-soft)}
-#vaBar{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 14px;background:linear-gradient(90deg,#e2b25a,#9a6418);color:#1b1407;font-size:13.5px;font-weight:600;text-align:center}
+#vaBar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;border-radius:999px;background:var(--surface);color:var(--fg);border:1px solid var(--gold);box-shadow:0 10px 28px -12px rgba(0,0,0,.45);font-size:12.5px;font-weight:500;white-space:nowrap;max-width:calc(100vw - 24px)}
+#vaBar b{color:var(--accent);font-weight:700}
+body.va::before{content:'';position:fixed;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#e2b25a,#9a6418);z-index:9001;pointer-events:none}
+@media (max-width:700px){#vaBar{bottom:calc(84px + env(safe-area-inset-bottom))}}
 #vaBar[hidden]{display:none}
-#vaBar button{border:0;border-radius:999px;background:#1b1407;color:#fff;font-weight:700;font-size:13px;min-height:32px;padding:0 14px;cursor:pointer}
+#vaBar button{border:0;border-radius:999px;background:var(--gold);color:#fff;font-weight:700;font-size:12px;min-height:28px;padding:0 12px;cursor:pointer}
 @media (max-width:700px){.vawrap span{display:none}.vawrap{padding-left:4px}.vawrap select{max-width:128px}}
 /* ===== Simulação e Roleta (v2.3) ===== */
 .rolhd{text-align:center;margin:4px 0 20px}.rolhd h2{margin:0 0 6px}.rolhd .hint{margin:0 auto;max-width:560px}
@@ -3661,7 +3664,7 @@ function vaApply(){corrUI();const ok=vaTabs();for(const k of VA_TABS){const b=$(
   $('btnDraft').hidden=!(VA?(VA!=='financeiro'&&VA!=='planta'):(isOwnerV||(PERF!=='financeiro'&&PERF!=='planta')));
   document.body.classList.toggle('va',!!VA);
   const bar=$('vaBar');bar.hidden=!VA;bar.textContent='';
-  if(VA){bar.append('Você está vendo como ');bar.appendChild(elx('b',null,PERFS[VA].lb));bar.append(' — só a tela muda; sua permissão continua a de Advisor. ');const x=elx('button',null,'Voltar ao Advisor');x.type='button';x.addEventListener('click',()=>vaSet(''));bar.appendChild(x)}
+  if(VA){bar.title='Só a tela muda; sua permissão continua a de Advisor.';const sp=elx('span');sp.append('Vendo como ',elx('b',null,PERFS[VA].lb));bar.appendChild(sp);const x=elx('button',null,'Voltar');x.setAttribute('aria-label','Voltar ao Advisor');x.type='button';x.addEventListener('click',()=>vaSet(''));bar.appendChild(x)}
   fixSeps();buildNav();chip();hello();
   const cur=curTab||'dash';const k=cur.charAt(0).toUpperCase()+cur.slice(1);
   if(PERF==='planta'&&VA){showTab('map')}else if(!$('tab'+k)||$('tab'+k).hidden)showTab('dash');else showTab(cur)}
@@ -5674,7 +5677,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.41.1 (17/12/2026)';
+const APP_VER='3.41.2 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
