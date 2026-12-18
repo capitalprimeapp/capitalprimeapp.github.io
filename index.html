@@ -1515,7 +1515,7 @@ label{font-size:12px;margin-bottom:3px}
 .msx{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--gold) 14%,transparent);transition:background .2s}
 .msx:active{background:color-mix(in srgb,var(--gold) 28%,transparent)}.msx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .msitem{min-height:50px!important;padding:10px 10px}
-#asFab{bottom:calc(64px + env(safe-area-inset-bottom))!important;padding:9px!important}
+#asFab{bottom:calc(64px + env(safe-area-inset-bottom))!important;padding:0!important;width:42px!important;height:42px!important;min-height:0!important;min-width:0!important;justify-content:center!important;gap:0!important;line-height:0}#asFab svg{display:block;margin:0!important;flex:none;width:21px!important;height:21px!important;transform:translate(-1px,0)}
 /* Títulos e textos */
 .title{margin:6px 0 10px}.title h1{font-size:20px;padding-bottom:9px;margin-bottom:8px}.title .sub{font-size:13px}
 #viewList>h2,#viewDes>h2,#viewMap>h2,#viewAg>h2,#viewHist>h2,#viewDoc>h2,#viewPix>h2,#viewEq>h2,#viewComm>h2,#empBox>div>h2,.finhead h2,.simhd h2,.rolhd h2{font-size:20px;margin-top:2px;padding-bottom:10px;margin-bottom:6px}
@@ -1937,7 +1937,7 @@ body.hv .vgv .vbig .vn,body.hv .vgv .vrow .v,body.hv .vgv .rc b{filter:blur(9px)
       <div class="dcard" id="dRecCard"><h3>Últimas vendas</h3><div id="dRec"></div></div>
       <div class="dcard wide" id="dMineCard" hidden><h3>Minhas comissões por mês</h3><div id="dMine"></div></div>
       <div class="dcard" id="dMesCard"><h3>Vendas por mês</h3><div id="dMes"></div></div>
-      <div class="dcard" id="dCatCard"><h3>Lotes por categoria</h3><div id="dCat"></div></div>
+      <div class="dcard" id="dCatCard" hidden><h3>Lotes por categoria</h3><div id="dCat"></div></div>
       <div class="dcard" id="dRankCard" hidden><h3>Quem mais vendeu</h3><div id="dRank"></div></div>
       <div class="dcard" id="dPayCard" hidden><h3>Como os clientes pagam</h3><div id="dPay"></div></div>
       <div class="dcard" id="dFunCard" hidden><h3>Plantões de fim de semana</h3><div id="dFunil"></div></div>
@@ -3639,7 +3639,7 @@ async function aiDespesa(txt,w){w.remove();if(!dpWrite()){aiAdd('a','Seu perfil 
 const CHAT_OFF=false; /* assistente virtual (chat): true desliga */
 function aiInit(){if(CHAT_OFF||AI.on||!window.cpHosted)return;AI.on=true;
   const fab=elx('button',null);fab.id='asFab';fab.type='button';fab.setAttribute('aria-label','Abrir a assistente virtual');
-  fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg><span>Assistente</span>';
+  fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M10 12h.01M13 12h.01M16 12h.01"/></svg><span>Assistente</span>';
   const box=elx('div');box.id='asBox';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Assistente virtual');
   const hd=elx('div','aihd');const tt=elx('div');tt.append(elx('b',null,'Assistente Capital Prime'),elx('small',null,'Faz orçamentos, lança despesas e preenche contratos'));const x=elx('button',null,'×');x.type='button';x.setAttribute('aria-label','Fechar');hd.append(tt,x);
   const ms=elx('div','aimsgs');ms.id='asMsgs';ms.setAttribute('aria-live','polite');
@@ -5679,7 +5679,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.41.3 (18/12/2026)';
+const APP_VER='3.41.4 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
