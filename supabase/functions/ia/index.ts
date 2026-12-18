@@ -116,7 +116,7 @@ async function geminiOcr(key, mime, b64) {
   throw new Error(ultimo);
 }
 
-const CATS = ['Alimentação', 'Água e bebidas', 'Aluguel do sítio', 'Combustível e transporte', 'Material e estrutura', 'Outros'];
+const CATS = ['Alimentação', 'Água e bebidas', 'Aluguel do sítio', 'Combustível e transporte', 'Material e estrutura', 'Limpeza e manutenção', 'Jurídico e documentação', 'Marketing e anúncios', 'Outros'];
 const DESP_SCHEMA = { type: 'OBJECT', properties: {
   entendeu: { type: 'BOOLEAN', description: 'false se não há uma despesa clara na mensagem/imagem/áudio' },
   valor: { type: 'NUMBER', nullable: true, description: 'valor total pago em reais, com ponto decimal; null se não ficou claro' },
