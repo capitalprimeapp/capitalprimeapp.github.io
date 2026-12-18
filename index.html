@@ -2,6 +2,8 @@
 (function(){
 if(window.claude)return;
 window.cpHosted=true;
+/* prévia no celular dentro do programa de computador: o quadro herda o aviso de "programa" da janela principal (mesma origem) */
+try{if(!window.cpDesktop&&window.top!==window&&window.top.cpDesktop)window.cpDesktop=true}catch(e){}
 var CFG=window.CP_CONFIG||{url:'https://vabnfbiclklbbsgekuyb.supabase.co',key:'sb_publishable_v33c-Zu5sxUexCvpzlP6Xw_3GENCxWU',bucket:'arquivos'};
 function senhaFraca(p){return String(p||'').length<8||!/[A-Za-z]/.test(p)||!/\d/.test(p)}
 var SENHA_MSG='Use pelo menos 8 caracteres, com letras e números.';
@@ -5677,7 +5679,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.41.2 (18/12/2026)';
+const APP_VER='3.41.3 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
