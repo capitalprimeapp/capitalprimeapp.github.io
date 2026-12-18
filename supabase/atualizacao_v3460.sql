@@ -66,3 +66,29 @@ language sql stable security definer set search_path = public as $$
       end, false)
   end
 $$;
+
+-- 3) Aviso no celular quando chega mensagem nas Conversas.
+--    Só devolve os aparelhos de quem recebe se a mensagem existe de verdade, foi escrita por quem pede o aviso
+--    há menos de 2 minutos e está na conversa entre os dois. Não grava nada.
+create or replace function public.cp_push_chat(p_para text, p_msg text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me text := auth.uid()::text; col text; d jsonb; subs jsonb; nome text;
+begin
+  if auth.uid() is null or coalesce(public.cp_perfil(), 'planta') = 'planta' then
+    return jsonb_build_object('erro','sem_permissao');
+  end if;
+  if p_para !~ '^[0-9a-f-]{36}$' or p_para = me then return jsonb_build_object('erro','destino'); end if;
+  col := 'conv~' || least(me, p_para) || '~' || greatest(me, p_para);
+  select data into d from public.docs where path = col || '/' || p_msg and starts_with(p_msg, me || '-');
+  if d is null or d->>'de' <> me or coalesce((d->>'em')::bigint, 0) < (extract(epoch from now()) * 1000)::bigint - 120000 then
+    return jsonb_build_object('erro','mensagem');
+  end if;
+  select coalesce(nullif(p.data->>'nome',''), pe.nome, 'Alguém da equipe') into nome
+    from public.pessoas pe left join public.docs p on p.path = 'perfis/' || me where pe.uid = auth.uid();
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'sub', data->'sub')), '[]'::jsonb) into subs
+    from public.docs where col = 'push' and data->>'uid' = p_para;
+  return jsonb_build_object('subs', subs, 'nome', coalesce(nome, 'Alguém da equipe'),
+    'txt', case when d ? 'audio' then '🎤 Áudio' else left(coalesce(d->>'txt',''), 120) end);
+end $$;
+revoke execute on function public.cp_push_chat(text, text) from public, anon;
+grant execute on function public.cp_push_chat(text, text) to authenticated;

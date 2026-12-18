@@ -1,4 +1,4 @@
-const C='cp-app-3-46-0-18-12-2026-';
+const C='cp-app-3-46-1-18-12-2026-';
 const IC='cp-img-v1',LC='cp-lib-v1',IMGS=["img/4deffda16f.jpg", "img/6b3ddc4536.jpg", "img/a4f06438fa.jpg", "img/aa4d513ca1.jpg", "img/c2a5c6bbba.jpg", "img/c401819bb5.jpg", "img/venda.mp3"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'])).catch(()=>{}),
   caches.open(IC).then(async c=>{for(const u of IMGS){try{if(!(await c.match(u))){const x=await fetch(u);if(x.ok)await c.put(u,x)}}catch(_){}}})]))});
@@ -9,7 +9,7 @@ self.addEventListener('message',e=>{if(e.data==='cp-off'){e.waitUntil(caches.ope
 /* notificações de venda (Web Push) */
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){try{d={titulo:'Capital Prime',corpo:e.data.text()}}catch(__){}}
   e.waitUntil(Promise.all([self.registration.showNotification(d.titulo||'Capital Prime',{body:d.corpo||'',icon:'./icon-192.png',badge:'./icon-192.png',tag:d.tag||undefined,vibrate:[200,100,200],data:{url:d.url||'./'}}),self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.forEach(c=>c.postMessage({tipo:'venda'})))]))});
-self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'./';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return self.clients.openWindow(u)}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'./';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c){try{c.postMessage({cp:'abrir',url:u})}catch(_){}return c.focus()}}return self.clients.openWindow(u)}))});
 /* só guarda os arquivos do próprio site; dados e comprovantes (Supabase) nunca passam pelo cache do navegador */
 const CDN=/^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('fetch',e=>{const r=e.request;

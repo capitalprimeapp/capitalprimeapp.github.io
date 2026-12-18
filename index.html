@@ -5893,7 +5893,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.46.0 (18/12/2026)';
+const APP_VER='3.46.1 (18/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6457,7 +6457,7 @@ const chDur=s=>{s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+':'+Stri
 async function chEnviar(data,prev){const id=CH.with,col=CH.col;if(!id||!col)return false;const em=Date.now(),mid=myId+'-'+em+'-'+Math.random().toString(36).slice(2,6);
   const doc={de:myId,para:id,em,...data};CH.msgs.push({id:mid,...doc,tmp:true});chMsgs();const B=$('chMsgs');B.scrollTop=B.scrollHeight;
   try{await dbh.collection(col).doc(mid).set(doc);const pv=String(prev||'').slice(0,90);
-    dbh.collection('cxin~'+id).doc(myId).update({ult:em,de:myId,txt:pv}).catch(()=>{});dbh.collection('cxin~'+myId).doc(id).update({ult:em,de:myId,txt:pv,visto:em}).catch(()=>{});return true}
+    dbh.collection('cxin~'+id).doc(myId).update({ult:em,de:myId,txt:pv}).catch(()=>{});dbh.collection('cxin~'+myId).doc(id).update({ult:em,de:myId,txt:pv,visto:em}).catch(()=>{});(async()=>{try{await fnCall('push',{chat:{para:id,msg:mid}},await window.cpToken())}catch(e){}})();return true}
   catch(e){CH.msgs=CH.msgs.filter(x=>x.id!==mid);chMsgs();$('chErr').textContent='Não consegui enviar. Confira a internet e tente de novo.';setTimeout(()=>{$('chErr').textContent=''},5000);return false}}
 async function chTexto(){const ta=$('chTx');const t=ta.value.trim();if(!t)return;ta.value='';ta.style.height='auto';ta.dispatchEvent(new Event('input'));const ok=await chEnviar({txt:t.slice(0,4000)},t);if(!ok&&!ta.value){ta.value=t;ta.dispatchEvent(new Event('input'))}}
 async function chGravar(){if(CH.rec)return;if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){$('chErr').textContent='Este aparelho não grava áudio aqui. Digite a mensagem.';return}
@@ -6469,6 +6469,9 @@ async function chGravar(){if(CH.rec)return;if(!(navigator.mediaDevices&&navigato
   mr.start();$('chComp').hidden=true;$('chRec').hidden=false;const tt=$('chRecT');tt.textContent='0:00';R.iv=setInterval(()=>{const s=(Date.now()-R.t0)/1000;tt.textContent=chDur(s);if(s>=180)chPararRec(true)},250)}
 function chPararRec(ok){const R=CH.rec;if(!R)return;R.ok=ok;try{R.mr.stop()}catch(e){}}
 function chCom(id){showTab('chat');chAbrir(id)}
+function chUrl(u){const m=/[?&]chat=([0-9a-f-]{36})/i.exec(String(u||''));if(!m)return false;const id=m[1];const t0=Date.now();(async()=>{const pr=()=>{try{return !!(dbh&&myId&&PERF&&$('tabs')&&!$('tabs').hidden&&!$('tabChat').hidden)}catch(e){return false}};await new Promise(z=>setTimeout(z,300));while(Date.now()-t0<60000){if(pr())break;await new Promise(z=>setTimeout(z,400))}if(pr())chCom(id)})();return true}
+if(chUrl(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.cp==='abrir')chUrl(d.url)})}catch(e){}
 
 let fullOn=false;
 function initFull(){if(fullOn||!dbh)return;fullOn=true;initHist();initDoc();initAg();

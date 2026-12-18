@@ -132,6 +132,18 @@ export async function handler(ev) {
       if (mortos2.length) await sb('/rest/v1/rpc/cp_push_drop', tk, { p_ids: mortos2 }).catch(() => { });
       return out(200, { enviados: ok2, aparelhos: (ap.subs || []).length });
     }
+    if (b.chat) { // mensagem nova nas Conversas: avisa os aparelhos de quem recebe
+      const rc = await sb('/rest/v1/rpc/cp_push_chat', tk, { p_para: String(b.chat.para || '').slice(0, 64), p_msg: String(b.chat.msg || '').slice(0, 120) });
+      if (!rc.ok) return out(502, { erro: 'banco', status: rc.status });
+      const ac = await rc.json();
+      if (!ac || ac.erro) return out(200, { enviados: 0, motivo: (ac && ac.erro) || 'vazio' });
+      let ok3 = 0; const mortos3 = [];
+      await Promise.all((ac.subs || []).map(async s => {
+        try { const st = await enviar(s.sub, { titulo: ac.nome, corpo: ac.txt || 'Nova mensagem', url: './?chat=' + uid, tag: 'chat-' + uid }, amb); if (st >= 200 && st < 300) ok3++; else if (st === 404 || st === 410) mortos3.push(s.id) } catch (e) { }
+      }));
+      if (mortos3.length) await sb('/rest/v1/rpc/cp_push_drop', tk, { p_ids: mortos3 }).catch(() => { });
+      return out(200, { enviados: ok3, aparelhos: (ac.subs || []).length });
+    }
     const evento = b.evento === 'aprovada' ? 'aprovada' : b.evento === 'pendente' ? 'pendente' : null;
     if (!evento || !b.id) return out(400, { erro: 'parametros' });
     const r = await sb('/rest/v1/rpc/cp_push_alvos', tk, { p_id: String(b.id), p_evento: evento });
