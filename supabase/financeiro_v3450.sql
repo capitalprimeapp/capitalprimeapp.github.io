@@ -1,4 +1,4 @@
--- v3.41 · Financeiro: aportes de sócios e contas a pagar. SÓ TROCA AS DUAS FUNÇÕES DE ACESSO: não apaga nem altera dados. Pode rodar mais de uma vez.
+-- v3.45 · Financeiro: aportes de sócios, contas a pagar e notas para confirmar (o perfil Financeiro passa a ver e confirmar despesas; Gerente vê). SÓ TROCA AS DUAS FUNÇÕES DE ACESSO: não apaga nem altera dados. Pode rodar mais de uma vez.
 -- Igual à v3.6 (despesas) + as coleções 'aportes' e 'contas'.
 
 -- 1) quem LÊ (aportes e contas: quem tem acesso ao Financeiro — Advisor, Gerente/Diretor e Financeiro; corretor NÃO)
@@ -13,7 +13,7 @@ language sql stable security definer set search_path = public as $$
         when 'comm_people'  then public.cp_perfil() in ('dono','admin')
         when 'historia'     then public.cp_perfil() in ('dono','admin')
         when 'documentos'   then public.cp_perfil() in ('dono','admin')
-        when 'despesas'     then public.cp_perfil() in ('dono','admin') or public.cp_diretor()
+        when 'despesas'     then public.cp_perfil() in ('dono','admin','financeiro','gerente') or public.cp_diretor()
         when 'aportes'      then public.cp_perfil() in ('dono','admin','gerente','financeiro')
         when 'contas'       then public.cp_perfil() in ('dono','admin','gerente','financeiro')
         when 'agendamentos' then public.cp_perfil() in ('dono','admin','atendimento','gerente')
@@ -34,7 +34,7 @@ language sql stable security definer set search_path = public as $$
     when c = 'pagamento' then public.cp_is_owner()
                            or (p = 'pagamento/' || auth.uid()::text and public.cp_perfil() is not null)
     when c = 'push' then starts_with(p, 'push/' || auth.uid()::text || '-') and public.cp_perfil() is not null
-    when c = 'despesas' then public.cp_perfil() in ('dono','admin')
+    when c = 'despesas' then public.cp_perfil() in ('dono','admin','financeiro')
                            or (public.cp_diretor() and starts_with(p, 'despesas/' || auth.uid()::text || '-'))
     when c = 'aportes' then public.cp_perfil() in ('dono','admin','financeiro') or public.cp_diretor()
     when c = 'contas'  then public.cp_perfil() in ('dono','admin','financeiro') or public.cp_diretor()
