@@ -2119,6 +2119,34 @@ body.hv .fd .fd-v{filter:blur(8px);user-select:none}
 @media (max-width:700px){.fd-hr{width:100%}.fd-hr .fd-seg{flex:1 1 100%}.fd-add{width:100%}}
 .imul{flex-wrap:wrap}.imul .imb{display:flex;gap:8px;flex-wrap:wrap}.imul .imb button{min-height:36px}
 .simrows .r.g b,.simrows .r.g span{color:var(--ok)}
+
+/* agendamentos: calendário (v3.52) */
+.agbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 10px}.agbar .agseg{margin:0}.agbar .primary{min-height:42px;border-radius:999px;padding:0 18px}
+.agcal{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.agch{display:flex;align-items:center;gap:10px;margin-bottom:12px}.agct{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.agct b{font:600 19px 'Montserrat',var(--font)}.agct span{font-size:12px;color:var(--muted)}
+.agnv{min-width:42px;min-height:42px;border-radius:12px!important;font-size:20px!important;padding:0 10px!important}.agnv.agtd{font-size:13px!important}
+.agg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.agwd{font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;padding:2px 0}.agwd.we{color:var(--accent)}
+.agd{min-height:96px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:6px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:var(--surface)!important;text-align:left;font-weight:400;color:var(--fg)!important;box-shadow:none!important;min-width:0;overflow:hidden}
+.agd.out{border:0!important;background:transparent!important}
+.agd.we{background:color-mix(in srgb,var(--gold) 9%,var(--surface))!important;border-color:color-mix(in srgb,var(--gold) 30%,var(--line))!important}
+.agd:hover{border-color:var(--gold)!important}.agd.hj{outline:2px solid var(--accent);outline-offset:-2px}
+.agdt{display:flex;justify-content:space-between;align-items:center}.agdt b{font:600 13px 'Montserrat',var(--font)}.agn{font-size:10.5px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px}
+.agchip{font-size:11px;line-height:1.25;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 13%,transparent);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agmore{font-size:10.5px;color:var(--muted);padding-left:4px}
+.agleg{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:11.5px;color:var(--muted)}.agleg span{display:flex;align-items:center;gap:5px}.agleg i{width:9px;height:9px;border-radius:3px}
+.agov{position:fixed;inset:0;z-index:99990;background:rgba(20,16,10,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.agbx{background:var(--surface);color:var(--fg);width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;border-radius:18px;padding:18px 20px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:12px}
+.agbh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.agbh>div{display:flex;flex-direction:column;gap:2px}.agbh b{font:600 18px 'Montserrat',var(--font)}.agbh span{font-size:12.5px;color:var(--muted)}
+.agx{width:38px;height:38px;min-height:38px!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center}
+.agdl{display:flex;flex-direction:column;gap:6px}
+.agdi{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px!important;border-radius:12px!important;border:1px solid var(--line)!important;border-left:4px solid var(--c)!important;background:var(--surface)!important;color:var(--fg)!important;font-weight:400;box-shadow:none!important}
+.agdi>div{display:flex;flex-direction:column;gap:2px;min-width:0}.agdi b{font-size:14px}.agdi span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agdi em{font-style:normal;font-size:11px;font-weight:700;color:var(--c);flex:none}
+.agfg{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.agf{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;min-width:0}.agf.full{grid-column:1/-1}.agf input,.agf select{width:100%}
+.agdw{margin:-2px 0 0;font-size:12.5px;color:var(--accent);font-weight:600;min-height:1.2em}.agerr{margin:0;color:var(--err);font-size:12.5px;min-height:0}.agerr:empty{display:none}
+.agbt{display:flex;justify-content:space-between;gap:10px}.agbt .primary{flex:1}.agdel{color:var(--err)!important;border-color:color-mix(in srgb,var(--err) 40%,var(--line))!important}.agdel[hidden]{display:none}
+@media (max-width:700px){.agcal{padding:10px;border-radius:14px}.agg{gap:3px}.agd{min-height:58px;padding:4px!important;border-radius:9px!important}.agchip{display:none}.agmore{display:none}.agd.has::after{content:"";height:5px;border-radius:3px;background:var(--accent);margin-top:auto}
+  .agdt{flex-direction:column;align-items:flex-start;gap:2px}.agn{padding:0 5px;font-size:10px}.agfg{grid-template-columns:1fr}.agov{align-items:flex-end;padding:0}.agbx{max-width:none;border-radius:20px 20px 0 0;max-height:92vh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}.agbar .primary{flex:1}}
 @media print{.fd{display:none!important}}
 </style>
 <script>
@@ -5815,7 +5843,64 @@ async function agExport(n,lista){await needXlsx();if(typeof XLSX==='undefined'){
   for(const a of lista){const [y,mo,d]=String(a.data||'').split('-').map(Number);rows.push(['',a.nome,a.telefone||'',a.data?dmyS(a.data):'',a.horario||'',agValor(a),a.empreendimento||'',a.anunciante||'',String(a.situacao||'').toUpperCase(),a.motivo||''])}
   const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:2},{wch:24},{wch:18},{wch:12},{wch:9},{wch:60},{wch:18},{wch:14},{wch:14},{wch:46}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Agendamentos');
   try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const D=await claude.use('downloads');const name='Agendamentos '+n+'o plantao.xlsx';if(D)await D.save({filename:name,data:new Uint8Array(buf)});else{const u=URL.createObjectURL(new Blob([buf]));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}}catch(e){$('agMsg').textContent='Não consegui baixar a planilha agora.'}}
-function renderAg(){const L=$('agList');if(!L||!agOK())return;agCss();fillAgPl();if(!$('agAnu').value){const c={};AG.forEach(a=>{if(a.anunciante)c[a.anunciante]=(c[a.anunciante]||0)+1});const top=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];if(top)$('agAnu').value=top}L.textContent='';
+/* ===== Agendamentos: calendário e cadastro direto (v3.52) ===== */
+const AGC={mode:'lista',ym:''};try{const m=localStorage.getItem('cp_agmode');if(m==='cal'||m==='lista')AGC.mode=m}catch(e){}
+const MESES_C=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const agIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function agWkSat(iso){const [y,m,d]=iso.split('-').map(Number),dt=new Date(y,m-1,d),w=dt.getDay();if(w===0)dt.setDate(dt.getDate()-1);return agIso(dt)}
+function agPlFor(iso){if(!iso)return null;const k=agWkSat(iso);const hit=AG.find(a=>a.data&&agWkSat(a.data)===k&&+a.plantao);if(hit)return +hit.plantao;const nums=AG.map(a=>+a.plantao).filter(Boolean);return (nums.length?Math.max(...nums):0)+1}
+function agPer(pl,extra){const ds=[...AG.filter(a=>+a.plantao===pl).map(a=>a.data),...extra].filter(Boolean).sort();return ds.length?(ds[0]===ds[ds.length-1]?dmyS(ds[0]):ds[0].slice(8)+' a '+dmyS(ds[ds.length-1])):''}
+function agModeSet(m){AGC.mode=m;try{localStorage.setItem('cp_agmode',m)}catch(e){}renderAg()}
+function agCalBar(){let b=$('agBar');if(b)return b;b=elx('div','agbar');b.id='agBar';const sg=elx('div','lseg agseg');sg.setAttribute('role','group');sg.setAttribute('aria-label','Modo de ver');
+  for(const [k,l] of [['lista','Lista'],['cal','Calendário']]){const x=elx('button',null,l);x.type='button';x.dataset.k=k;x.addEventListener('click',()=>agModeSet(k));sg.appendChild(x)}
+  const nb=elx('button','primary','+ Novo agendamento');nb.type='button';nb.addEventListener('click',()=>agForm(null,''));b.append(sg,nb);$('agNew').before(b);const cal=elx('div','agcal');cal.id='agCal';$('agNew').before(cal);return b}
+function agCalRender(){const C=$('agCal');if(!C)return;C.textContent='';if(AGC.mode!=='cal'){C.hidden=true;return}C.hidden=false;
+  if(!AGC.ym){const t=new Date();AGC.ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}
+  const [Y,M]=AGC.ym.split('-').map(Number),first=new Date(Y,M-1,1),days=new Date(Y,M,0).getDate(),off=first.getDay(),today=agIso(new Date());
+  const hd=elx('div','agch');const pv=elx('button','agnv','‹');pv.type='button';pv.setAttribute('aria-label','Mês anterior');const nx=elx('button','agnv','›');nx.type='button';nx.setAttribute('aria-label','Próximo mês');
+  const go=k=>{const d=new Date(Y,M-1+k,1);AGC.ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');agCalRender()};pv.addEventListener('click',()=>go(-1));nx.addEventListener('click',()=>go(1));
+  const ms=AG.filter(a=>String(a.data||'').slice(0,7)===AGC.ym);const tt=elx('div','agct');tt.append(elx('b',null,MESES_C[M-1]+' '+Y),elx('span',null,ms.length?ms.length+' agendamento'+(ms.length===1?'':'s')+' no mês':'nenhum agendamento no mês'));
+  const hj=elx('button','agnv agtd','Hoje');hj.type='button';hj.addEventListener('click',()=>{AGC.ym='';agCalRender()});hd.append(pv,tt,nx,hj);C.appendChild(hd);
+  const g=elx('div','agg');['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach((d,i)=>g.appendChild(elx('div','agwd'+(i===0||i===6?' we':''),d)));
+  for(let i=0;i<off;i++)g.appendChild(elx('div','agd out'));
+  for(let d=1;d<=days;d++){const iso=AGC.ym+'-'+String(d).padStart(2,'0'),w=(off+d-1)%7,L=AG.filter(a=>a.data===iso).sort(agSort);
+    const c=elx('button','agd'+(w===0||w===6?' we':'')+(iso===today?' hj':'')+(L.length?' has':''));c.type='button';c.setAttribute('aria-label',d+' de '+MESES_C[M-1]+', '+WD[w]+(L.length?', '+L.length+' agendamento'+(L.length===1?'':'s'):', sem agendamentos'));
+    const top=elx('div','agdt');top.appendChild(elx('b',null,String(d)));if(L.length)top.appendChild(elx('span','agn',String(L.length)));c.appendChild(top);
+    L.slice(0,3).forEach(a=>{const ch=elx('span','agchip');ch.style.setProperty('--c',AG_COL[a.situacao]||'var(--accent)');ch.textContent=(a.horario?a.horario+' ':'')+a.nome;c.appendChild(ch)});
+    if(L.length>3)c.appendChild(elx('span','agmore','+'+(L.length-3)+' mais'));
+    c.addEventListener('click',()=>agDia(iso));g.appendChild(c)}
+  C.appendChild(g);const lg=elx('div','agleg');for(const s of AG_SIT){const i=elx('span');const b=elx('i');b.style.background=AG_COL[s];i.append(b,document.createTextNode(s));lg.appendChild(i)}C.appendChild(lg)}
+function agDia(iso){const L=AG.filter(a=>a.data===iso).sort(agSort),w=wdOf(iso);const ov=elx('div','agov');const bx=elx('div','agbx');bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');
+  const close=()=>{ov.remove();document.removeEventListener('keydown',kd,true)},kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd,true);ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  const h=elx('div','agbh');const t=elx('div');t.append(elx('b',null,dmyS(iso)),elx('span',null,WD[w].charAt(0).toUpperCase()+WD[w].slice(1)+(w===0||w===6?' · plantão '+agPlFor(iso)+'º':'')));const x=elx('button','agx','✕');x.type='button';x.setAttribute('aria-label','Fechar');x.addEventListener('click',close);h.append(t,x);bx.appendChild(h);
+  const ls=elx('div','agdl');if(!L.length)ls.appendChild(elx('p','hint','Nenhum agendamento neste dia ainda.'));
+  for(const a of L){const r=elx('button','agdi');r.type='button';r.style.setProperty('--c',AG_COL[a.situacao]||'var(--accent)');const l=elx('div');l.append(elx('b',null,(a.horario||'--:--')+' · '+a.nome),elx('span',null,[a.telefone,a.anunciante?'anunciou: '+a.anunciante:'',agValor(a)].filter(Boolean).join(' · ')));r.append(l,elx('em',null,a.situacao||'—'));r.addEventListener('click',()=>{close();agForm(a,iso)});ls.appendChild(r)}
+  const ad=elx('button','primary','+ Adicionar agendamento neste dia');ad.type='button';ad.addEventListener('click',()=>{close();agForm(null,iso)});bx.append(ls,ad);ov.appendChild(bx);document.body.appendChild(ov);ad.focus()}
+function agForm(a,iso){const ed=!!a;const ov=elx('div','agov');const bx=elx('form','agbx agfm');bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');bx.noValidate=true;
+  const close=()=>{ov.remove();document.removeEventListener('keydown',kd,true)},kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd,true);ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  const h=elx('div','agbh');const t=elx('div');t.append(elx('b',null,ed?'Editar agendamento':'Novo agendamento'),elx('span',null,'Mesmo formato dos agendamentos do grupo'));const x=elx('button','agx','✕');x.type='button';x.setAttribute('aria-label','Fechar');x.addEventListener('click',close);h.append(t,x);bx.appendChild(h);
+  const F={};const fld=(k,lab,type,val,o={})=>{const w=elx('label','agf'+(o.full?' full':''));w.appendChild(elx('span',null,lab));const i=document.createElement(o.sel?'select':'input');if(o.sel)o.sel.forEach(s=>{const op=document.createElement('option');op.value=s;op.textContent=s;i.appendChild(op)});else i.type=type||'text';if(o.ph)i.placeholder=o.ph;if(o.list)i.setAttribute('list',o.list);if(o.im)i.inputMode=o.im;i.value=val||'';i.autocomplete='off';w.appendChild(i);F[k]=i;return w};
+  const anus=[...new Set(AG.map(z=>z.anunciante).filter(Boolean))];let dl=$('agAnuL');if(!dl){dl=document.createElement('datalist');dl.id='agAnuL';document.body.appendChild(dl)}dl.textContent='';anus.forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o)});
+  const g=elx('div','agfg');const dTx=elx('p','agdw','');
+  g.append(fld('nome','Nome do cliente','text',a&&a.nome,{full:1,ph:'Ex.: Matheus Silva'}),fld('telefone','Telefone','tel',a&&a.telefone,{ph:'11 99999-9999 ou final 9320',im:'tel'}),fld('data','Dia','date',(a&&a.data)||iso),fld('horario','Horário','time',a&&a.horario),
+    fld('anunciante','Quem anunciou','text',(a&&a.anunciante)||$('agAnu').value||'',{list:'agAnuL'}),fld('consultor','Consultor(a) que vai atender','text',a&&a.consultor,{list:'lstVend'}),fld('interesse','Valor do anúncio / interesse','text',a&&a.interesse,{full:1,ph:'Ex.: 35 mil vista ou 15 mil de entrada (interesse em 2 mil m²)'}),
+    fld('empreendimento','Empreendimento','text',(a&&a.empreendimento)||$('agEmp').value||'Village Acapulco'),fld('situacao','Situação','',(a&&a.situacao)||'Agendado',{sel:AG_SIT}));
+  const dw=()=>{const v=F.data.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){dTx.textContent='';return}const w=wdOf(v),pl=ed&&a.data&&agWkSat(a.data)===agWkSat(v)?+a.plantao:agPlFor(v);dTx.textContent=WD[w].charAt(0).toUpperCase()+WD[w].slice(1)+(w===0||w===6?' · fim de semana':' · dia de semana')+' · entra no '+pl+'º plantão'};F.data.addEventListener('input',dw);F.data.addEventListener('change',dw);dw();
+  const er=elx('p','agerr','');er.setAttribute('role','alert');const row=elx('div','agbt');const del=elx('button','agdel','Remover');del.type='button';del.hidden=!ed;del.addEventListener('click',async()=>{close();await agRemove(a)});
+  const sv=elx('button','primary',ed?'Salvar alterações':'Salvar agendamento');sv.type='submit';row.append(del,sv);bx.append(g,dTx,er,row);
+  bx.addEventListener('submit',async e=>{e.preventDefault();const r={};for(const k in F)r[k]=F[k].value.trim();
+    if(!r.nome){er.textContent='Informe o nome do cliente.';F.nome.focus();return}if(!/^\d{4}-\d{2}-\d{2}$/.test(r.data)){er.textContent='Escolha o dia.';F.data.focus();return}
+    sv.disabled=true;er.textContent='';try{const pl=ed&&a.data&&agWkSat(a.data)===agWkSat(r.data)?+a.plantao:agPlFor(r.data);
+      const nw={plantao:pl,data:r.data,diaSemana:WD[wdOf(r.data)],horario:r.horario,nome:r.nome.replace(/\s+/g,' ').replace(/(^|\s)\S/g,s=>s.toUpperCase()),telefone:r.telefone,empreendimento:r.empreendimento||'Village Acapulco',anunciante:r.anunciante,interesse:r.interesse,situacao:r.situacao||'Agendado'};if(r.consultor)nw.consultor=r.consultor;
+      let id;if(ed){id=a.id;const {id:_x,...rest}=a;const per=agPer(pl,[r.data]);nw.periodo=per;if(ed&&a.data&&a.data!==r.data){const era=dmyS(a.data)+(a.horario?' '+a.horario:'');nw.remarcadoDe=era;nw.remarcacoes=(+a.remarcacoes||0)+1}await dbh.collection('agendamentos').doc(id).set({...rest,...nw})}
+      else{const slug=noAcc(nw.nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cliente';id=`${pl}pl-${slug}-${r.data.slice(8)+'-'+r.data.slice(5,7)}-${(r.horario||'').replace(':','')||'sh'}`;nw.periodo=agPer(pl,[r.data]);nw.criadoPor=effName()||'';nw.origem='sistema';
+        if(AG.some(z=>z.id===id)){er.textContent='Já existe um agendamento desse cliente nesse dia e horário.';sv.disabled=false;return}await dbh.collection('agendamentos').doc(id).set(nw)}
+      for(const z of AG.filter(q=>+q.plantao===pl&&q.id!==id&&q.periodo!==nw.periodo)){const {id:i2,...r2}=z;await dbh.collection('agendamentos').doc(i2).set({...r2,periodo:nw.periodo})}
+      close();AGC.ym=r.data.slice(0,7);$('agMsg').textContent=(ed?'Agendamento atualizado: ':'Agendamento salvo: ')+nw.nome+' em '+dmyS(r.data)+(r.horario?' às '+r.horario:'')+' ('+pl+'º plantão).'}
+    catch(err){er.textContent='Não consegui salvar agora. Confira a internet e tente de novo.';sv.disabled=false}});
+  ov.appendChild(bx);document.body.appendChild(ov);setTimeout(()=>F.nome.focus(),30)}
+
+function renderAg(){const L=$('agList');if(!L||!agOK())return;agCss();fillAgPl();try{agCalBar();document.querySelectorAll('#agBar .agseg button').forEach(b=>{const on=b.dataset.k===AGC.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});agCalRender();L.hidden=AGC.mode==='cal'}catch(e){console.error(e)}if(!$('agAnu').value){const c={};AG.forEach(a=>{if(a.anunciante)c[a.anunciante]=(c[a.anunciante]||0)+1});const top=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];if(top)$('agAnu').value=top}L.textContent='';
   const nums=[...new Set(AG.map(a=>+a.plantao).filter(Boolean))].sort((a,b)=>b-a);
   const tot=AG.length,comp=AG.filter(a=>a.situacao==='Comprou').length,ag=AG.filter(a=>a.situacao==='Agendado').length,foi=AG.filter(agFoi).length,nf2=AG.filter(a=>a.situacao==='Não foi').length;
   $('agStat').textContent=tot?`${tot} agendamento${tot===1?'':'s'} em ${nums.length} plant${nums.length===1?'ão':'ões'} · ${foi} foram à visita${nf2?' · '+nf2+' não '+(nf2===1?'foi':'foram'):''} · ${comp} compra${comp===1?'':'s'}${foi?' ('+Math.round(comp/foi*100)+'% de quem foi)':''}${ag?' · '+ag+' ainda agendado'+(ag===1?'':'s'):''}`:'Nenhum agendamento ainda.';
@@ -6037,7 +6122,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.51.0 (20/12/2026)';
+const APP_VER='3.52.0 (20/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
