@@ -2117,6 +2117,7 @@ body.hv .fd .fd-v{filter:blur(8px);user-select:none}
 .fd-hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fd-add{min-height:44px;padding:0 18px!important;border-radius:999px!important;white-space:nowrap}
 @keyframes fdPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}#finRecCard.fd-pulse{animation:fdPulse 1s ease-out 2}
 @media (max-width:700px){.fd-hr{width:100%}.fd-hr .fd-seg{flex:1 1 100%}.fd-add{width:100%}}
+.imul{flex-wrap:wrap}.imul .imb{display:flex;gap:8px;flex-wrap:wrap}.imul .imb button{min-height:36px}
 @media print{.fd{display:none!important}}
 </style>
 <script>
@@ -2630,7 +2631,7 @@ const SCHEMA={
   ['rg','RG','w2'],['cpf','CPF','w2',{ph:'000.000.000-00'}],['telefone','Telefone com DDD','w2',{ph:'11 99999-9999'}],['email','E-mail','w6'],
   ['cep','CEP','w2',{ph:'00000-000'}],['rua','Rua e número','w4',{ph:'Rua das Flores, 100'}],['bairro','Bairro','w2'],['cidade','Cidade','w2'],['estado','Estado','w2',{v:'São Paulo'}]],
  fConj:[['cTrat','Cônjuge é','w2',{sel:['Esposa','Esposo']}],['cNome','Nome completo','w4'],['cNac','Nacionalidade','w2',{ph:'brasileira'}],['cCpf','CPF','w2'],['cRg','RG <small>(opcional)</small>','w2']],
- fUnid:[['unidade','Unidade nº','w2'],['metragem','Metragem (m²)','w2',{ph:'1000'}],['local','Localização','w2',{sel:[['dentro','Dentro do loteamento'],['frente','Frente à Municipal']]}]],
+ fUnid:[['unidade','Unidade nº','w2'],['metragem','Metragem (m²)','w2',{ph:'1000'}],['local','Localização','w2',{sel:[['dentro','Dentro do loteamento'],['frente','Frente à Municipal']]}],['unidadesExtra','Outras unidades na mesma compra <small>(se o cliente levar mais de uma)</small>','w6',{ph:'ex.: 12, 15 — deixe vazio se for uma só'}]],
  fPag:[['forma','Forma de pagamento','w6',{sel:[['parcelado','Entrada + parcelas (com acréscimo por ano)'],['avista_parcelado','À vista parcelado (entrada mínima + até 15x sem juros)'],['avista','À vista'],['entrada_parcelada','Entrada parcelada (entrada em até 5x)']]}],
   ['preco','Preço total (R$)','w2',{v:'55.000,00',m:1}],['avDescP','Desconto à vista (%)','w2',{ph:'0'}],['avDescV','Desconto à vista (R$)','w2',{m:1,ph:'0,00'}],['emol','Taxa de emolumentos (R$)','w2',{v:'300,00',m:1}],['taxaAss','Taxa do assinante da área (R$)','w2',{v:'1.000,00',m:1}],['entrada','Entrada (R$)','w2',{v:'15.000,00',m:1}],
   ['entN','Nº de parcelas da entrada','w2',{n:1}],['entV','Valor da parcela da entrada (R$)','w2',{m:1}],['entPrim','Vencimento da 1ª parcela da entrada','w2',{date:1}],
@@ -2657,6 +2658,13 @@ const g=id=>$(id).value;
 function autoMet(force){const a=plantaOf(g('unidade'));if(a==null)return;if(force||true){$('metragem').value=num2(a);$('metragem').classList.add('ai');$('metragem').addEventListener('input',()=>$('metragem').classList.remove('ai'),{once:true})}}
 $('unidade').addEventListener('input',()=>{autoMet();const m=/^\s*(\d{1,3})\s*$/.exec(g('unidade'));if(m&&plantaOf(g('unidade'))!=null)$('local').value=FRENTE_UN.includes(+m[1])?'frente':'dentro';precoLock=false;applyUnitPricing();calcHint()});
 $('local').addEventListener('change',()=>{precoLock=false;applyUnitPricing();calcHint()});
+{const w=document.createElement('div');w.id='w_infraMulti';w.className='f w6';w.hidden=true;w.innerHTML='<div class="calc imul"><span id="imTxt"></span><span class="imb"><button type="button" id="imUma">Uma infra só</button><button type="button" id="imCada">Uma por unidade</button></span></div>';$('fInfra').appendChild(w)}
+function infraMulti(){const k=unitsOf({unidade:g('unidade'),unidadesExtra:g('unidadesExtra')}).length,w=$('w_infraMulti');if(!w)return;w.hidden=k<2;if(k<2)return;const v=parseMoney(g('infra')),full=k*INFRA_UN;
+  $('imTxt').textContent=`${k} unidades na mesma compra. Infraestrutura cheia: ${k} × ${money(INFRA_UN)} = ${money(full)}. Você pode cobrar uma só, uma por unidade ou digitar o valor negociado no custo total.`+(!isNaN(v)&&v<full-0.005?` Economia para o cliente: ${money(full-v)}.`:'')}
+const imSet=v=>{$('infra').value=num2(v);$('infra').dispatchEvent(new Event('input',{bubbles:true}));infraMulti()};
+$('imUma').addEventListener('click',()=>imSet(INFRA_UN));$('imCada').addEventListener('click',()=>imSet(unitsOf({unidade:g('unidade'),unidadesExtra:g('unidadesExtra')}).length*INFRA_UN));
+$('infra').addEventListener('input',infraMulti);
+$('unidadesExtra').addEventListener('input',()=>{precoLock=false;applyUnitPricing();calcHint();infraMulti()});$('unidade').addEventListener('input',infraMulti);
 const NORM={nome:titleCase,cNome:titleCase,rua:titleCase,bairro:titleCase,cidade:titleCase,estado:titleCase,nacionalidade:s=>s.trim().toLowerCase(),cNac:s=>s.trim().toLowerCase(),
   estadoCivil:s=>cap1(s.trim().toLowerCase()),profissao:s=>cap1(s.trim().toLowerCase()),cpf:fmtCPF,cCpf:fmtCPF,cep:fmtCEP,telefone:fmtTel,email:s=>s.trim().toLowerCase()};
 for(const [id,fn] of Object.entries(NORM)){$(id).addEventListener('blur',()=>{$(id).value=fn(g(id))})}
@@ -2728,13 +2736,21 @@ function catFor(u,loc){const a=plantaOf(u);const l=loc==='frente'?'frente':'dent
   if(a==null)return {base:PRICE_BASE,ent:MIN_ENT,known:false,tier:1000,loc:l,label:'categoria padrão (unidade fora da planta)'};
   const t=tierOf(a),c=CATS[t],e=c[l];if(!e)return {base:c.dentro[0],ent:c.dentro[1],known:false,tier:t,loc:'dentro',label:`não há preço de frente para ${t} m² na tabela; usando dentro do loteamento`};
   return {base:e[0],ent:e[1],known:true,tier:t,loc:l,label:`${t.toLocaleString('pt-BR')} m² · ${l==='frente'?'frente à Municipal':'dentro do loteamento'}`}}
-const curCat=()=>catFor(g('unidade'),g('local'));
-const priceRule=n=>curCat().base+PRICE_STEP*Math.ceil(n/12);
-const priceFor=(d,n)=>catFor(d.unidade,d.local).base+PRICE_STEP*Math.ceil(n/12);
+const unidsStr=s=>String(s||'').split(/[^0-9]+/).filter(x=>/^\d{1,3}$/.test(x)).map(x=>String(parseInt(x,10)));
+const unitsOf=r=>{const a=[];const p=String(r&&r.unidade||'').trim();if(p)a.push(/^\d+$/.test(p)?String(parseInt(p,10)):p);for(const u of unidsStr(r&&r.unidadesExtra))if(!a.includes(u))a.push(u);return a};
+const unitsLabel=r=>{const a=unitsOf(r);return a.length<=1?(a[0]||'—'):a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
+const unitHas=(r,n)=>unitsOf(r).includes(String(n));
+const INFRA_UN=15000;
+function catMulti(u,loc,extra){const c=catFor(u,loc),ex=unidsStr(extra).filter(x=>x!==String(parseInt(u,10)));if(!ex.length)return c;
+  const cs=[c,...ex.map(x=>catFor(x,FRENTE_UN.includes(+x)?'frente':'dentro'))],sm=k=>cs.reduce((a,x)=>a+x[k],0);
+  return {base:sm('base'),ent:sm('ent'),avEnt:cs.reduce((a,x)=>a+avEntFor(x),0),known:cs.every(x=>x.known),tier:c.tier,loc:c.loc,k:cs.length,label:`${cs.length} unidades somadas (${cs.map(x=>x.tier.toLocaleString('pt-BR')+' m²').join(' + ')})`}}
+const curCat=()=>catMulti(g('unidade'),g('local'),g('unidadesExtra'));
+const priceRule=n=>{const c=curCat();return c.base+PRICE_STEP*Math.ceil(n/12)*(c.k||1)};
+const priceFor=(d,n)=>{const c=catMulti(d.unidade,d.local,d.unidadesExtra);return c.base+PRICE_STEP*Math.ceil(n/12)*(c.k||1)};
 const AV_PCT=0.5,ENT_MAX_N=5;
 const AV_FIXO={35000:20000}; /* lotes de R$ 35 mil à vista: entrada mínima fixa de R$ 20 mil; os demais, 50% */
-const avEntFor=c=>AV_FIXO[c.base]||Math.round(c.base*AV_PCT*100)/100;
-const avRegra=c=>AV_FIXO[c.base]?`entrada de ${money(AV_FIXO[c.base]).replace(',00','')} ou mais`:'entrada de 50% ou mais';
+const avEntFor=c=>c.avEnt!=null?c.avEnt:(AV_FIXO[c.base]||Math.round(c.base*AV_PCT*100)/100);
+const avRegra=c=>c.k?`entrada mínima somada das ${c.k} unidades (${money(c.avEnt)})`:AV_FIXO[c.base]?`entrada de ${money(AV_FIXO[c.base]).replace(',00','')} ou mais`:'entrada de 50% ou mais';
 function applyUnitPricing(){if(precoLock)return;const f=g('forma'),c=curCat(),n=parseInt(g('parcelas'),10);
   if(f==='avista'){avApply('x');return}
   if(f!=='parcelado'&&f!=='avista_parcelado'&&f!=='entrada_parcelada')return;
@@ -2748,7 +2764,7 @@ function calcHint(){const w=$('w_calc'),f=g('forma'),n=parseInt(g('parcelas'),10
   if(n>mx){$('calcTxt').textContent=`O prazo máximo desta forma de pagamento é de ${mx} parcelas.`;$('calcBtn').hidden=true;return}
   const c=curCat(),price=f==='avista_parcelado'?c.base:priceRule(n),minE=f==='avista_parcelado'?avEntFor(c):c.ent;let t=`Tabela: ${c.label}. `;
   if(f==='avista_parcelado')t+=`À vista parcelado, sem juros: preço ${money(price)}, ${avRegra(c)} (mínimo ${money(minE)}) e saldo em até ${AV_MAX}x.`;
-  else{const anos=Math.ceil(n/12);t+=`${n}x = ${anos} ${anos===1?'ano':'anos'} → preço ${money(price)} (${money(c.base)} + ${anos} × ${money(PRICE_STEP)}); entrada da tabela ${money(c.ent)}.`}
+  else{const anos=Math.ceil(n/12);t+=`${n}x = ${anos} ${anos===1?'ano':'anos'} → preço ${money(price)} (${money(c.base)} + ${anos} × ${money(PRICE_STEP)}${c.k?` × ${c.k} unidades`:''}); entrada da tabela ${money(c.ent)}.`}
   const ee=isNaN(e)?minE:e;
   if(price-ee>0){const p=Math.round((price-ee)/n*100)/100;t+=` Com entrada de ${money(ee)}: ${n} × ${money(p)}.`;if(ee<minE)t+=` Atenção: a entrada está abaixo de ${money(minE)}.`}
   $('calcTxt').textContent=t;$('calcBtn').hidden=false}
@@ -2806,9 +2822,9 @@ function validate(d,dom=true){const E=[],W=[],O=[];if(dom)document.querySelector
       else if(Math.abs(dif)>0.01*d.parcN+1e-9){E.push(`Pagamento não fecha: ${d.parcN} × ${money(d.vparcN)} = ${money(d.parcN*d.vparcN)}, mas o saldo é ${money(d.saldoN)} (preço ${money(d.precoN)} − entrada ${money(d.entradaN)}).`);bad('parcelas');bad('vparc')}
       else{O.push(f==='entrada_parcelada'?`Saldo fecha: ${money(d.saldoN)} = ${d.parcN} × ${money(d.vparcN)}.`:`Pagamento fecha: ${money(d.entradaN)} de entrada + ${d.parcN} × ${money(d.vparcN)} = ${money(d.precoN)}.`);
         if(dif!==0)W.push(`Diferença de ${money(Math.abs(dif))} por arredondamento (${d.parcN} × ${money(d.vparcN)} = ${money(d.parcN*d.vparcN)}, saldo ${money(d.saldoN)}). A última parcela pode ser ajustada na cobrança.`)}
-      {const cc=catFor(d.unidade,d.local),exp=f==='avista_parcelado'?cc.base:priceFor(d,d.parcN),df=Math.round((d.precoN-exp)*100)/100;
+      {const cc=catMulti(d.unidade,d.local,d.unidadesExtra),exp=f==='avista_parcelado'?cc.base:priceFor(d,d.parcN),df=Math.round((d.precoN-exp)*100)/100;
         if(Math.abs(df)>0.005)O.push(`Preço negociado: ${money(d.precoN)} (tabela ${money(exp)}, ${df<0?'desconto':'acréscimo'} de ${money(Math.abs(df))}).`);
-        if(f==='avista_parcelado'){const ae=avEntFor({base:Math.min(d.precoN,cc.base)});if(d.entradaN<ae-0.005)W.push(`A entrada de ${money(d.entradaN)} está abaixo do mínimo (${money(ae)}); para parcelar sem juros a ${avRegra(cc)}.`)}
+        if(f==='avista_parcelado'){const ae=cc.k?cc.avEnt:avEntFor({base:Math.min(d.precoN,cc.base)});if(d.entradaN<ae-0.005)W.push(`A entrada de ${money(d.entradaN)} está abaixo do mínimo (${money(ae)}); para parcelar sem juros a ${avRegra(cc)}.`)}
         else if(d.precoN>=exp-0.005&&d.entradaN<cc.ent)W.push(`A entrada de ${money(d.entradaN)} está abaixo da entrada da tabela (${money(cc.ent)}) para ${cc.label}.`)}
       if(f==='entrada_parcelada'){if(d.entNN>ENT_MAX_N){E.push(`A entrada pode ser parcelada em no máximo ${ENT_MAX_N}x (informado: ${d.entNN}x).`);bad('entN')}
         const de=Math.round((d.entNN*d.entVN-d.entradaN)*100)/100;
@@ -2831,10 +2847,12 @@ function validate(d,dom=true){const E=[],W=[],O=[];if(dom)document.querySelector
   if(/casad|uni[aã]o/i.test(d.estadoCivil)&&!d.temConjuge)W.push('Estado civil indica casamento/união, mas o cônjuge não está incluído.');
   if(d.temConjuge&&/solteir|divorci|vi[uú]v/i.test(d.estadoCivil))W.push('Há cônjuge incluído, mas o estado civil informado é '+d.estadoCivil+'.');
   if(f==='avista'||f==='entrada_parcelada')W.push('Esta forma de pagamento usa texto novo na Cláusula Terceira. As Cláusulas Quinta, Sexta e Sétima continuam com a redação do modelo (falam de saldo e parcelas). Peça a revisão jurídica antes de usar.');
-  if(d.unidade){const ou=RECS.filter(r=>r.id!==d._id&&normU(r.unidade)===normU(d.unidade)&&r.status!=='Cancelado');
+  for(const un of unitsOf(d)){const ou=RECS.filter(r=>r.id!==d._id&&unitsOf(r).includes(un)&&r.status!=='Cancelado');
     const firm=ou.find(r=>r.status==='Gerado'||r.status==='Assinado');
-    if(firm){E.push(`A unidade ${d.unidade} já tem contrato ${firm.status.toLowerCase()} para ${firm.nome||'outro cliente'}. Abra o registro dele na aba Contratos ou marque-o como Cancelado antes de continuar.`);bad('unidade')}
-    else if(ou.length)W.push(`Há um rascunho para a unidade ${d.unidade} em nome de ${ou[0].nome||'outro cliente'}.`)}
+    if(firm){E.push(`A unidade ${un} já tem contrato ${firm.status.toLowerCase()} para ${firm.nome||'outro cliente'}. Abra o registro dele na aba Contratos ou marque-o como Cancelado antes de continuar.`);bad(un===unitsOf(d)[0]?'unidade':'unidadesExtra')}
+    else if(ou.length)W.push(`Há um rascunho para a unidade ${un} em nome de ${ou[0].nome||'outro cliente'}.`)}
+  {const ex=unidsStr(d.unidadesExtra);for(const u of ex)if(plantaOf(u)==null)W.push(`A unidade ${u} (outras unidades) não consta na planta (1 a 100).`);
+   const k=unitsOf(d).length;if(k>1&&!isNaN(d.infraNum)&&d.infraNum<k*INFRA_UN-0.005)O.push(`Infraestrutura negociada para ${k} unidades: ${money(d.infraNum)} (seriam ${money(k*INFRA_UN)}, economia de ${money(k*INFRA_UN-d.infraNum)} para o cliente).`)}
   return {E,W,O}}
 
 /* ===== conteúdo do contrato ===== */
@@ -2851,7 +2869,9 @@ function blocks(d){const out=[];const S=i=>STATIC[i];const stat=i=>({al:S(i).al,
   for(let i=1;i<=64;i++){
     if(i===2)out.push({al:'J',size:12,runs:[B('CESSIONÁRIO(A):'),N(' '),B(d.nome),N(`, ${d.nacionalidade}, ${d.estadoCivil}, ${d.profissao}, portador(a) do `),B(`RG nº ${d.rg}`),N(' e inscrito(a) no '),B(`CPF/MF sob o nº ${d.cpf}`),N(`, residente e domiciliado(a) na ${enderecoStr(d)}, `),B(`Telefone: ${d.telefone} `),N('e melhor contato por '),B(`E-mail: ${d.email}`)]});
     else if(i===3){if(d.temConjuge)out.push({al:'J',size:12,runs:[B(`DADOS DO(A) CÔNJUGE: ${d.cNome}, `),N(d.cNac),B(', '),N(d.cTrat==='Esposo'?'inscrito no ':'inscrita no '),B(`CPF sob o nº ${d.cCpf}${d.cRg?` e RG nº ${d.cRg} `:' '}`)]})}
-    else if(i===10)out.push({al:'J',size:12,runs:[N(tail(10,0)),B(`nº ${d.unidade}`),N(tail(10,2)),B(`Metragem: ${num2(d.metN)} m²`),N(tail(10,4))]});
+    else if(i===10){const us=unitsOf(d);if(us.length<2)out.push({al:'J',size:12,runs:[N(tail(10,0)),B(`nº ${d.unidade}`),N(tail(10,2)),B(`Metragem: ${num2(d.metN)} m²`),N(tail(10,4))]});
+      else{const ar=us.map((u,j)=>j===0&&!isNaN(d.metN)?d.metN:(plantaOf(u)||0)),tot=ar.reduce((a,x)=>a+x,0),ls=us.map((u,j)=>`nº ${u} (${num2(ar[j])} m²)`);
+        out.push({al:'J',size:12,runs:[N(tail(10,0).replace(/à Unidade\s*$/,'às Unidades ')),B(ls.slice(0,-1).join(', ')+' e '+ls[ls.length-1]),N(', com área total aproximada de '),B(`Metragem: ${num2(tot)} m²`),N(tail(10,4))]})}}
     else if(i===15)out.push({al:'J',size:12,runs:[N(tail(15,0)),B(money(d.precoN)),N(tail(15,2))]});
     else if(i===16)out.push({al:'J',size:12,runs:[B(tail(16,0)),N(tail(16,1)),B(money(d.emolN)),N(` (${moneyWords(d.emolN)})`+tail(16,3).replace(/^ \(trezentos reais\)/,''))]});
     else if(i===17){if(d.forma==='avista')out.push({al:'J',size:12,runs:[B('II – Pagamento à vista:'),N(` O preço total de ${money(d.precoN)} será pago em parcela única, à vista, na data de `),B(dmy(d.dataPag)),N(', por meio de transferência bancária ou outro meio idôneo, não havendo saldo remanescente a ser parcelado.')]});
@@ -2859,7 +2879,7 @@ function blocks(d){const out=[];const S=i=>STATIC[i];const stat=i=>({al:S(i).al,
       else out.push({al:'J',size:12,runs:[B(tail(17,0)),N(` A importância de ${money(d.entradaN)}, que deverá ser paga no ato da assinatura deste instrumento, por meio de transferência bancária ou outro meio idôneo.`)]})}
     else if(i===18){if(d.forma!=='avista')out.push({al:'J',size:12,runs:[B(tail(18,0)),N(` O saldo remanescente, no valor de ${money(d.saldoN)} será pago de forma parcelada em ${d.parcN} prestações mensais e sucessivas, no valor fixo de ${money(d.vparcN)} cada uma, vencendo-se a primeira prestação em `),B(dmy(d.primeira)),N(' e as demais nos meses subsequentes, na mesma data de vencimento.')]})}
     else if(i===19&&d.forma==='avista')out.push({al:'J',size:12,runs:[B('III – Dados e forma de pagamento:'),...S(19).runs.slice(1).map(r=>[r[0],r[1]])]});
-    else if(i===26)out.push({al:'J',size:12,runs:[B(tail(26,0)),N(` O custo total de infraestrutura atribuído à unidade é fixado no valor de ${money(d.infraNum)} (${moneyWords(d.infraNum)}), ${d.infraAvista?`o qual poderá ser quitado à vista, em parcela única, com desconto de ${String(d.infraDescN).replace('.',',')}% (${intWords(Math.round(d.infraDescN),false)} por cento), perfazendo o valor de ${money(d.infraAvN)} (${moneyWords(d.infraAvN)}), a ser pago pelo(a) CESSIONÁRIO(A) na data da assinatura deste instrumento.`:`o qual será pago pelo(a) CESSIONÁRIO(A) em ${d.infraNN} (${intWords(d.infraNN,true)}) parcelas mensais, iguais e sucessivas, no valor de ${money(d.infraVN)} (${moneyWords(d.infraVN)}) cada.`}`)]});
+    else if(i===26)out.push({al:'J',size:12,runs:[B(tail(26,0)),N(` O custo total de infraestrutura atribuído ${unitsOf(d).length>1?`ao conjunto das ${unitsOf(d).length} unidades objeto deste instrumento`:'à unidade'} é fixado no valor de ${money(d.infraNum)} (${moneyWords(d.infraNum)}), ${d.infraAvista?`o qual poderá ser quitado à vista, em parcela única, com desconto de ${String(d.infraDescN).replace('.',',')}% (${intWords(Math.round(d.infraDescN),false)} por cento), perfazendo o valor de ${money(d.infraAvN)} (${moneyWords(d.infraAvN)}), a ser pago pelo(a) CESSIONÁRIO(A) na data da assinatura deste instrumento.`:`o qual será pago pelo(a) CESSIONÁRIO(A) em ${d.infraNN} (${intWords(d.infraNN,true)}) parcelas mensais, iguais e sucessivas, no valor de ${money(d.infraVN)} (${moneyWords(d.infraVN)}) cada.`}`)]});
     else if(i===20){out.push({...stat(20),keep:true,qr:true});out.push({al:'J',size:12,keep:true,runs:[N(`Banco: ${CONTA.banco}`)]})}
     else if(i===21)out.push({al:'J',size:12,keep:true,runs:[N(`Agência: ${CONTA.ag}`)]});
     else if(i===22)out.push({al:'J',size:12,keep:true,runs:[N(`Conta corrente: ${CONTA.cc}`)]});
@@ -2958,7 +2978,7 @@ function showMsgs(el,v){el.innerHTML='';const add=(c,t)=>{const li=document.crea
   v.E.forEach(t=>add('e',t));v.W.forEach(t=>add('w',t));v.O.forEach(t=>add('o',t))}
 function summaryRows(d){const f=d.forma;const rows=[['Cessionário(a)',`${d.nome} — ${d.nacionalidade}, ${d.estadoCivil}, ${d.profissao}`],['RG / CPF',`${d.rg} / ${d.cpf}`],['Endereço',enderecoStr(d)],['Contato',`${d.telefone} · ${d.email}`]];
   if(d.temConjuge)rows.push(['Cônjuge',`${d.cNome} (${d.cNac}) — CPF ${d.cCpf}${d.cRg?`, RG ${d.cRg}`:''}`]);
-  rows.push(['Unidade',`nº ${d.unidade} — ${num2(d.metN)} m²`],['Forma de pagamento',FORMA_LABEL[f]||f]);
+  rows.push(unitsOf(d).length>1?['Unidades',`nºs ${unitsLabel(d)} — ${unitsOf(d).length} unidades na mesma compra`]:['Unidade',`nº ${d.unidade} — ${num2(d.metN)} m²`],['Forma de pagamento',FORMA_LABEL[f]||f]);
   if(f==='avista'){rows.push(['Pagamento',`${money(d.precoN)} à vista em ${dmy(d.dataPag)}`]);{const dv=parseMoney(d.avDescV);if(!isNaN(dv)&&dv>0)rows.push(['Desconto à vista',`${money(dv)}${d.avDescP?' ('+d.avDescP+'%)':''} sobre a tabela de ${money(round2(d.precoN+dv))}`])}}
   else if(f==='entrada_parcelada')rows.push(['Preço total',money(d.precoN)],['Entrada',`${money(d.entradaN)} em ${d.entNN} × ${money(d.entVN)} (1ª em ${dmy(d.entPrim)})`],['Saldo',`${money(d.saldoN)} em ${d.parcN} × ${money(d.vparcN)} (1ª em ${dmy(d.primeira)})`]);
   else rows.push(['Preço total',`${money(d.precoN)} (entrada ${money(d.entradaN)} + ${d.parcN} × ${money(d.vparcN)})`],['1ª parcela',dmy(d.primeira)]);
@@ -2979,7 +2999,7 @@ $('form').addEventListener('submit',ev=>{ev.preventDefault();
   $('btnPdf').disabled=false;step(2);$('panel').scrollIntoView({behavior:'smooth',block:'start'})});
 $('btnBack').addEventListener('click',()=>{step(1);document.getElementById('form').scrollIntoView({behavior:'smooth',block:'start'})});
 $('btnPdf').addEventListener('click',async()=>{if(!current)return;const {d,pages}=current;const blob=buildPDF(pages);
-  const name=`Contrato Village Acapulco - Unidade nº ${d.unidade} - ${d.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'');const done=$('done');done.hidden=false;
+  const name=`Contrato Village Acapulco - ${unitsOf(d).length>1?'Unidades nº '+unitsOf(d).join(', '):'Unidade nº '+d.unidade} - ${d.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'');const done=$('done');done.hidden=false;
   try{const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:name,data:blob});step(3);const ok=await persist(d,'Gerado');if(ok&&editingId&&!isCorr())notifyVenda(editingId,'pendente');done.textContent=`PDF gerado com ${pages.length} páginas: ${name}`+(dbh?(ok?' Registrado no histórico.':' Não consegui registrar no histórico'+(PERR?' ('+PERR+')':'')+'. Toque em "Confirmar e baixar PDF" de novo para tentar outra vez.'):'')}
   catch(e){done.textContent=(e&&e.code==='declined')?'Download cancelado. Clique em baixar de novo quando quiser.':'Não foi possível salvar o arquivo agora. Tente de novo ou abra o sistema direto no navegador.'}});
 
@@ -2987,7 +3007,7 @@ $('btnPdf').addEventListener('click',async()=>{if(!current)return;const {d,pages
 const AI_KEYS={nome:'nome',nacionalidade:'nacionalidade',estadoCivil:'estadoCivil',profissao:'profissao',rg:'rg',cpf:'cpf',telefone:'telefone',email:'email',rua:'rua',bairro:'bairro',cidade:'cidade',estado:'estado',cep:'cep',
   cTrat:'conjugeTratamento',cNome:'conjugeNome',cNac:'conjugeNacionalidade',cCpf:'conjugeCpf',cRg:'conjugeRg',unidade:'unidade',forma:'formaPagamento',entN:'entradaNumeroParcelas',entV:'entradaValorParcela',entPrim:'entradaPrimeiroVencimento',dataPag:'dataPagamentoAvista',metragem:'metragem',preco:'precoTotal',emol:'emolumentos',entrada:'entrada',
   parcelas:'numeroParcelas',vparc:'valorParcela',primeira:'primeiraParcela',infra:'infraTotal',infraN:'infraParcelas',infraV:'infraValorParcela',infraCar:'infraCarenciaDias',dataAss:'dataAssinatura'};
-function clearClient(){precoLock=false;for(const id of ['nome','nacionalidade','estadoCivil','profissao','rg','cpf','telefone','email','rua','bairro','cidade','cep','cNome','cNac','cCpf','cRg','unidade','metragem','dataAss'])$(id).value='';
+function clearClient(){precoLock=false;for(const id of ['nome','nacionalidade','estadoCivil','profissao','rg','cpf','telefone','email','rua','bairro','cidade','cep','cNome','cNac','cCpf','cRg','unidade','unidadesExtra','metragem','dataAss'])$(id).value='';try{infraMulti()}catch(e){}
   $('estado').value='São Paulo';$('forma').value='parcelado';for(const k of ['entN','entV','entPrim','dataPag'])$(k).value='';setEditing(null);$('temConjuge').checked=false;$('cTrat').value='Esposa';
   const D={preco:'55.000,00',emol:'300,00',entrada:'15.000,00',parcelas:'48',vparc:'833,33',primeira:'2026-12-20',infra:'15.000,00',infraN:'24',infraV:'625,00',infraCar:'90'};for(const k in D)$(k).value=D[k];
   document.querySelectorAll('.ai,.bad').forEach(e=>e.classList.remove('ai','bad'));$('pasteTxt').value='';$('aiMsgs').hidden=true;recalc();toggleConj();applyForma();
@@ -3034,7 +3054,7 @@ function corrUI(){const b=$('btnCheck');if(b)b.textContent=isCorr()?'Enviar para
 function setEditing(id){editingId=id;const r=id&&RECS.find(x=>x.id===id);$('editBanner').hidden=!id;
   if(id)$('editTxt').textContent=r?`Editando o registro da unidade ${r.unidade||'—'} (${r.nome||'sem nome'}). Ao baixar o PDF, o registro é atualizado.`:'Este contrato está registrado no histórico. Ao baixar o PDF de novo, o registro é atualizado.'}
 $('btnStopEdit').addEventListener('click',()=>{clearClient();showTab('new')});
-function setForm(rec){precoLock=true;for(const id of ALL){const el=$(id);if(el)el.value=rec[id]==null?'':rec[id]}
+function setForm(rec){precoLock=true;for(const id of ALL){const el=$(id);if(el)el.value=rec[id]==null?'':rec[id]}try{infraMulti()}catch(e){}
   if(!$('forma').value)$('forma').value='parcelado';if(!$('infraCar').value)$('infraCar').value=String(CAR_PADRAO);$('temConjuge').checked=!!rec.temConjuge;
   document.querySelectorAll('.ai,.bad').forEach(e=>e.classList.remove('ai','bad'));$('panelBody').hidden=true;$('panelEmpty').hidden=false;current=null;
   applyForma();recalc();toggleConj();step(1)}
@@ -3444,7 +3464,7 @@ function renderEmp(){const B=$('empBox');if(!B)return;B.textContent='';const L=e
 let empFinOpen=false,empTab='geral',empSF='all',empSL='all',empSM=12,empSU=null;
 const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST_LBL={sold:'Vendido',res:'Reservado',free:'Disponível'};
-function empRecOf(n){for(const r of RECS){if(!/^\s*\d+\s*$/.test(String(r.unidade||''))||String(parseInt(r.unidade,10))!==String(n))continue;if(r.status==='Assinado')return r}return null}
+function empRecOf(n){for(const r of RECS){if(!unitHas(r,parseInt(n,10)))continue;if(r.status==='Assinado')return r}return null}
 function empUnits(){const out=[];for(let n=1;n<=100;n++){const s=unitStatus(n),u=unitInfo(n),r=s?empRecOf(n):null;let pr=u.c&&u.c.known?u.c.base:0;if(r){const v=parseMoney(r.preco);if(!isNaN(v)&&v>0)pr=v}
   out.push({n,a:u.a||0,loc:u.loc,st:s==='Reservada'?'res':s?'sold':'free',pr,rec:r,tb:u.c&&u.c.known?u.c.base:0})}return out}
 function empMonths(k){const t=new Date(),out=[];for(let i=k-1;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out}
@@ -4135,7 +4155,7 @@ function vgvData(){
   for(const c of CAT6)D.cats[c[0]]={k:c[0],lb:c[1],col:c[2],n:0,v:0,min:0,max:0};
   for(let n=1;n<=100;n++){const c=catFor(String(n),locOf(n)),mn=c.base,mx=c.base+PRICE_STEP*NMAX,st=unitStatus(n),vend=st==='Assinado'||st==='Gerado';
     D.tMin+=mn;D.tMax+=mx;const k=catKeyOf(n),ct=D.cats[k]||(D.cats[k]={k,lb:k,col:'#888',n:0,v:0,min:0,max:0});ct.n++;ct.min+=mn;ct.max+=mx;
-    if(vend){D.nS++;ct.v++;let pr=NaN;for(const r of RECS){if((r.status==='Assinado'||r.status==='Gerado')&&/^\s*\d+\s*$/.test(String(r.unidade||''))&&parseInt(r.unidade,10)===n){const v=parseMoney(r.preco);if(!isNaN(v)){pr=v;break}}}
+    if(vend){D.nS++;ct.v++;let pr=NaN;for(const r of RECS){if((r.status==='Assinado'||r.status==='Gerado')&&unitHas(r,n)){const v=parseMoney(r.preco);if(!isNaN(v)){pr=v/(unitsOf(r).length||1);break}}}
       if(isNaN(pr)){pr=mn;D.nEst++}D.sold+=pr}
     else{D.nA++;D.aMin+=mn;D.aMax+=mx;D.avail.push({n,mn,mx})}}
   return D}
@@ -4182,7 +4202,7 @@ function renderProj(C,signed,cm){const D=vgvData();
     C.appendChild(elx('p','hint','Estimativa: cliente da empresa, 1 vendedor por venda, uma comissão de gerente e de anunciante por venda, com as taxas e pessoas cadastradas na aba Comissões.'))}}
 function renderDash(){const K=$('dKpis');if(!K||$('viewDash').hidden)return;const COR=isCorr(),BASE=COR?RECS.filter(r=>isMine(r)):RECS;$('dVgv').hidden=COR;if(!COR){try{renderVgv()}catch(e){}}
   const firm=BASE.filter(r=>r.status==='Assinado'||r.status==='Gerado'),signed=BASE.filter(r=>r.status==='Assinado');
-  const units=new Set(firm.map(r=>normU(r.unidade)).filter(Boolean)),nv=Math.min(100,units.size);
+  const units=new Set(firm.flatMap(r=>unitsOf(r)).filter(Boolean)),nv=Math.min(100,units.size);
   const tot=firm.reduce((a,r)=>{const v=parseMoney(r.preco);return a+(isNaN(v)?0:v)},0);
   const cm=curMonth(),pm=(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})();
   const inM=ym=>firm.filter(r=>String(r.dataAss||'').slice(0,7)===ym).length;
@@ -4346,14 +4366,14 @@ async function archiveAllSM(){const L=SM.filter(it=>it.state==='pronto'&&it.rid&
 /* o cartão de comprovantes aparece em Contratos e em Financeiro */
 function placeSmart(w){const b=$('smartBox');if(!b)return;const slot=w==='fin'?$('finSmartSlot'):w==='list'?$('listSmartSlot'):null;if(slot&&b.parentNode!==slot)slot.appendChild(b)}
 function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value||'').trim().toLowerCase(),st=$('fSt').value;
-  const firm=RECS.filter(r=>r.status==='Gerado'||r.status==='Assinado');const units=new Set(firm.map(r=>normU(r.unidade)));
+  const firm=RECS.filter(r=>r.status==='Gerado'||r.status==='Assinado');const units=new Set(firm.flatMap(r=>unitsOf(r)));
   $('cnt').textContent=RECS.length;
   $('listStat').textContent=RECS.length?`${RECS.length} registro${RECS.length>1?'s':''} · ${units.size} unidade${units.size===1?'':'s'} com contrato gerado ou assinado · ${RECS.filter(r=>r.status==='Assinado').length} assinado${RECS.filter(r=>r.status==='Assinado').length===1?'':'s'}`+(RECS.some(r=>r.status==='Aguardando')?` · ${RECS.filter(r=>r.status==='Aguardando').length} aguardando autorização`:''):'';
   const rows=RECS.filter(r=>(!st||r.status===st)&&(!q||[r.nome,r.unidade,r.cpf,r.cNome].some(x=>String(x||'').toLowerCase().includes(q)))).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   $('listEmpty').hidden=RECS.length>0;
   if(RECS.length&&!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='Nenhum registro encontrado com esse filtro.';box.appendChild(p)}
   for(const r of rows){const el=document.createElement('div');el.className='rec';
-    const un=document.createElement('div');un.className='un';un.innerHTML='UNIDADE<b></b>';un.querySelector('b').textContent=r.unidade||'—';
+    const un=document.createElement('div');un.className='un';un.innerHTML=unitsOf(r).length>1?'UNIDADES<b></b>':'UNIDADE<b></b>';un.querySelector('b').textContent=unitsLabel(r);
     const mid=document.createElement('div');const nm=document.createElement('div');nm.className='nm';nm.textContent=r.nome||'(sem nome)';
     const mt=document.createElement('div');mt.className='meta';const when=r.updatedAt?new Date(r.updatedAt).toLocaleDateString('pt-BR'):'';
     mt.textContent=[r.cpf,r.dataAss?'assinatura '+dmy(r.dataAss):'',when?'atualizado em '+when:'',r.createdBy&&names[r.createdBy]?'por '+names[r.createdBy]:''].filter(Boolean).join(' · ');mid.append(nm,mt);
@@ -4384,7 +4404,7 @@ function renderList(){const box=$('recs');box.innerHTML='';const q=($('q').value
 $('q').addEventListener('input',renderList);$('fSt').addEventListener('change',renderList);
 async function dlRec(r){const m=$('listMsg');const d=collect(r);const v=validate(d,false);
   if(v.E.length){m.textContent='Este registro está incompleto ou inconsistente: '+v.E[0]+' Abra o registro para corrigir.';return}
-  try{const pages=genLayout(d);const blob=buildPDF(pages);const name=`Contrato Village Acapulco - Unidade nº ${d.unidade} - ${d.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'');
+  try{const pages=genLayout(d);const blob=buildPDF(pages);const name=`Contrato Village Acapulco - ${unitsOf(d).length>1?'Unidades nº '+unitsOf(d).join(', '):'Unidade nº '+d.unidade} - ${d.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'');
     const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};await dl.save({filename:name,data:blob});m.textContent='PDF gerado: '+name}
   catch(e){m.textContent=(e&&e.code==='declined')?'Download cancelado.':'Não foi possível salvar o arquivo neste modo de visualização.'}}
 
@@ -4401,7 +4421,7 @@ function unitInfo(n){const a=PLANTA[String(n)],loc=locOf(n),c=catFor(String(n),l
   const ofr=c.known?[36,48].map(m=>{const tot=c.base+PRICE_STEP*Math.ceil(m/12);return {m,ent:c.ent,tot,par:Math.round((tot-c.ent)/m*100)/100}}):[];
   return {n,a,loc,c,ofr}}
 let VM={},OCUP={};
-function unitStatus(n){{const vm=VM[+n];if(vm)return vm.tipo==='reserva'?'Reservada':'Assinado'}let st='';for(const r of RECS){if(String(parseInt(r.unidade,10))!==String(n)||!/^\s*\d+\s*$/.test(String(r.unidade||'')))continue;if(r.status==='Assinado')return 'Assinado';if(r.status==='Gerado')st='Gerado'}return st||(OCUP[+n]&&OCUP[+n].status)||''}
+function unitStatus(n){{const vm=VM[+n];if(vm)return vm.tipo==='reserva'?'Reservada':'Assinado'}let st='';for(const r of RECS){if(!unitHas(r,parseInt(n,10)))continue;if(r.status==='Assinado')return 'Assinado';if(r.status==='Gerado')st='Gerado'}return st||(OCUP[+n]&&OCUP[+n].status)||''}
 const medTxt=a=>a&&a.length?a.map(x=>(x[1]?'~':'')+nf.format(x[0])+' m').join(' + '):'—';
 function medHTML(n){const L=LOTES.u[n],m=L&&L.m;if(!m)return '';
   const row=(l,a)=>`<tr><th>${l}</th><td>${medTxt(a)}</td></tr>`;
@@ -5997,7 +6017,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.49.1 (18/12/2026)';
+const APP_VER='3.50.0 (20/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -6133,7 +6153,7 @@ function renderDes(){const box=$('desBox');if(!box)return;box.textContent='';
   $('desStat').textContent=L.length?L.length+' cliente'+(L.length>1?'s':'')+' que desistiu · '+pc+' para contatar'+((fullOK()||finOK())&&ret>0?' · retido '+money(ret):''):'';
   if(!L.length){box.appendChild(elx('p','empty','Nenhuma desistência por enquanto. Quando um contrato for cancelado em Contratos, o cliente aparece aqui com os comprovantes guardados.'));return}
   for(const r of L){const c=document.createElement('div');c.className='rec';c.style.cssText='display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start';
-    const un=document.createElement('div');un.className='un';un.innerHTML='UNIDADE<b></b>';un.querySelector('b').textContent=r.unidade||'—';
+    const un=document.createElement('div');un.className='un';un.innerHTML=unitsOf(r).length>1?'UNIDADES<b></b>':'UNIDADE<b></b>';un.querySelector('b').textContent=unitsLabel(r);
     const mid=document.createElement('div');const nm=elx('div','nm',r.nome||'(sem nome)');
     const quando=r.canceladoEm?new Date(r.canceladoEm).toLocaleDateString('pt-BR'):'';
     const mt=elx('div','meta',[r.telefone,r.email,quando?'cancelado em '+quando:'',r.motivo||'',(fullOK()||finOK())&&r.retido>0?'retido '+money(r.retido):''].filter(Boolean).join(' · '));
