@@ -1,3 +1,4 @@
+-- v3.53 · Diretor passa a ver e guardar documentos (aba Documentação).
 -- v3.46 · (1) Financeiro: aportes de sócios, contas a pagar e notas para confirmar (o perfil Financeiro passa a ver e confirmar despesas; Gerente vê).
 --         (2) Conversas: bate-papo entre duas pessoas (só as duas leem e escrevem; Planta 3D fica fora).
 -- SÓ TROCA AS DUAS FUNÇÕES DE ACESSO: não apaga nem altera dados. Pode rodar mais de uma vez.
@@ -18,7 +19,7 @@ language sql stable security definer set search_path = public as $$
       case c
         when 'comm_people'  then public.cp_perfil() in ('dono','admin')
         when 'historia'     then public.cp_perfil() in ('dono','admin')
-        when 'documentos'   then public.cp_perfil() in ('dono','admin')
+        when 'documentos'   then public.cp_perfil() in ('dono','admin') or public.cp_diretor()
         when 'despesas'     then public.cp_perfil() in ('dono','admin','financeiro','gerente') or public.cp_diretor()
         when 'aportes'      then public.cp_perfil() in ('dono','admin','gerente','financeiro')
         when 'contas'       then public.cp_perfil() in ('dono','admin','gerente','financeiro')
@@ -54,7 +55,7 @@ language sql stable security definer set search_path = public as $$
       case c
         when 'comm_people'    then public.cp_perfil() in ('dono','admin')
         when 'historia'       then public.cp_perfil() in ('dono','admin')
-        when 'documentos'     then public.cp_perfil() in ('dono','admin')
+        when 'documentos'     then public.cp_perfil() in ('dono','admin') or public.cp_diretor()
         when 'agendamentos'   then public.cp_perfil() in ('dono','admin','atendimento','gerente')
         when 'roleta'         then public.cp_perfil() in ('dono','admin','gerente','atendimento')
         when 'roleta_cfg'     then public.cp_perfil() in ('dono','admin','gerente','atendimento')
