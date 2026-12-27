@@ -508,6 +508,8 @@ create table if not exists public.cp_config (
 );
 alter table public.cp_config enable row level security;
 revoke all on public.cp_config from anon, authenticated;
+-- o servidor de avisos (função push) grava a própria chave na primeira vez
+grant select, insert on table public.cp_config to service_role;
 
 create or replace function public.cp_cfg_set(p_k text, p_v text) returns void
 language plpgsql security definer set search_path = public as $$

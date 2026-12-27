@@ -80,6 +80,18 @@ export function mensagem(evento, c, rates) {
   return { titulo, corpo };
 }
 
+/* propostas: título e texto do aviso conforme o passo */
+export function condTexto(c) {
+  c = c || {}; const m = n => money(+n || 0).replace(',00', '');
+  if (c.f === 'avista') return 'À vista ' + m(c.total);
+  return m(c.total) + ': ' + (c.f === 'entrada_parcelada' && +c.eN > 1 ? 'entrada ' + c.eN + 'x de ' + m(c.entV) : 'entrada ' + m(c.ent)) + ' + ' + c.n + 'x de ' + m(c.parc);
+}
+export function msgProposta(a) {
+  const un = ' · Un. ' + String(a.un || '?').slice(0, 24), q = String(a.nome || 'Equipe').slice(0, 40), cli = String(a.cli || '').slice(0, 40), rec = a.msg ? ' · "' + String(a.msg).slice(0, 90) + '"' : '';
+  const T = { enviou: 'Nova proposta', nova: 'Proposta alterada', contra: 'Contraproposta', autorizou: 'Proposta autorizada', recusou: 'Proposta recusada', aceitou: 'Contraproposta aceita' };
+  return { titulo: (T[a.acao] || 'Proposta') + un, corpo: cli + ' · ' + condTexto(a.cond) + ' · por ' + q + rec };
+}
+
 const sb = (path, tk, body) => fetch(SB_URL + path, { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined, headers: { apikey: SB_KEY, authorization: 'Bearer ' + tk, 'content-type': 'application/json' } });
 const svc = (path, o) => { const k = ENV('SUPABASE_SERVICE_ROLE_KEY'); return fetch(SB_URL + path, { ...(o || {}), headers: { apikey: k, authorization: 'Bearer ' + k, 'content-type': 'application/json', ...((o && o.headers) || {}) } }) };
 
@@ -143,6 +155,20 @@ export async function handler(ev) {
       }));
       if (mortos3.length) await sb('/rest/v1/rpc/cp_push_drop', tk, { p_ids: mortos3 }).catch(() => { });
       return out(200, { enviados: ok3, aparelhos: (ac.subs || []).length });
+    }
+    if (b.prop || b.aguardando) { // proposta (nova, contraproposta, resposta) ou contrato enviado para autorização
+      const id = String(b.prop || b.aguardando).slice(0, 64);
+      const rp = await sb(b.prop ? '/rest/v1/rpc/cp_push_prop' : '/rest/v1/rpc/cp_push_aguardando', tk, { p_id: id });
+      if (!rp.ok) return out(502, { erro: 'banco', status: rp.status });
+      const ap = await rp.json();
+      if (!ap || ap.erro) return out(200, { enviados: 0, motivo: (ap && ap.erro) || 'vazio' });
+      const mp = b.prop ? msgProposta(ap) : { titulo: 'Contrato para autorizar · Un. ' + (ap.un || '?'), corpo: (ap.cli || 'Cliente') + ' · enviado por ' + ap.nome };
+      let ok4 = 0; const mortos4 = [];
+      await Promise.all((ap.subs || []).map(async s => {
+        try { const st = await enviar(s.sub, { ...mp, url: b.prop ? './?prop=' + id : './?contrato=' + encodeURIComponent(id), tag: 'prop-' + id }, amb); if (st >= 200 && st < 300) ok4++; else if (st === 404 || st === 410) mortos4.push(s.id) } catch (e) { }
+      }));
+      if (mortos4.length) await sb('/rest/v1/rpc/cp_push_drop', tk, { p_ids: mortos4 }).catch(() => { });
+      return out(200, { enviados: ok4, aparelhos: (ap.subs || []).length });
     }
     const evento = b.evento === 'aprovada' ? 'aprovada' : b.evento === 'pendente' ? 'pendente' : null;
     if (!evento || !b.id) return out(400, { erro: 'parametros' });
