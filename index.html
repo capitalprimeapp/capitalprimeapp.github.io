@@ -7263,7 +7263,7 @@ if(window.cpHosted){const hx=(start,txt)=>{document.querySelectorAll('p.hint').f
   const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Fechar aviso');x.style.cssText='background:none;border:0;color:#cfc7b6;font-size:15px;padding:4px 8px;min-height:32px';x.addEventListener('click',()=>d.remove());d.append(t,b,x);document.body.appendChild(d)}
  async function chk(){if(shown||!/^https?:$/.test(location.protocol))return;try{const t=await(await fetch('sw.js?'+Date.now(),{cache:'no-store'})).text();const m=t.match(/const C='cp-app-([^']+)'/);const mine=String(APP_VER).match(/\d+/g).join('-');if(m&&m[1].replace(/-+$/,'')!==mine){shown=true;banner()}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,5000)})();
-const APP_VER='3.59.0 (26/12/2026)';
+const APP_VER='3.59.1 (27/12/2026)';
 let myName='',myAv='';
 let PERFIS={},perfisOn=false,PAG={},PIXC=null,PIXOPEN=false;
 /* ===== notificações no celular (Web Push) ===== */
@@ -7276,7 +7276,11 @@ const u8=s=>{const p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').repl
 async function pushSub(){if(!pushOK())return null;try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}}
 async function pushId(sub){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint));return myId+'-'+[...new Uint8Array(h)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function pushOn(){const perm=await Notification.requestPermission();if(perm!=='granted')return 'negado';const reg=await navigator.serviceWorker.ready;
-  let sub=await reg.pushManager.getSubscription();if(!sub){const rk=await fnCall('push',undefined,await window.cpToken());if(!rk.ok)throw new Error('chave');const pk=(await rk.json()).pub;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(pk)})}
+  let sub=await reg.pushManager.getSubscription();if(!sub){const E_=(m)=>Object.assign(new Error(m),{cp:m});let rk,pk;const tk=await window.cpToken();if(!tk)throw E_('Seu acesso expirou. Saia, entre de novo e tente outra vez. (código A1)');
+    try{rk=await fnCall('push',undefined,tk)}catch(e){throw E_(navigator.onLine===false?'Você está sem internet. Conecte e tente de novo.':'O servidor de avisos não respondeu. (código S0)')}
+    if(!rk.ok){let d='';try{const j=await rk.json();d=String(j.d||j.erro||j.code||j.message||'').slice(0,60)}catch(e){}throw E_('O servidor de avisos recusou o pedido. (código S'+rk.status+(d?': '+d:'')+')')}
+    try{pk=(await rk.json()).pub}catch(e){}if(!pk)throw E_('O servidor de avisos não enviou a chave. (código S1)');
+    try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(pk)})}catch(e){throw E_('O aparelho não aceitou o registro. (código C: '+String(e&&(e.name+' '+e.message)).slice(0,90)+')')}}
   await dbh.collection('push').doc(await pushId(sub)).set({uid:myId,sub:sub.toJSON(),ua:String(navigator.userAgent).slice(0,90),em:Date.now()});return 'ok'}
 async function pushOff(){const sub=await pushSub();if(!sub)return;try{await dbh.collection('push').doc(await pushId(sub)).delete()}catch(e){}try{await sub.unsubscribe()}catch(e){}}
 async function pushTest(){const sub=await pushSub();if(!sub)return false;const r=await fnCall('push',{teste:true,sub:sub.toJSON()},await window.cpToken());return r.ok}
@@ -7539,7 +7543,7 @@ function openProfile(){
      if(isIOS()&&!isStandalone()){bo.hidden=true;st.textContent='No iPhone: toque em Compartilhar > "Adicionar à Tela de Início", abra o Capital Prime por esse ícone e volte aqui para ativar.';return}
      if(Notification.permission==='denied'){bo.hidden=true;st.textContent='As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador ou do aplicativo.';return}
      const sub=await pushSub();bo.hidden=false;bo.className=sub?'':'primary';bo.textContent=sub?'Desativar neste aparelho':'Ativar notificações neste aparelho';bt2.hidden=!sub;st.textContent=sub?'Ativadas neste aparelho.':''};
-   bo.addEventListener('click',async()=>{bo.disabled=true;st.textContent='Aguarde…';try{if(await pushSub()){await pushOff()}else{const r=await pushOn();if(r==='negado')st.textContent='Você não permitiu as notificações.'}}catch(e){st.textContent='Não consegui ativar agora. Tente de novo.'}bo.disabled=false;const m=st.textContent;await paint();if(m&&/Não|não permitiu/.test(m))st.textContent=m});
+   bo.addEventListener('click',async()=>{bo.disabled=true;st.textContent='Aguarde…';try{if(await pushSub()){await pushOff()}else{const r=await pushOn();if(r==='negado')st.textContent='Você não permitiu as notificações.'}}catch(e){st.textContent='Não consegui ativar. '+(e&&e.cp||'O aviso não foi salvo no banco. (código B: '+String(e&&(e.code||e.message)||'').slice(0,80)+')')}bo.disabled=false;const m=st.textContent;await paint();if(m&&/Não|não permitiu/.test(m))st.textContent=m});
    bt2.addEventListener('click',async()=>{bt2.disabled=true;st.textContent='Enviando…';try{st.textContent=(await pushTest())?'Aviso enviado. Deve chegar em instantes.':'Não consegui enviar o teste agora.'}catch(e){st.textContent='Não consegui enviar o teste agora.'}bt2.disabled=false});
    paint()}
   // acesso
