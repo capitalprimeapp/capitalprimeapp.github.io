@@ -1,11 +1,11 @@
-const C='cp-app-3-61-0-28-12-2026-';
-const IC='cp-img-v1',LC='cp-lib-v1',IMGS=["img/337b567fe3.jpg", "img/4deffda16f.jpg", "img/6b3ddc4536.jpg", "img/aa4d513ca1.jpg", "img/c2a5c6bbba.jpg", "img/c401819bb5.jpg", "img/venda.mp3"];
+const C='cp-app-3-62-0-28-12-2026-';
+const IC='cp-img-v1',LC='cp-lib-v1',IMGS=["img/337b567fe3.jpg", "img/4deffda16f.jpg", "img/6b3ddc4536.jpg", "img/aa4d513ca1.jpg", "img/c2a5c6bbba.jpg", "img/c401819bb5.jpg", "img/venda.mp3"],CARS=["img/v-0538afa50c.webp", "img/v-52f846507e.bin", "img/v-531c2bba7d.bin", "img/v-834a6f6b51.webp", "img/v-8afb20eba0.bin", "img/v-aa5481038a.webp", "img/v-c0e93a1e5c.webp", "img/v-c86d0b9d42.webp", "img/v-f719ba1384.webp"],TUDO=IMGS.concat(CARS);
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'])).catch(()=>{}),
   caches.open(IC).then(async c=>{for(const u of IMGS){try{if(!(await c.match(u))){const x=await fetch(u);if(x.ok)await c.put(u,x)}}catch(_){}}})]))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==IC&&x!==LC).map(x=>caches.delete(x))))
-  .then(()=>caches.open(IC)).then(c=>c.keys().then(ks=>Promise.all(ks.filter(r=>!IMGS.some(u=>r.url.endsWith('/'+u))).map(r=>c.delete(r))))).catch(()=>{}).then(()=>self.clients.claim()))});
-self.addEventListener('message',e=>{if(e.data==='cp-off'){e.waitUntil(caches.open(IC).then(async c=>{let ok=0;for(const u of IMGS){try{if(!(await c.match(u))){const x=await fetch(u);if(x.ok){await c.put(u,x);ok++}}else ok++}catch(_){}
-  try{e.source&&e.source.postMessage({tipo:'cp-off',ok,tot:IMGS.length})}catch(_){}}}))}});
+  .then(()=>caches.open(IC)).then(c=>c.keys().then(ks=>Promise.all(ks.filter(r=>!TUDO.some(u=>r.url.endsWith('/'+u))).map(r=>c.delete(r))))).catch(()=>{}).then(()=>self.clients.claim()))});
+self.addEventListener('message',e=>{if(e.data==='cp-off'){e.waitUntil(caches.open(IC).then(async c=>{let ok=0;for(const u of TUDO){try{if(!(await c.match(u))){const x=await fetch(u);if(x.ok){await c.put(u,x);ok++}}else ok++}catch(_){}
+  try{e.source&&e.source.postMessage({tipo:'cp-off',ok,tot:TUDO.length})}catch(_){}}}))}});
 /* notificações de venda (Web Push) */
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){try{d={titulo:'Capital Prime',corpo:e.data.text()}}catch(__){}}
   e.waitUntil(Promise.all([self.registration.showNotification(d.titulo||'Capital Prime',{body:d.corpo||'',icon:'./icon-192.png',badge:'./icon-192.png',tag:d.tag||undefined,vibrate:[200,100,200],data:{url:d.url||'./'}}),self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.forEach(c=>c.postMessage({tipo:'venda'})))]))});
