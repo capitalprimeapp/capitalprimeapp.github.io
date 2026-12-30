@@ -1,5 +1,5 @@
-const C='cp-app-3-62-1-28-12-2026-';
-const IC='cp-img-v1',LC='cp-lib-v1',IMGS=["img/337b567fe3.jpg", "img/4deffda16f.jpg", "img/6b3ddc4536.jpg", "img/aa4d513ca1.jpg", "img/c2a5c6bbba.jpg", "img/c401819bb5.jpg", "img/venda.mp3"],CARS=["img/v-0538afa50c.webp", "img/v-834a6f6b51.webp", "img/v-8c11f6e92d.bin", "img/v-938b7de9af.bin", "img/v-aa5481038a.webp", "img/v-aec4134df7.bin", "img/v-c0e93a1e5c.webp", "img/v-c86d0b9d42.webp", "img/v-f719ba1384.webp"],TUDO=IMGS.concat(CARS);
+const C='cp-app-3-63-0-30-12-2026-';
+const IC='cp-img-v1',LC='cp-lib-v1',IMGS=["img/337b567fe3.jpg", "img/4deffda16f.jpg", "img/6b3ddc4536.jpg", "img/aa4d513ca1.jpg", "img/c2a5c6bbba.jpg", "img/c401819bb5.jpg", "img/fc90afab81.jpg", "img/venda.mp3"],CARS=["img/v-0538afa50c.webp", "img/v-834a6f6b51.webp", "img/v-83aa555fda.bin", "img/v-a8689797bf.bin", "img/v-aa5481038a.webp", "img/v-b59fd61c17.bin", "img/v-c0e93a1e5c.webp", "img/v-c86d0b9d42.webp", "img/v-f719ba1384.webp"],TUDO=IMGS.concat(CARS);
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'])).catch(()=>{}),
   caches.open(IC).then(async c=>{for(const u of IMGS){try{if(!(await c.match(u))){const x=await fetch(u);if(x.ok)await c.put(u,x)}}catch(_){}}})]))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==IC&&x!==LC).map(x=>caches.delete(x))))
